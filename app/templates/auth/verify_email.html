@@ -1,0 +1,232 @@
+
+{% extends "auth/base.html" %}
+
+{% block title %}{{ title }} | HPP UMKM{% endblock %}
+
+{% block auth_content %}
+
+<div class="auth-verification-container">
+
+
+    <!-- VERIFICATION HEADING -->
+
+    <div class="auth-heading">
+
+        <span class="auth-form-eyebrow">
+            VERIFIKASI KEAMANAN AKUN
+        </span>
+
+        <div class="auth-verification-icon">
+
+            <i class="bi bi-envelope-check"></i>
+
+        </div>
+
+        <h2>
+            {{ title }}
+        </h2>
+
+        <p>
+            {{ description }}
+        </p>
+
+    </div>
+
+
+    <!-- FLASH MESSAGES -->
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% if messages %}
+
+            <div class="auth-flash-container">
+
+                {% for category, message in messages %}
+
+                    <div
+                        class="auth-alert alert-{{ category }} alert-dismissible fade show"
+                        role="alert"
+                    >
+
+                        <i class="bi bi-info-circle me-2"></i>
+
+                        {{ message }}
+
+                        <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Tutup"
+                        ></button>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+    {% endwith %}
+
+
+    <!-- EMAIL DESTINATION -->
+
+    <div class="auth-verification-info">
+
+        <i class="bi bi-envelope-check"></i>
+
+        <div class="auth-verification-info-content">
+
+            <small>
+                Kode verifikasi dikirim ke:
+            </small>
+
+            <strong>
+                {{ email }}
+            </strong>
+
+        </div>
+
+    </div>
+
+
+    <!-- OTP VERIFICATION FORM -->
+
+    <form
+        method="POST"
+        action="{{ verify_action }}"
+        class="auth-form"
+    >
+
+        <div class="auth-form-group">
+
+            <label
+                for="code"
+                class="auth-label"
+            >
+
+                Kode Verifikasi
+
+                <span>*</span>
+
+            </label>
+
+            <input
+                type="text"
+                id="code"
+                name="code"
+                class="auth-otp-input"
+                placeholder="000000"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                pattern="[0-9]{6}"
+                minlength="6"
+                maxlength="6"
+                title="Masukkan kode verifikasi sebanyak 6 digit."
+                autocapitalize="off"
+                spellcheck="false"
+                required
+                autofocus
+            >
+
+            <span class="auth-otp-hint">
+
+                Masukkan 6 digit kode yang dikirim
+                ke alamat email kamu.
+
+            </span>
+
+        </div>
+
+
+        <!-- VERIFY BUTTON -->
+
+        <button
+            type="submit"
+            class="auth-submit-button auth-verification-submit"
+        >
+
+            <span>
+                Verifikasi Email
+            </span>
+
+            <i class="bi bi-arrow-right"></i>
+
+        </button>
+
+    </form>
+
+
+    <!-- RESEND OTP -->
+
+    <div class="auth-resend-section">
+
+        <p>
+
+            Belum menerima kode verifikasi?
+
+            Periksa folder spam atau kirim ulang kode.
+
+        </p>
+
+        <form
+            method="POST"
+            action="{{ resend_action }}"
+        >
+
+            <button
+                type="submit"
+                class="auth-resend-button"
+            >
+
+                <i class="bi bi-arrow-clockwise"></i>
+
+                <span>
+                    Kirim Ulang Kode
+                </span>
+
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- SECURITY INFORMATION -->
+
+    <div class="auth-otp-security">
+
+        <i class="bi bi-shield-lock-fill"></i>
+
+        <span>
+
+            Jangan berikan kode verifikasi kepada siapa pun.
+
+            Kode berlaku selama 5 menit dan hanya dapat
+            digunakan satu kali.
+
+        </span>
+
+    </div>
+
+
+    <!-- BACK LINK -->
+
+    <a
+        href="{{ back_url }}"
+        class="auth-verification-back"
+    >
+
+        <i class="bi bi-arrow-left"></i>
+
+        <span>
+            {{ back_text }}
+        </span>
+
+    </a>
+
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,983 @@
+
+{% extends "base.html" %}
+
+{% block title %}Riwayat Penjualan{% endblock %}
+
+{% block content %}
+
+<style>
+/* 
+   PENJUALAN - RESPONSIVE INDEX
+ */
+
+.sales-index-page {
+    width: 100%;
+    min-width: 0;
+}
+
+/* HEADER */
+
+.sales-index-page .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.sales-index-page .page-header h2 {
+    margin-bottom: 6px;
+}
+
+.sales-index-page .page-header p {
+    margin-bottom: 0;
+    color: #718096;
+}
+
+.sales-index-page .btn-add {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+/* SUMMARY */
+
+.sales-index-page .sales-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.sales-index-page .stat-card {
+    min-width: 0;
+}
+
+.sales-index-page .stat-card h3 {
+    overflow-wrap: anywhere;
+}
+
+.sales-index-page .stat-money {
+    overflow-wrap: anywhere;
+}
+
+/* TOOLBAR */
+
+.sales-index-page .sales-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.sales-index-page .sales-toolbar h5 {
+    margin-bottom: 5px;
+}
+
+.sales-index-page .sales-toolbar p {
+    margin-bottom: 0;
+    color: #718096;
+}
+
+/* SEARCH */
+
+.sales-index-page .search-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.sales-index-page .search-input-wrapper {
+    position: relative;
+    min-width: 250px;
+}
+
+.sales-index-page .search-input-wrapper > i {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    z-index: 2;
+}
+
+.sales-index-page .search-input-wrapper input {
+    min-height: 42px;
+    padding-left: 38px;
+}
+
+.sales-index-page .search-form button,
+.sales-index-page .search-form a {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* DESKTOP TABLE */
+
+.sales-index-page .desktop-sales-table {
+    display: block;
+}
+
+.sales-index-page .desktop-sales-table table {
+    min-width: 1000px;
+}
+
+.sales-index-page .sales-transaction-number {
+    white-space: nowrap;
+}
+
+.sales-index-page .sales-detail-product {
+    min-width: 120px;
+}
+
+/* MOBILE CARD */
+
+.sales-index-page .mobile-sales-list {
+    display: none;
+}
+
+.sales-index-page .sales-mobile-card {
+    background: #fff;
+    border: 1px solid #e8edf5;
+    border-radius: 15px;
+    padding: 16px;
+    margin-bottom: 13px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+}
+
+/* CARD HEADER */
+
+.sales-index-page .sales-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.sales-index-page .sales-card-number {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.sales-index-page .sales-card-date {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #94a3b8;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* PRODUCT SECTION */
+
+.sales-index-page .sales-items {
+    background: #f8fafc;
+    border-radius: 11px;
+    padding: 13px;
+    margin-bottom: 13px;
+}
+
+.sales-index-page .sales-items-title {
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .4px;
+    margin-bottom: 10px;
+}
+
+/* INDIVIDUAL PRODUCT */
+
+.sales-index-page .sales-item {
+    padding: 11px 0;
+    border-bottom: 1px solid #e9eef5;
+}
+
+.sales-index-page .sales-item:first-of-type {
+    padding-top: 0;
+}
+
+.sales-index-page .sales-item:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.sales-index-page .sales-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.sales-index-page .sales-product-name {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.sales-index-page .sales-product-quantity {
+    flex-shrink: 0;
+    padding: 4px 8px;
+    border-radius: 7px;
+    background: #e2e8f0;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* HPP AND PROFIT DETAILS */
+
+.sales-index-page .sales-item-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.sales-index-page .sales-item-detail {
+    min-width: 0;
+}
+
+.sales-index-page .sales-detail-label {
+    display: block;
+    color: #94a3b8;
+    font-size: 10px;
+    margin-bottom: 4px;
+}
+
+.sales-index-page .sales-detail-value {
+    display: block;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* PROFIT COLOR */
+
+.sales-index-page .profit-positive {
+    color: #16a34a !important;
+}
+
+.sales-index-page .profit-negative {
+    color: #dc2626 !important;
+}
+
+/* TRANSACTION FOOTER */
+
+.sales-index-page .sales-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.sales-index-page .sales-total-label {
+    display: block;
+    color: #94a3b8;
+    font-size: 11px;
+    margin-bottom: 4px;
+}
+
+.sales-index-page .sales-total-value {
+    display: block;
+    color: #1e293b;
+    font-size: 18px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+/* EMPTY STATE */
+
+.sales-index-page .mobile-empty-state {
+    text-align: center;
+    padding: 35px 16px;
+    border: 1px dashed #dbe3ee;
+    border-radius: 14px;
+    background: #fbfcfe;
+}
+
+.sales-index-page .mobile-empty-state > i {
+    font-size: 34px;
+    color: #94a3b8;
+    margin-bottom: 10px;
+}
+
+.sales-index-page .mobile-empty-state h6 {
+    color: #334155;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.sales-index-page .mobile-empty-state p {
+    color: #94a3b8;
+    font-size: 13px;
+    margin-bottom: 0;
+}
+
+/* FOOTER */
+
+.sales-index-page .table-footer {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #edf1f6;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+/* 
+   MOBILE RESPONSIVE
+ */
+
+@media (max-width: 767.98px) {
+
+    .sales-index-page .page-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .sales-index-page .page-header .btn-add {
+        width: 100%;
+        min-height: 45px;
+    }
+
+    .sales-index-page .sales-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .sales-index-page .sales-stats .stat-card {
+        padding: 14px;
+    }
+
+    .sales-index-page .sales-stats .stat-card:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .sales-index-page .sales-stats .stat-card h3 {
+        font-size: clamp(17px, 4.5vw, 24px);
+    }
+
+    .sales-index-page .sales-stats .stat-label {
+        font-size: 10px;
+    }
+
+    .sales-index-page .sales-stats .stat-card p {
+        font-size: 11px;
+    }
+
+    .sales-index-page .sales-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        margin-bottom: 16px;
+    }
+
+    .sales-index-page .search-form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .sales-index-page .search-input-wrapper {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .sales-index-page .search-input-wrapper input {
+        width: 100%;
+        min-height: 44px;
+        font-size: 13px;
+    }
+
+    .sales-index-page .search-form .btn-search {
+        min-width: 65px;
+    }
+
+    .sales-index-page .search-form .btn-reset {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    .sales-index-page .desktop-sales-table {
+        display: none;
+    }
+
+    .sales-index-page .mobile-sales-list {
+        display: block;
+    }
+
+    .sales-index-page .sales-mobile-card {
+        padding: 14px;
+        border-radius: 14px;
+    }
+
+    .sales-index-page .sales-card-number {
+        font-size: 10px;
+    }
+
+    .sales-index-page .sales-card-date {
+        font-size: 11px;
+    }
+
+    .sales-index-page .sales-total-value {
+        font-size: 17px;
+    }
+
+    .sales-index-page .table-footer {
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 380px) {
+
+    .sales-index-page .sales-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .sales-index-page .sales-stats .stat-card:last-child {
+        grid-column: auto;
+    }
+
+    .sales-index-page .sales-mobile-card {
+        padding: 12px;
+    }
+
+    .sales-index-page .sales-card-header {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .sales-index-page .sales-card-date {
+        align-self: flex-start;
+    }
+
+    .sales-index-page .sales-total-value {
+        font-size: 16px;
+    }
+
+}
+</style>
+
+
+<div class="sales-index-page">
+
+    <!-- 
+         PAGE HEADER
+     -->
+
+    <div class="page-header">
+
+        <div>
+            <div class="page-eyebrow">TRANSAKSI</div>
+
+            <h2>Riwayat Penjualan</h2>
+
+            <p>
+                Pantau penjualan dan keuntungan dari produk
+                yang sudah dihasilkan.
+            </p>
+        </div>
+
+        <a href="{{ url_for('penjualan.tambah') }}"
+           class="btn btn-add">
+
+            <i class="bi bi-plus-lg"></i>
+            Tambah Penjualan
+
+        </a>
+
+    </div>
+
+
+    <!-- 
+         RINGKASAN PENJUALAN
+     -->
+
+    <div class="sales-stats">
+
+        <!-- JUMLAH TRANSAKSI -->
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+
+                <div class="stat-icon icon-blue">
+                    <i class="bi bi-receipt"></i>
+                </div>
+
+                <span class="stat-label">
+                    TRANSAKSI
+                </span>
+
+            </div>
+
+            <h3>{{ jumlah_transaksi }}</h3>
+
+            <p>Total transaksi penjualan</p>
+
+        </div>
+
+
+        <!-- TOTAL PENJUALAN -->
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+
+                <div class="stat-icon icon-green">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+
+                <span class="stat-label">
+                    TOTAL PENJUALAN
+                </span>
+
+            </div>
+
+            <h3 class="stat-money">
+                {{ total_penjualan | rupiah }}
+            </h3>
+
+            <p>Total penjualan bersih</p>
+
+        </div>
+
+
+        <!-- LABA KOTOR -->
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+
+                <div class="stat-icon icon-purple">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </div>
+
+                <span class="stat-label">
+                    LABA KOTOR
+                </span>
+
+            </div>
+
+            <h3 class="stat-money">
+                {{ total_laba | rupiah }}
+            </h3>
+
+            <p>Keuntungan sebelum biaya operasional</p>
+
+        </div>
+
+    </div>
+
+
+    <!-- 
+         DAFTAR TRANSAKSI
+     -->
+
+    <div class="content-card material-card">
+
+
+        <!-- TOOLBAR -->
+
+        <div class="sales-toolbar">
+
+            <div>
+
+                <h5>Daftar Transaksi Penjualan</h5>
+
+                <p>
+                    Seluruh riwayat transaksi yang tersimpan.
+                </p>
+
+            </div>
+
+
+            <!-- PENCARIAN -->
+
+            <form
+                method="GET"
+                action="{{ url_for('penjualan.index') }}"
+                class="search-form"
+            >
+
+                <div class="search-input-wrapper">
+
+                    <i class="bi bi-search"></i>
+
+                    <input
+                        type="text"
+                        name="q"
+                        class="form-control"
+                        placeholder="Cari transaksi..."
+                        value="{{ keyword }}"
+                    >
+
+                </div>
+
+
+                <button type="submit" class="btn btn-search">
+                    Cari
+                </button>
+
+
+                {% if keyword %}
+
+                    <a href="{{ url_for('penjualan.index') }}"
+                       class="btn btn-reset">
+
+                        Reset
+
+                    </a>
+
+                {% endif %}
+
+            </form>
+
+        </div>
+
+
+        <!-- 
+             DESKTOP VIEW - TABLE
+         -->
+
+        <div class="desktop-sales-table">
+
+            <div class="table-responsive">
+
+                <table class="table custom-table align-middle">
+
+                    <thead>
+
+                        <tr>
+                            <th>NO.</th>
+                            <th>TRANSAKSI</th>
+                            <th>TANGGAL</th>
+                            <th>PRODUK</th>
+                            <th>JUMLAH</th>
+                            <th>TOTAL PENJUALAN</th>
+                            <th>HPP TERJUAL</th>
+                            <th>LABA KOTOR</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% set nomor = namespace(value=0) %}
+
+                        {% for item in penjualan_list %}
+
+                            {% for detail in item.details %}
+
+                                {% set nomor.value = nomor.value + 1 %}
+
+                                <tr>
+
+                                    <!-- NOMOR -->
+
+                                    <td>
+                                        {{ nomor.value }}
+                                    </td>
+
+
+                                    <!-- NOMOR TRANSAKSI -->
+
+                                    <td>
+
+                                        <span class="material-code sales-transaction-number">
+                                            {{ item.nomor_penjualan }}
+                                        </span>
+
+                                    </td>
+
+
+                                    <!-- TANGGAL -->
+
+                                    <td>
+                                        {{ item.tanggal.strftime('%d/%m/%Y') }}
+                                    </td>
+
+
+                                    <!-- PRODUK -->
+
+                                    <td>
+
+                                        <strong class="material-name">
+                                            {{ detail.nama_produk }}
+                                        </strong>
+
+                                    </td>
+
+
+                                    <!-- JUMLAH TERJUAL -->
+
+                                    <td>
+
+                                        <strong>
+                                            {{ detail.jumlah | angka }}
+                                        </strong>
+
+                                    </td>
+
+
+                                    <!-- TOTAL PENJUALAN -->
+
+                                    <td>
+
+                                        <strong>
+                                            {{ item.total_bersih | rupiah }}
+                                        </strong>
+
+                                    </td>
+
+
+                                    <!-- HPP TERJUAL -->
+
+                                    <td>
+                                        {{ detail.total_hpp | rupiah }}
+                                    </td>
+
+
+                                    <!-- LABA KOTOR -->
+
+                                    <td>
+
+                                        <strong class="{% if detail.laba_kotor >= 0 %}text-success{% else %}text-danger{% endif %}">
+
+                                            {{ detail.laba_kotor | rupiah }}
+
+                                        </strong>
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <tr>
+
+                                <td colspan="8">
+
+                                    <div class="empty-state">
+
+                                        <i class="bi bi-receipt"></i>
+
+                                        <h6>Belum Ada Penjualan</h6>
+
+                                        <p>
+                                            Transaksi yang dicatat akan muncul
+                                            di halaman ini.
+                                        </p>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- 
+             MOBILE VIEW - CARD LIST
+         -->
+
+        <div class="mobile-sales-list">
+
+            {% for item in penjualan_list %}
+
+            <div class="sales-mobile-card">
+
+
+                <!-- NOMOR TRANSAKSI DAN TANGGAL -->
+
+                <div class="sales-card-header">
+
+                    <span class="sales-card-number">
+
+                        <i class="bi bi-receipt"></i>
+
+                        {{ item.nomor_penjualan }}
+
+                    </span>
+
+
+                    <span class="sales-card-date">
+
+                        <i class="bi bi-calendar3"></i>
+
+                        {{ item.tanggal.strftime('%d/%m/%Y') }}
+
+                    </span>
+
+                </div>
+
+
+                <!-- DAFTAR PRODUK -->
+
+                <div class="sales-items">
+
+                    <div class="sales-items-title">
+                        Detail Produk Terjual
+                    </div>
+
+
+                    {% for detail in item.details %}
+
+                    <div class="sales-item">
+
+
+                        <!-- NAMA DAN JUMLAH PRODUK -->
+
+                        <div class="sales-item-top">
+
+                            <div class="sales-product-name">
+                                {{ detail.nama_produk }}
+                            </div>
+
+                            <span class="sales-product-quantity">
+                                {{ detail.jumlah | angka }} unit
+                            </span>
+
+                        </div>
+
+
+                        <!-- HPP DAN LABA KOTOR -->
+
+                        <div class="sales-item-details">
+
+                            <div class="sales-item-detail">
+
+                                <span class="sales-detail-label">
+                                    HPP Terjual
+                                </span>
+
+                                <span class="sales-detail-value">
+                                    {{ detail.total_hpp | rupiah }}
+                                </span>
+
+                            </div>
+
+
+                            <div class="sales-item-detail">
+
+                                <span class="sales-detail-label">
+                                    Laba Kotor
+                                </span>
+
+                                <span class="sales-detail-value {% if detail.laba_kotor >= 0 %}profit-positive{% else %}profit-negative{% endif %}">
+
+                                    {{ detail.laba_kotor | rupiah }}
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    {% else %}
+
+                    <div class="text-muted small">
+                        Tidak ada detail produk pada transaksi ini.
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- TOTAL PENJUALAN TRANSAKSI -->
+
+                <div class="sales-card-footer">
+
+                    <div>
+
+                        <span class="sales-total-label">
+                            Total Penjualan Bersih
+                        </span>
+
+                        <span class="sales-total-value">
+                            {{ item.total_bersih | rupiah }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            {% else %}
+
+            <!-- EMPTY STATE MOBILE -->
+
+            <div class="mobile-empty-state">
+
+                <i class="bi bi-receipt"></i>
+
+                <h6>Belum Ada Penjualan</h6>
+
+                <p>
+                    Transaksi yang dicatat akan muncul
+                    di halaman ini.
+                </p>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- FOOTER -->
+
+        <div class="table-footer">
+
+            Menampilkan {{ jumlah_transaksi }} transaksi penjualan.
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

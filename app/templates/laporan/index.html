@@ -1,0 +1,1891 @@
+
+{% extends "base.html" %}
+
+{% block title %}Laporan Keuangan{% endblock %}
+
+{% block content %}
+
+{% set laba_class = 'profit-positive' if data.laba_bersih >= 0 else 'profit-negative' %}
+
+<style>
+/* 
+   LAPORAN KEUANGAN - RESPONSIVE
+ */
+
+.report-page {
+    width: 100%;
+    min-width: 0;
+}
+
+/* HEADER */
+
+.report-page .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.report-page .page-header h2 {
+    margin-bottom: 6px;
+}
+
+.report-page .page-header p {
+    margin-bottom: 0;
+    color: #718096;
+}
+
+.report-page .report-export {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-shrink: 0;
+}
+
+.report-page .report-export .btn {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+/* FILTER PERIODE UTAMA */
+
+.report-page .report-filter-card {
+    padding: 20px;
+    margin-bottom: 25px;
+}
+
+.report-page .report-filter-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 16px;
+}
+
+.report-page .report-filter-group {
+    min-width: 0;
+}
+
+.report-page .report-filter-group .form-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 7px;
+}
+
+.report-page .report-filter-group .form-select,
+.report-page .report-filter-group .form-control {
+    width: 100%;
+    min-height: 44px;
+}
+
+.report-page .report-filter-action .btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.report-page .report-period-info {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 17px;
+    padding-top: 14px;
+    border-top: 1px solid #edf1f6;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.report-page .report-period-info i {
+    color: #2563eb;
+    margin-right: 3px;
+}
+
+.report-page .report-period-info strong {
+    color: #2563eb;
+}
+
+/* SECTION HEADING */
+
+.report-page .report-section-heading {
+    margin-bottom: 16px;
+}
+
+.report-page .report-section-heading h5 {
+    margin-bottom: 5px;
+}
+
+.report-page .report-section-heading p {
+    color: #718096;
+    margin-bottom: 0;
+    font-size: 13px;
+}
+
+/* SUMMARY FINANCIAL CARDS */
+
+.report-page .report-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.report-page .report-stat-card {
+    min-width: 0;
+    background: #fff;
+    border: 1px solid #e8edf5;
+    border-radius: 15px;
+    padding: 18px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+}
+
+.report-page .report-stat-icon {
+    width: 39px;
+    height: 39px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    font-size: 17px;
+    margin-bottom: 14px;
+}
+
+.report-page .report-stat-card > span {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.report-page .report-stat-card h3 {
+    color: #1e293b;
+    font-size: clamp(17px, 1.5vw, 22px);
+    font-weight: 800;
+    line-height: 1.35;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* PROFIT SUMMARY */
+
+.report-page .profit-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+    padding: 23px;
+    border-radius: 16px;
+    background: #fff;
+    border: 1px solid #e8edf5;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+}
+
+.report-page .profit-summary > div:not(.profit-divider) {
+    min-width: 0;
+}
+
+.report-page .profit-summary span {
+    display: block;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .4px;
+    margin-bottom: 9px;
+}
+
+.report-page .profit-summary h3 {
+    font-size: clamp(20px, 2vw, 27px);
+    font-weight: 800;
+    margin-bottom: 7px;
+    overflow-wrap: anywhere;
+}
+
+.report-page .profit-summary p {
+    color: #94a3b8;
+    font-size: 12px;
+    margin-bottom: 0;
+    line-height: 1.5;
+}
+
+.report-page .profit-divider {
+    align-self: stretch;
+    width: 1px;
+    background: #e8edf5;
+}
+
+/* CASH FLOW */
+
+.report-page .cash-summary-card {
+    margin-bottom: 22px;
+}
+
+.report-page .card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.report-page .card-heading h5 {
+    margin-bottom: 5px;
+}
+
+.report-page .card-heading p {
+    color: #718096;
+    margin-bottom: 0;
+    font-size: 13px;
+}
+
+.report-page .card-heading > i {
+    color: #94a3b8;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+.report-page .cash-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.report-page .cash-grid > div {
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid #edf1f6;
+    border-radius: 12px;
+    background: #fbfcfe;
+}
+
+.report-page .cash-grid span {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.report-page .cash-grid strong {
+    display: block;
+    font-size: clamp(15px, 1.5vw, 19px);
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.report-page .cash-note {
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 17px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid #edf1f6;
+}
+
+/* CHART */
+
+.report-page .report-chart-card {
+    margin-bottom: 22px;
+}
+
+.report-page .report-chart-wrapper {
+    position: relative;
+    width: 100%;
+    height: 340px;
+    min-width: 0;
+}
+
+.report-page .report-chart-wrapper canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* REPORT TABLE */
+
+.report-page .report-table-card {
+    margin-bottom: 20px;
+}
+
+.report-page .report-table-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 17px;
+}
+
+.report-page .report-table-toolbar h5 {
+    margin-bottom: 5px;
+}
+
+.report-page .report-table-toolbar p {
+    color: #718096;
+    font-size: 13px;
+    margin-bottom: 0;
+}
+
+.report-page .report-period-name {
+    color: #334155;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* FILTER DETAIL REKAPITULASI */
+
+.report-page .report-detail-filter {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(135px, 1fr)) auto auto;
+    align-items: end;
+    gap: 9px;
+}
+
+.report-page .report-detail-filter-group {
+    min-width: 0;
+}
+
+.report-page .report-detail-filter-group label {
+    display: block;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.report-page .report-detail-filter-group input {
+    width: 100%;
+    min-height: 42px;
+    font-size: 12px;
+}
+
+.report-page .report-detail-filter .btn {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+.report-page .detail-range-info {
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: -2px 0 15px;
+}
+
+.report-page .detail-range-info strong {
+    color: #475569;
+}
+
+/* DESKTOP TABLE */
+
+.report-page .desktop-report-table {
+    display: block;
+}
+
+.report-page .desktop-report-table table {
+    min-width: 850px;
+}
+
+/* MOBILE REPORT CARDS */
+
+.report-page .mobile-report-list {
+    display: none;
+}
+
+.report-page .mobile-report-card {
+    background: #fff;
+    border: 1px solid #e8edf5;
+    border-radius: 14px;
+    padding: 15px;
+    margin-bottom: 12px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+}
+
+.report-page .mobile-report-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.report-page .mobile-report-period {
+    color: #2563eb;
+    background: #eff6ff;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.report-page .mobile-report-label {
+    display: block;
+    color: #94a3b8;
+    font-size: 10px;
+    margin-bottom: 5px;
+}
+
+.report-page .mobile-report-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.report-page .mobile-report-item {
+    min-width: 0;
+    padding: 11px;
+    border-radius: 9px;
+    background: #f8fafc;
+}
+
+.report-page .mobile-report-value {
+    display: block;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.report-page .mobile-report-profit {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 13px;
+    border-top: 1px solid #edf1f6;
+}
+
+.report-page .mobile-report-profit > div {
+    min-width: 0;
+}
+
+/* EMPTY STATE */
+
+.report-page .mobile-empty-state {
+    text-align: center;
+    padding: 35px 16px;
+    border: 1px dashed #dbe3ee;
+    border-radius: 14px;
+    background: #fbfcfe;
+}
+
+.report-page .mobile-empty-state > i {
+    font-size: 34px;
+    color: #94a3b8;
+    margin-bottom: 10px;
+}
+
+.report-page .mobile-empty-state h6 {
+    color: #334155;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.report-page .mobile-empty-state p {
+    color: #94a3b8;
+    font-size: 13px;
+    margin-bottom: 0;
+}
+
+/* INFORMATION NOTE */
+
+.report-page .report-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.report-page .report-note > i {
+    flex-shrink: 0;
+    font-size: 19px;
+    margin-top: 2px;
+}
+
+.report-page .report-note strong {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.report-page .report-note p {
+    margin-bottom: 0;
+    line-height: 1.7;
+    font-size: 13px;
+}
+
+/* 
+   MOBILE RESPONSIVE
+ */
+
+@media (max-width: 767.98px) {
+
+    /* HEADER */
+
+    .report-page .page-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .report-page .page-header .report-export {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+    }
+
+    .report-page .report-export .btn {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    /* FILTER PERIODE */
+
+    .report-page .report-filter-card {
+        padding: 16px;
+        margin-bottom: 21px;
+    }
+
+    .report-page .report-filter-form {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+
+    .report-page .report-filter-group .form-select,
+    .report-page .report-filter-group .form-control {
+        min-height: 45px;
+        font-size: 14px;
+    }
+
+    .report-page .report-filter-action .btn {
+        width: 100%;
+        min-height: 45px;
+    }
+
+    .report-page .report-period-info {
+        align-items: flex-start;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    /* HEADING */
+
+    .report-page .report-section-heading {
+        margin-bottom: 13px;
+    }
+
+    /* SUMMARY */
+
+    .report-page .report-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    .report-page .report-stat-card {
+        padding: 14px;
+        border-radius: 13px;
+    }
+
+    .report-page .report-stat-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 15px;
+        margin-bottom: 11px;
+    }
+
+    .report-page .report-stat-card > span {
+        font-size: 11px;
+        line-height: 1.5;
+        min-height: 32px;
+    }
+
+    .report-page .report-stat-card h3 {
+        font-size: clamp(15px, 4vw, 19px);
+    }
+
+    /* PROFIT */
+
+    .report-page .profit-summary {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 17px;
+        margin-bottom: 16px;
+    }
+
+    .report-page .profit-summary span {
+        font-size: 10px;
+    }
+
+    .report-page .profit-summary h3 {
+        font-size: 22px;
+    }
+
+    .report-page .profit-summary p {
+        font-size: 11px;
+    }
+
+    .report-page .profit-divider {
+        width: 100%;
+        height: 1px;
+        align-self: auto;
+    }
+
+    /* CASH */
+
+    .report-page .cash-summary-card {
+        margin-bottom: 17px;
+        padding: 16px;
+    }
+
+    .report-page .card-heading {
+        margin-bottom: 15px;
+    }
+
+    .report-page .card-heading h5 {
+        font-size: 15px;
+    }
+
+    .report-page .card-heading p {
+        font-size: 12px;
+    }
+
+    .report-page .cash-grid {
+        grid-template-columns: 1fr;
+        gap: 9px;
+    }
+
+    .report-page .cash-grid > div {
+        padding: 12px;
+    }
+
+    .report-page .cash-grid span {
+        font-size: 11px;
+        margin-bottom: 5px;
+    }
+
+    .report-page .cash-grid strong {
+        font-size: 17px;
+    }
+
+    .report-page .cash-note {
+        font-size: 11px;
+        line-height: 1.7;
+        margin-top: 14px;
+    }
+
+    /* CHART */
+
+    .report-page .report-chart-card {
+        padding: 16px;
+        margin-bottom: 17px;
+    }
+
+    .report-page .report-chart-wrapper {
+        height: 270px;
+    }
+
+    /* DETAIL REKAPITULASI */
+
+    .report-page .report-table-card {
+        padding: 16px;
+    }
+
+    .report-page .report-table-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .report-page .report-table-toolbar h5 {
+        font-size: 15px;
+    }
+
+    .report-page .report-table-toolbar p {
+        font-size: 12px;
+    }
+
+    .report-page .report-detail-filter {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        gap: 10px;
+    }
+
+    .report-page .report-detail-filter-group input {
+        min-height: 44px;
+        font-size: 13px;
+    }
+
+    .report-page .report-detail-filter .btn {
+        min-height: 43px;
+        width: 100%;
+    }
+
+    .report-page .report-detail-filter .btn-filter-detail {
+        grid-column: 1;
+    }
+
+    .report-page .report-detail-filter .btn-reset-detail {
+        grid-column: 2;
+    }
+
+    .report-page .detail-range-info {
+        font-size: 11px;
+        margin: 0 0 13px;
+    }
+
+    /* TABLE TO CARD */
+
+    .report-page .desktop-report-table {
+        display: none;
+    }
+
+    .report-page .mobile-report-list {
+        display: block;
+    }
+
+    /* INFORMATION */
+
+    .report-page .report-note {
+        gap: 9px;
+        padding: 14px;
+    }
+
+    .report-page .report-note p {
+        font-size: 12px;
+    }
+
+}
+
+/* 
+   SMALL MOBILE
+ */
+
+@media (max-width: 380px) {
+
+    .report-page .report-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .report-page .report-stat-card {
+        padding: 14px;
+    }
+
+    .report-page .report-stat-card > span {
+        min-height: auto;
+    }
+
+    .report-page .report-stat-card h3 {
+        font-size: 19px;
+    }
+
+    .report-page .report-chart-wrapper {
+        height: 240px;
+    }
+
+    .report-page .mobile-report-card {
+        padding: 12px;
+    }
+
+    .report-page .mobile-report-grid {
+        gap: 8px;
+    }
+
+    .report-page .mobile-report-item {
+        padding: 9px;
+    }
+
+    .report-page .mobile-report-value {
+        font-size: 12px;
+    }
+
+    .report-page .report-detail-filter {
+        grid-template-columns: 1fr;
+    }
+
+    .report-page .report-detail-filter .btn-filter-detail,
+    .report-page .report-detail-filter .btn-reset-detail {
+        grid-column: auto;
+    }
+
+}
+</style>
+
+
+<div class="report-page">
+
+    <!-- 
+         HEADER
+     -->
+
+    <div class="page-header">
+
+        <div>
+            <div class="page-eyebrow">LAPORAN</div>
+
+            <h2>Rekapitulasi Keuangan</h2>
+
+            <p>
+                Pantau pembelian, penjualan, pengeluaran,
+                dan keuntungan usaha.
+            </p>
+        </div>
+
+
+        <!-- EXPORT -->
+
+        <div class="report-export">
+
+            <a
+                href="{{ url_for(
+                    'laporan.export_excel',
+                    periode=periode,
+                    tanggal=tanggal,
+                    detail_mulai=detail_mulai,
+                    detail_selesai=detail_selesai
+                ) }}"
+                class="btn btn-export-excel"
+            >
+
+                <i class="bi bi-file-earmark-excel"></i>
+                Excel
+
+            </a>
+
+
+            <a
+                href="{{ url_for(
+                    'laporan.export_pdf',
+                    periode=periode,
+                    tanggal=tanggal,
+                    detail_mulai=detail_mulai,
+                    detail_selesai=detail_selesai
+                ) }}"
+                class="btn btn-export-pdf"
+            >
+
+                <i class="bi bi-file-earmark-pdf"></i>
+                PDF
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- 
+         FILTER LAPORAN UTAMA
+     -->
+
+    <div class="content-card report-filter-card">
+
+        <form
+            method="GET"
+            action="{{ url_for('laporan.index') }}"
+            class="report-filter-form"
+        >
+
+            <div class="report-filter-group">
+
+                <label class="form-label">
+                    Periode Laporan
+                </label>
+
+                <select
+                    name="periode"
+                    class="form-select custom-input"
+                >
+
+                    <option
+                        value="mingguan"
+                        {% if periode == 'mingguan' %}selected{% endif %}
+                    >
+                        Mingguan
+                    </option>
+
+                    <option
+                        value="bulanan"
+                        {% if periode == 'bulanan' %}selected{% endif %}
+                    >
+                        Bulanan
+                    </option>
+
+                    <option
+                        value="tahunan"
+                        {% if periode == 'tahunan' %}selected{% endif %}
+                    >
+                        Tahunan
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="report-filter-group">
+
+                <label class="form-label">
+                    Tanggal Acuan
+                </label>
+
+                <input
+                    type="date"
+                    name="tanggal"
+                    class="form-control custom-input"
+                    value="{{ tanggal }}"
+                    required
+                >
+
+            </div>
+
+
+            <div class="report-filter-action">
+
+                <button type="submit" class="btn btn-add">
+
+                    <i class="bi bi-funnel"></i>
+
+                    Tampilkan Laporan
+
+                </button>
+
+            </div>
+
+        </form>
+
+
+        <div class="report-period-info">
+
+            <i class="bi bi-calendar3"></i>
+
+            Periode aktif:
+
+            <strong>{{ data.label_periode }}</strong>
+
+        </div>
+
+    </div>
+
+
+    <!-- 
+         RINGKASAN KEUANGAN
+     -->
+
+    <div class="report-section-heading">
+
+        <h5>Ringkasan Keuangan</h5>
+
+        <p>
+            Hasil transaksi selama periode yang dipilih.
+        </p>
+
+    </div>
+
+
+    <div class="report-stats-grid">
+
+        <!-- PENJUALAN -->
+
+        <div class="report-stat-card">
+
+            <div class="report-stat-icon icon-green">
+                <i class="bi bi-arrow-down-left"></i>
+            </div>
+
+            <span>Total Penjualan</span>
+
+            <h3>
+                {{ data.total_penjualan | rupiah }}
+            </h3>
+
+        </div>
+
+
+        <!-- PEMBELIAN -->
+
+        <div class="report-stat-card">
+
+            <div class="report-stat-icon icon-blue">
+                <i class="bi bi-box-seam"></i>
+            </div>
+
+            <span>Pembelian Bahan Baku</span>
+
+            <h3>
+                {{ data.total_pembelian | rupiah }}
+            </h3>
+
+        </div>
+
+
+        <!-- PENGELUARAN -->
+
+        <div class="report-stat-card">
+
+            <div class="report-stat-icon icon-red">
+                <i class="bi bi-wallet2"></i>
+            </div>
+
+            <span>Pengeluaran Operasional</span>
+
+            <h3>
+                {{ data.total_pengeluaran | rupiah }}
+            </h3>
+
+        </div>
+
+
+        <!-- HPP -->
+
+        <div class="report-stat-card">
+
+            <div class="report-stat-icon icon-purple">
+                <i class="bi bi-calculator"></i>
+            </div>
+
+            <span>HPP Produk Terjual</span>
+
+            <h3>
+                {{ data.total_hpp_terjual | rupiah }}
+            </h3>
+
+        </div>
+
+    </div>
+
+
+    <!-- 
+         RINGKASAN LABA
+     -->
+
+    <div class="profit-summary">
+
+        <div>
+
+            <span>LABA KOTOR</span>
+
+            <h3>
+                {{ data.laba_kotor | rupiah }}
+            </h3>
+
+            <p>
+                Penjualan bersih dikurangi HPP produk terjual.
+            </p>
+
+        </div>
+
+
+        <div class="profit-divider"></div>
+
+
+        <div>
+
+            <span>LABA BERSIH PERKIRAAN</span>
+
+            <h3 class="{{ laba_class }}">
+                {{ data.laba_bersih | rupiah }}
+            </h3>
+
+            <p>
+                Laba kotor dikurangi pengeluaran operasional.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- 
+         RINGKASAN ARUS KAS
+     -->
+
+    <div class="content-card cash-summary-card">
+
+        <div class="card-heading">
+
+            <div>
+
+                <h5>Ringkasan Arus Kas Tercatat</h5>
+
+                <p>
+                    Perbandingan uang masuk dan uang keluar.
+                </p>
+
+            </div>
+
+            <i class="bi bi-arrow-left-right"></i>
+
+        </div>
+
+
+        <div class="cash-grid">
+
+            <div>
+
+                <span>Uang Masuk</span>
+
+                <strong class="text-success">
+                    {{ data.kas_masuk | rupiah }}
+                </strong>
+
+            </div>
+
+
+            <div>
+
+                <span>Uang Keluar</span>
+
+                <strong class="text-danger">
+                    {{ data.kas_keluar | rupiah }}
+                </strong>
+
+            </div>
+
+
+            <div>
+
+                <span>Selisih Kas Tercatat</span>
+
+                <strong>
+                    {{ data.selisih_kas | rupiah }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <p class="cash-note">
+
+            Uang keluar merupakan total pembelian bahan baku
+            ditambah pengeluaran operasional. Biaya produksi
+            tidak dimasukkan kembali apabila sudah dicatat
+            dalam pengeluaran operasional.
+
+        </p>
+
+    </div>
+
+
+    <!-- 
+         GRAFIK KEUANGAN
+     -->
+
+    <div class="content-card report-chart-card">
+
+        <div class="card-heading">
+
+            <div>
+
+                <h5>Grafik Aktivitas Keuangan</h5>
+
+                <p>
+                    Perbandingan pemasukan dan pengeluaran
+                    berdasarkan {{ periode }}.
+                </p>
+
+            </div>
+
+            <i class="bi bi-bar-chart-line"></i>
+
+        </div>
+
+
+        <div class="report-chart-wrapper">
+
+            <canvas id="financialChart"></canvas>
+
+        </div>
+
+    </div>
+
+
+    <!-- 
+         DETAIL REKAPITULASI
+     -->
+
+    <div class="content-card material-card report-table-card">
+
+
+        <!-- TOOLBAR DAN FILTER TANGGAL -->
+
+        <div class="report-table-toolbar">
+
+            <div>
+
+                <h5>Detail Rekapitulasi</h5>
+
+                <p>
+                    Lihat aktivitas keuangan berdasarkan tanggal.
+                </p>
+
+            </div>
+
+
+            <!-- FILTER DETAIL -->
+
+            <form
+                method="GET"
+                action="{{ url_for('laporan.index') }}"
+                class="report-detail-filter"
+            >
+
+                <!-- Mempertahankan periode utama -->
+
+                <input
+                    type="hidden"
+                    name="periode"
+                    value="{{ periode }}"
+                >
+
+                <input
+                    type="hidden"
+                    name="tanggal"
+                    value="{{ tanggal }}"
+                >
+
+
+                <!-- TANGGAL MULAI -->
+
+                <div class="report-detail-filter-group">
+
+                    <label for="detail_mulai">
+                        Tanggal Mulai
+                    </label>
+
+                    <input
+                        type="date"
+                        id="detail_mulai"
+                        name="detail_mulai"
+                        class="form-control custom-input"
+                        value="{{ detail_mulai }}"
+                        min="{{ data.tanggal_mulai.isoformat() }}"
+                        max="{{ data.tanggal_selesai.isoformat() }}"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- TANGGAL AKHIR -->
+
+                <div class="report-detail-filter-group">
+
+                    <label for="detail_selesai">
+                        Tanggal Akhir
+                    </label>
+
+                    <input
+                        type="date"
+                        id="detail_selesai"
+                        name="detail_selesai"
+                        class="form-control custom-input"
+                        value="{{ detail_selesai }}"
+                        min="{{ data.tanggal_mulai.isoformat() }}"
+                        max="{{ data.tanggal_selesai.isoformat() }}"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- TERAPKAN -->
+
+                <button
+                    type="submit"
+                    class="btn btn-add btn-filter-detail"
+                >
+
+                    <i class="bi bi-funnel"></i>
+
+                    Terapkan
+
+                </button>
+
+
+                <!-- RESET -->
+
+                <a
+                    href="{{ url_for(
+                        'laporan.index',
+                        periode=periode,
+                        tanggal=tanggal
+                    ) }}"
+                    class="btn btn-reset btn-reset-detail"
+                >
+
+                    <i class="bi bi-arrow-counterclockwise"></i>
+
+                    Reset
+
+                </a>
+
+            </form>
+
+        </div>
+
+
+        <!-- INFORMASI RENTANG TANGGAL -->
+
+        <div class="detail-range-info">
+
+            <i class="bi bi-calendar3"></i>
+
+            Menampilkan aktivitas:
+
+            <strong>
+                {{ data.detail_tanggal_mulai.strftime('%d/%m/%Y') }}
+            </strong>
+
+            sampai
+
+            <strong>
+                {{ data.detail_tanggal_selesai.strftime('%d/%m/%Y') }}
+            </strong>
+
+            ·
+
+            {{ data.laporan_harian|length }} kelompok transaksi
+
+        </div>
+
+
+        <!-- 
+             DESKTOP VIEW - TABLE
+         -->
+
+        <div class="desktop-report-table">
+
+            <div class="table-responsive">
+
+                <table class="table custom-table align-middle">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>PERIODE</th>
+
+                            <th>PENJUALAN</th>
+
+                            <th>PEMBELIAN</th>
+
+                            <th>PENGELUARAN</th>
+
+                            <th>LABA KOTOR</th>
+
+                            <th>LABA BERSIH</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for row in data.laporan_harian %}
+
+                        <tr>
+
+                            <td>
+                                <strong class="report-period-name">
+                                    {{ row.label }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                {{ row.penjualan | rupiah }}
+                            </td>
+
+                            <td>
+                                {{ row.pembelian | rupiah }}
+                            </td>
+
+                            <td>
+                                {{ row.pengeluaran | rupiah }}
+                            </td>
+
+                            <td>
+                                {{ row.laba_kotor | rupiah }}
+                            </td>
+
+                            <td>
+
+                                <strong class="{% if row.laba_bersih >= 0 %}profit-positive{% else %}profit-negative{% endif %}">
+                                    {{ row.laba_bersih | rupiah }}
+                                </strong>
+
+                            </td>
+
+                        </tr>
+
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="6">
+
+                                <div class="empty-state">
+
+                                    <i class="bi bi-clipboard-data"></i>
+
+                                    <h6>Tidak Ada Transaksi</h6>
+
+                                    <p>
+                                        Tidak ada aktivitas keuangan
+                                        pada rentang tanggal yang dipilih.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- 
+             MOBILE VIEW - CARD LIST
+         -->
+
+        <div class="mobile-report-list">
+
+            {% for row in data.laporan_harian %}
+
+            <div class="mobile-report-card">
+
+                <!-- PERIODE -->
+
+                <div class="mobile-report-header">
+
+                    <span class="mobile-report-period">
+
+                        <i class="bi bi-calendar3"></i>
+
+                        {{ row.label }}
+
+                    </span>
+
+                </div>
+
+
+                <!-- PENJUALAN, PEMBELIAN, PENGELUARAN -->
+
+                <div class="mobile-report-grid">
+
+                    <div class="mobile-report-item">
+
+                        <span class="mobile-report-label">
+                            Penjualan
+                        </span>
+
+                        <span class="mobile-report-value">
+                            {{ row.penjualan | rupiah }}
+                        </span>
+
+                    </div>
+
+
+                    <div class="mobile-report-item">
+
+                        <span class="mobile-report-label">
+                            Pembelian
+                        </span>
+
+                        <span class="mobile-report-value">
+                            {{ row.pembelian | rupiah }}
+                        </span>
+
+                    </div>
+
+
+                    <div class="mobile-report-item">
+
+                        <span class="mobile-report-label">
+                            Pengeluaran
+                        </span>
+
+                        <span class="mobile-report-value">
+                            {{ row.pengeluaran | rupiah }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- LABA -->
+
+                <div class="mobile-report-profit">
+
+                    <div>
+
+                        <span class="mobile-report-label">
+                            Laba Kotor
+                        </span>
+
+                        <span class="mobile-report-value">
+                            {{ row.laba_kotor | rupiah }}
+                        </span>
+
+                    </div>
+
+
+                    <div>
+
+                        <span class="mobile-report-label">
+                            Laba Bersih
+                        </span>
+
+                        <span class="mobile-report-value {% if row.laba_bersih >= 0 %}profit-positive{% else %}profit-negative{% endif %}">
+
+                            {{ row.laba_bersih | rupiah }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            {% else %}
+
+            <div class="mobile-empty-state">
+
+                <i class="bi bi-clipboard-data"></i>
+
+                <h6>Tidak Ada Transaksi</h6>
+
+                <p>
+                    Tidak ada aktivitas keuangan
+                    pada rentang tanggal yang dipilih.
+                </p>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <!-- 
+         INFORMASI
+     -->
+
+    <div class="dashboard-note report-note">
+
+        <i class="bi bi-info-circle"></i>
+
+        <div>
+
+            <strong>Informasi Perhitungan</strong>
+
+            <p>
+
+                Laba bersih merupakan estimasi berdasarkan
+                transaksi penjualan, HPP produk terjual, dan
+                pengeluaran operasional yang dicatat.
+
+                Pembelian bahan baku ditampilkan secara terpisah
+                karena bahan yang belum digunakan masih termasuk
+                persediaan.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+<!-- 
+     JAVASCRIPT GRAFIK
+ -->
+
+{% block extra_js %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script id="financialChartData" type="application/json">
+    {{ {
+        "labels": data.chart_labels,
+        "penjualan": data.chart_penjualan,
+        "pembelian": data.chart_pembelian,
+        "pengeluaran": data.chart_pengeluaran
+    } | tojson }}
+</script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const canvas = document.getElementById("financialChart");
+
+    if (!canvas) {
+        return;
+    }
+
+    const chartDataElement = document.getElementById("financialChartData");
+
+    if (!chartDataElement || typeof Chart === "undefined") {
+        return;
+    }
+
+    let chartData;
+
+    try {
+
+        chartData = JSON.parse(chartDataElement.textContent);
+
+    } catch (error) {
+
+        console.error("Gagal membaca data grafik:", error);
+
+        return;
+
+    }
+
+
+    // Format mata uang Rupiah
+
+    function formatRupiah(value) {
+
+        return new Intl.NumberFormat("id-ID", {
+
+            style: "currency",
+
+            currency: "IDR",
+
+            maximumFractionDigits: 0
+
+        }).format(value);
+
+    }
+
+
+    // Format angka sumbu grafik
+
+    function formatCompactRupiah(value) {
+
+        return new Intl.NumberFormat("id-ID", {
+
+            notation: "compact",
+
+            style: "currency",
+
+            currency: "IDR",
+
+            maximumFractionDigits: 1
+
+        }).format(value);
+
+    }
+
+
+    // Membuat grafik
+
+    new Chart(canvas, {
+
+        type: "bar",
+
+        data: {
+
+            labels: chartData.labels,
+
+            datasets: [
+
+                {
+                    label: "Penjualan",
+
+                    data: chartData.penjualan,
+
+                    backgroundColor: "rgba(63, 167, 105, 0.75)",
+
+                    borderRadius: 5,
+
+                    maxBarThickness: 35
+                },
+
+                {
+                    label: "Pembelian",
+
+                    data: chartData.pembelian,
+
+                    backgroundColor: "rgba(81, 132, 210, 0.75)",
+
+                    borderRadius: 5,
+
+                    maxBarThickness: 35
+                },
+
+                {
+                    label: "Pengeluaran",
+
+                    data: chartData.pengeluaran,
+
+                    backgroundColor: "rgba(222, 112, 112, 0.75)",
+
+                    borderRadius: 5,
+
+                    maxBarThickness: 35
+                }
+
+            ]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            interaction: {
+
+                intersect: false,
+
+                mode: "index"
+
+            },
+
+            plugins: {
+
+                legend: {
+
+                    position: "bottom",
+
+                    labels: {
+
+                        usePointStyle: true,
+
+                        pointStyle: "circle",
+
+                        padding: 16,
+
+                        boxWidth: 8,
+
+                        font: {
+
+                            size: 11
+
+                        }
+
+                    }
+
+                },
+
+                tooltip: {
+
+                    callbacks: {
+
+                        label: function(context) {
+
+                            return context.dataset.label + ": " +
+
+                                formatRupiah(context.raw);
+
+                        }
+
+                    }
+
+                }
+
+            },
+
+            scales: {
+
+                x: {
+
+                    grid: {
+
+                        display: false
+
+                    },
+
+                    ticks: {
+
+                        autoSkip: true,
+
+                        maxTicksLimit: 7,
+
+                        maxRotation: 0,
+
+                        minRotation: 0,
+
+                        font: {
+
+                            size: 10
+
+                        }
+
+                    }
+
+                },
+
+                y: {
+
+                    beginAtZero: true,
+
+                    ticks: {
+
+                        maxTicksLimit: 5,
+
+                        callback: function(value) {
+
+                            return formatCompactRupiah(value);
+
+                        },
+
+                        font: {
+
+                            size: 10
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    });
+
+});
+
+</script>
+
+{% endblock %}

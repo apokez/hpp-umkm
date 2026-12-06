@@ -1,0 +1,192 @@
+
+{% extends "base.html" %}
+
+{% block title %}Detail HPP{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <div class="page-eyebrow">HASIL PRODUKSI</div>
+        <h2>Detail Perhitungan HPP</h2>
+        <p>Rincian biaya produksi dan hasil perhitungan.</p>
+    </div>
+
+    <a href="{{ url_for('produksi.index') }}" class="btn btn-back">
+        <i class="bi bi-arrow-left"></i>
+        Kembali
+    </a>
+</div>
+
+
+<div class="content-card">
+
+    <!-- INFORMASI PRODUK -->
+
+    <div class="form-section-title">
+        <div class="form-section-icon">
+            <i class="bi bi-box-seam"></i>
+        </div>
+
+        <div>
+            <h5>{{ produksi.produk.nama }}</h5>
+            <p>{{ produksi.nomor_produksi }}</p>
+        </div>
+    </div>
+
+
+    <!-- RINGKASAN PRODUKSI -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="existing-info">
+                <span>Tanggal Produksi</span>
+
+                <strong>
+                    {{ produksi.tanggal.strftime('%d/%m/%Y') }}
+                </strong>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="existing-info">
+                <span>Jumlah Hasil</span>
+
+                <strong>
+                    {{ produksi.jumlah_hasil | angka }}
+                    {{ produksi.produk.satuan_produk }}
+                </strong>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="existing-info">
+                <span>Total Biaya Produksi</span>
+
+                <strong>
+                    {{ produksi.total_biaya_produksi | rupiah }}
+                </strong>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- RINCIAN BAHAN BAKU -->
+
+    <h5 class="mb-3">Rincian Bahan Baku</h5>
+
+    <div class="table-responsive">
+
+        <table class="table custom-table align-middle">
+
+            <thead>
+                <tr>
+                    <th>Nama Bahan</th>
+                    <th>Jumlah Digunakan</th>
+                    <th>Biaya</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for detail in produksi.detail_bahan %}
+
+                <tr>
+
+                    <td>
+                        {{ detail.nama_bahan }}
+                    </td>
+
+                    <td>
+                        {{ detail.jumlah_input | angka }}
+                        {{ detail.satuan_input }}
+                    </td>
+
+                    <td>
+                        {{ detail.subtotal | rupiah }}
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="3" class="text-center text-muted">
+                        Tidak ada rincian bahan baku.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- RINCIAN BIAYA PRODUKSI -->
+
+    <h5 class="mt-4 mb-3">Rincian Biaya Produksi</h5>
+
+    <div class="existing-info">
+
+        <div class="system-detail">
+            <span>Total biaya bahan baku</span>
+
+            <strong>
+                {{ produksi.total_biaya_bahan | rupiah }}
+            </strong>
+        </div>
+
+        <div class="system-detail">
+            <span>Tenaga kerja</span>
+
+            <strong>
+                {{ produksi.total_biaya_tenaga_kerja | rupiah }}
+            </strong>
+        </div>
+
+        <div class="system-detail">
+            <span>Biaya overhead</span>
+
+            <strong>
+                {{ produksi.total_biaya_overhead | rupiah }}
+            </strong>
+        </div>
+
+        <div class="system-detail">
+            <strong>Total biaya produksi</strong>
+
+            <strong>
+                {{ produksi.total_biaya_produksi | rupiah }}
+            </strong>
+        </div>
+
+    </div>
+
+
+    <!-- HASIL PERHITUNGAN HPP -->
+
+    <div class="hpp-result mt-4">
+
+        <span>HARGA POKOK PRODUKSI PER UNIT</span>
+
+        <h2>
+            {{ produksi.hpp_per_unit | rupiah }}
+        </h2>
+
+        <p>
+            {{ produksi.total_biaya_produksi | rupiah }}
+            ÷
+            {{ produksi.jumlah_hasil | angka }}
+            {{ produksi.produk.satuan_produk }}
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

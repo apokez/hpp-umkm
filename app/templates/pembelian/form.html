@@ -1,0 +1,618 @@
+
+{% extends "base.html" %}
+
+{% block title %}Tambah Pembelian{% endblock %}
+
+
+{% block extra_css %}
+<style>
+
+/* 
+   PURCHASE FORM
+   CLEAN & MINIMALIST DESIGN
+ */
+
+.purchase-form-page {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* Header */
+.purchase-form-page .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.purchase-form-page .page-eyebrow {
+    color: #2563eb;
+    font-size: 0.7rem;
+    font-weight: 750;
+    letter-spacing: 1.1px;
+    margin-bottom: 7px;
+}
+
+.purchase-form-page .page-header h2 {
+    color: #172033;
+    font-size: 1.65rem;
+    font-weight: 750;
+    margin: 0;
+}
+
+.purchase-form-page .page-header p {
+    color: #8792a3;
+    font-size: 0.87rem;
+    margin: 7px 0 0;
+}
+
+/* Back Button */
+.purchase-form-page .btn-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 15px;
+    color: #526176;
+    background: #ffffff;
+    border: 1px solid #e5eaf2;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 650;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.purchase-form-page .btn-back:hover {
+    color: #2563eb;
+    background: #eff6ff;
+    border-color: #bfdbfe;
+}
+
+/* Main Card */
+.purchase-form-page .form-card {
+    width: 100%;
+    max-width: 900px;
+    padding: 28px;
+    background: #ffffff;
+    border: 1px solid #e9eef6;
+    border-radius: 18px;
+    box-shadow: 0 4px 18px rgba(30, 55, 90, 0.04);
+}
+
+/* Section Heading */
+.purchase-form-page .form-section-title {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding-bottom: 22px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #edf1f6;
+}
+
+.purchase-form-page .form-section-icon {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #2563eb;
+    background: #eff6ff;
+    border-radius: 13px;
+    font-size: 1.2rem;
+}
+
+.purchase-form-page .form-section-title h5 {
+    color: #172033;
+    font-size: 1rem;
+    font-weight: 750;
+    margin: 2px 0 5px;
+}
+
+.purchase-form-page .form-section-title p {
+    color: #8792a3;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* Form Group */
+.purchase-form-page .form-group {
+    min-width: 0;
+}
+
+.purchase-form-page .form-label {
+    display: block;
+    color: #344054;
+    font-size: 0.82rem;
+    font-weight: 650;
+    margin-bottom: 8px;
+}
+
+.purchase-form-page .form-label .text-danger {
+    margin-left: 2px;
+}
+
+/* Input */
+.purchase-form-page .custom-input {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 13px;
+    color: #253247;
+    background-color: #ffffff;
+    border: 1px solid #dfe5ee;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.86rem;
+    box-shadow: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.purchase-form-page .custom-input::placeholder {
+    color: #a6afbd;
+    opacity: 1;
+}
+
+.purchase-form-page .custom-input:hover {
+    border-color: #b9c7db;
+}
+
+.purchase-form-page .custom-input:focus {
+    color: #253247;
+    background: #ffffff;
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+    outline: none;
+}
+
+.purchase-form-page select.custom-input {
+    cursor: pointer;
+}
+
+/* Input Help */
+.purchase-form-page .form-text {
+    display: block;
+    color: #929dad;
+    font-size: 0.74rem;
+    line-height: 1.55;
+    margin-top: 7px;
+}
+
+/* Price Input */
+.purchase-form-page .price-input-group {
+    display: flex;
+    align-items: stretch;
+}
+
+.purchase-form-page .price-input-group .input-group-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 52px;
+    color: #526176;
+    background: #f8fafd;
+    border: 1px solid #dfe5ee;
+    border-right: 0;
+    border-radius: 10px 0 0 10px;
+    font-size: 0.86rem;
+    font-weight: 700;
+}
+
+.purchase-form-page .price-input-group .custom-input {
+    min-width: 0;
+    border-radius: 0 10px 10px 0;
+}
+
+.purchase-form-page .price-input-group:focus-within .input-group-text {
+    color: #2563eb;
+    border-color: #60a5fa;
+}
+
+/* Textarea */
+.purchase-form-page textarea.custom-input {
+    min-height: 105px;
+    resize: vertical;
+}
+
+/* Information Note */
+.purchase-form-page .form-information {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 14px 16px;
+    margin-top: 24px;
+    color: #47638a;
+    background: #f0f6ff;
+    border: 1px solid #dceaff;
+    border-radius: 11px;
+    font-size: 0.79rem;
+    line-height: 1.6;
+}
+
+.purchase-form-page .form-information i {
+    flex-shrink: 0;
+    color: #2563eb;
+    font-size: 1rem;
+    margin-top: 2px;
+}
+
+/* Buttons */
+.purchase-form-page .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    padding-top: 22px;
+    margin-top: 24px;
+    border-top: 1px solid #edf1f6;
+}
+
+.purchase-form-page .btn-cancel,
+.purchase-form-page .btn-add {
+    min-height: 43px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.purchase-form-page .btn-cancel {
+    color: #526176;
+    background: #ffffff;
+    border: 1px solid #dfe5ee;
+}
+
+.purchase-form-page .btn-cancel:hover {
+    color: #334155;
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+.purchase-form-page .btn-add {
+    color: #ffffff;
+    background: #2563eb;
+    border: 1px solid #2563eb;
+}
+
+.purchase-form-page .btn-add:hover {
+    color: #ffffff;
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.18);
+}
+
+/* Responsive */
+@media (max-width: 767.98px) {
+
+    .purchase-form-page .page-header {
+        align-items: flex-start;
+    }
+
+    .purchase-form-page .page-header h2 {
+        font-size: 1.4rem;
+    }
+
+    .purchase-form-page .page-header p {
+        max-width: 290px;
+        font-size: 0.82rem;
+        line-height: 1.5;
+    }
+
+    .purchase-form-page .btn-back {
+        padding: 9px 11px;
+        font-size: 0.76rem;
+        white-space: nowrap;
+    }
+
+    .purchase-form-page .form-card {
+        padding: 20px;
+        border-radius: 15px;
+    }
+
+    .purchase-form-page .form-section-title {
+        gap: 11px;
+        margin-bottom: 21px;
+    }
+
+    .purchase-form-page .form-section-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 1.05rem;
+    }
+
+    .purchase-form-page .form-information {
+        padding: 13px;
+        font-size: 0.76rem;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .purchase-form-page .page-header {
+        flex-wrap: wrap;
+    }
+
+    .purchase-form-page .btn-back {
+        padding: 8px 12px;
+    }
+
+    .purchase-form-page .form-card {
+        padding: 17px 14px;
+    }
+
+    .purchase-form-page .form-label {
+        font-size: 0.8rem;
+    }
+
+    .purchase-form-page .custom-input {
+        min-height: 45px;
+        font-size: 0.84rem;
+    }
+
+    .purchase-form-page .form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .purchase-form-page .btn-cancel,
+    .purchase-form-page .btn-add {
+        width: 100%;
+        min-height: 46px;
+    }
+
+}
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="purchase-form-page">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+
+        <div>
+            <div class="page-eyebrow">
+                TRANSAKSI PEMBELIAN
+            </div>
+
+            <h2>Pembelian Bahan Baku</h2>
+
+            <p>
+                Catat bahan baku yang dibeli untuk kebutuhan produksi.
+            </p>
+        </div>
+
+        <a href="{{ url_for('pembelian.index') }}"
+           class="btn-back">
+
+            <i class="bi bi-arrow-left"></i>
+            Kembali
+
+        </a>
+
+    </div>
+
+
+    <!-- MAIN FORM CARD -->
+    <div class="content-card form-card">
+
+        <!-- FORM SECTION HEADER -->
+        <div class="form-section-title">
+
+            <div class="form-section-icon">
+                <i class="bi bi-cart-plus"></i>
+            </div>
+
+            <div>
+                <h5>Informasi Pembelian</h5>
+
+                <p>
+                    Masukkan nama bahan, jumlah, satuan, dan harga pembelian.
+                </p>
+            </div>
+
+        </div>
+
+
+        <form method="POST">
+
+            <div class="row g-3">
+
+                <!-- NAMA BARANG -->
+                <div class="col-12 form-group">
+
+                    <label class="form-label">
+                        Nama Bahan Baku
+                        <span class="text-danger">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        name="nama_bahan"
+                        class="form-control custom-input"
+                        placeholder="Contoh: Tepung Terigu"
+                        value="{{ request.form.get('nama_bahan', '') }}"
+                        maxlength="120"
+                        autocomplete="off"
+                        required
+                        autofocus
+                    >
+
+                    <small class="form-text">
+                        Masukkan nama bahan baku yang dibeli.
+                    </small>
+
+                </div>
+
+
+                <!-- JUMLAH -->
+                <div class="col-md-6 form-group">
+
+                    <label class="form-label">
+                        Berat / Jumlah
+                        <span class="text-danger">*</span>
+                    </label>
+
+                    <input
+                        type="number"
+                        name="jumlah"
+                        class="form-control custom-input"
+                        placeholder="Contoh: 1"
+                        value="{{ request.form.get('jumlah', '') }}"
+                        min="0.001"
+                        step="0.001"
+                        required
+                    >
+
+                    <small class="form-text">
+                        Masukkan jumlah barang yang dibeli.
+                    </small>
+
+                </div>
+
+
+                <!-- SATUAN -->
+                <div class="col-md-6 form-group">
+
+                    <label class="form-label">
+                        Satuan Pembelian
+                        <span class="text-danger">*</span>
+                    </label>
+
+                    <select
+                        name="satuan"
+                        class="form-select custom-input"
+                        required
+                    >
+
+                        {% set satuan_selected = request.form.get('satuan', 'kg') %}
+
+                        {% for kode, unit in unit_config.items() %}
+
+                            <option
+                                value="{{ kode }}"
+                                {% if satuan_selected == kode %}selected{% endif %}
+                            >
+                                {{ unit.label }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <small class="form-text">
+                        Pilih satuan sesuai kemasan atau barang yang dibeli.
+                    </small>
+
+                </div>
+
+
+                <!-- HARGA TOTAL -->
+                <div class="col-12 form-group">
+
+                    <label class="form-label">
+                        Harga Beli Total
+                        <span class="text-danger">*</span>
+                    </label>
+
+                    <div class="price-input-group">
+
+                        <span class="input-group-text">
+                            Rp
+                        </span>
+
+                        <input
+                            type="number"
+                            name="harga_total"
+                            class="form-control custom-input"
+                            placeholder="Contoh: 20000"
+                            value="{{ request.form.get('harga_total', '') }}"
+                            min="0.01"
+                            step="0.01"
+                            required
+                        >
+
+                    </div>
+
+                    <small class="form-text">
+                        Masukkan harga keseluruhan barang yang dibeli,
+                        bukan harga per gram atau per kilogram.
+                        Gunakan angka tanpa pemisah ribuan.
+                    </small>
+
+                </div>
+
+
+                <!-- CATATAN -->
+                <div class="col-12 form-group">
+
+                    <label class="form-label">
+                        Catatan
+                        <span class="text-muted fw-normal">(Opsional)</span>
+                    </label>
+
+                    <textarea
+                        name="catatan"
+                        class="form-control custom-input"
+                        rows="3"
+                        maxlength="500"
+                        placeholder="Contoh: Pembelian dari toko bahan kue..."
+                    >{{ request.form.get('catatan', '') }}</textarea>
+
+                </div>
+
+            </div>
+
+
+            <!-- INFORMATION NOTE -->
+            <div class="form-information">
+
+                <i class="bi bi-info-circle-fill"></i>
+
+                <span>
+                    Setelah disimpan, jumlah pembelian akan ditambahkan
+                    ke stok bahan baku dan harga rata-rata bahan akan
+                    diperbarui secara otomatis.
+                </span>
+
+            </div>
+
+
+            <!-- FORM ACTIONS -->
+            <div class="form-actions">
+
+                <a href="{{ url_for('pembelian.index') }}"
+                   class="btn-cancel">
+
+                    Batal
+
+                </a>
+
+                <button type="submit" class="btn-add">
+
+                    <i class="bi bi-check-lg"></i>
+                    Simpan Pembelian
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

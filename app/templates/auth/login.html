@@ -1,0 +1,202 @@
+
+{% extends "auth/base.html" %}
+
+{% block title %}Masuk | HPP UMKM{% endblock %}
+
+
+{% block auth_content %}
+
+
+<div class="auth-heading">
+
+    <span class="auth-form-eyebrow">
+        SELAMAT DATANG KEMBALI
+    </span>
+
+    <h2>
+        Masuk ke akunmu
+    </h2>
+
+    <p>
+        Silakan masuk untuk mengelola dan memantau
+        perkembangan usaha kamu.
+    </p>
+
+</div>
+
+
+<!-- 
+     LOGIN FORM
+ -->
+
+<form
+    method="POST"
+    action="{{ url_for('auth.login') }}"
+    class="auth-form"
+>
+
+
+    <!-- MEMPERTAHANKAN NEXT URL -->
+
+    <input
+        type="hidden"
+        name="next"
+        value="{{ request.args.get('next', '') }}"
+    >
+
+
+    <!-- USERNAME / EMAIL -->
+
+    <div class="auth-form-group">
+
+        <label for="identitas" class="auth-label">
+
+            Username atau Email
+
+            <span>*</span>
+
+        </label>
+
+
+        <div class="auth-input-wrapper">
+
+            <i class="bi bi-person"></i>
+
+            <input
+                type="text"
+                id="identitas"
+                name="identitas"
+                class="auth-input"
+                placeholder="Masukkan username atau email"
+                value="{{ request.form.get('identitas', '') }}"
+                autocomplete="username"
+                required
+                autofocus
+            >
+
+        </div>
+
+    </div>
+
+
+    <!-- PASSWORD -->
+
+    <div class="auth-form-group">
+
+        <div class="auth-label-row">
+
+            <label for="password" class="auth-label">
+
+                Password
+
+                <span>*</span>
+
+            </label>
+
+        </div>
+
+
+        <div class="auth-input-wrapper">
+
+            <i class="bi bi-lock"></i>
+
+            <input
+                type="password"
+                id="password"
+                name="password"
+                class="auth-input password-input"
+                placeholder="Masukkan password"
+                autocomplete="current-password"
+                required
+            >
+
+
+            <button
+                type="button"
+                class="password-toggle"
+                data-password-toggle
+                data-target="#password"
+                aria-label="Tampilkan password"
+                title="Tampilkan password"
+            >
+
+                <i class="bi bi-eye"></i>
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- REMEMBER ME -->
+
+    <div class="auth-form-options">
+
+        <label class="auth-checkbox">
+
+            <input
+                type="checkbox"
+                name="remember"
+            >
+
+            <span class="auth-checkbox-custom"></span>
+
+            <span class="auth-checkbox-label">
+                Ingat saya
+            </span>
+
+        </label>
+
+    </div>
+
+
+    <!-- LOGIN BUTTON -->
+
+    <button
+        type="submit"
+        class="auth-submit-button"
+    >
+
+        <span>Masuk ke Dashboard</span>
+
+    </button>
+
+
+</form>
+
+
+<!-- 
+     REGISTER LINK
+ -->
+
+<div class="auth-switch">
+
+    <span>
+        Belum memiliki akun?
+    </span>
+
+    <a href="{{ url_for('auth.register') }}">
+        Daftar sekarang
+    </a>
+
+</div>
+
+
+<!-- 
+     ADDITIONAL INFO
+ -->
+
+<div class="auth-security-note">
+
+    <i class="bi bi-shield-lock"></i>
+
+    <span>
+        Data usaha hanya dapat diakses melalui akun
+        yang telah terdaftar.
+    </span>
+
+</div>
+
+
+{% endblock %}

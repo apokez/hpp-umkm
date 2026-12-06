@@ -1,0 +1,836 @@
+
+{% extends "base.html" %}
+
+{% if bahan %}
+    {% set judul = "Edit Bahan Baku" %}
+    {% set deskripsi = "Perbarui informasi bahan baku usaha kamu." %}
+{% else %}
+    {% set judul = "Tambah Bahan Baku" %}
+    {% set deskripsi = "Daftarkan bahan baku untuk kebutuhan produksi." %}
+{% endif %}
+
+{% block title %}{{ judul }}{% endblock %}
+
+
+{% block extra_css %}
+<style>
+
+/* 
+   BAHAN BAKU FORM
+ */
+
+.material-form-page {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* HEADER */
+
+.material-form-page .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.material-form-page .page-eyebrow {
+    color: #2563eb;
+    font-size: .7rem;
+    font-weight: 750;
+    letter-spacing: 1.1px;
+    margin-bottom: 7px;
+}
+
+.material-form-page .page-header h2 {
+    color: #172033;
+    font-size: 1.65rem;
+    font-weight: 750;
+    margin: 0;
+}
+
+.material-form-page .page-header p {
+    color: #8792a3;
+    font-size: .87rem;
+    margin: 7px 0 0;
+}
+
+/* BACK BUTTON */
+
+.material-form-page .btn-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 15px;
+    color: #526176;
+    background: #fff;
+    border: 1px solid #e5eaf2;
+    border-radius: 10px;
+    font-size: .82rem;
+    font-weight: 650;
+    text-decoration: none;
+    transition: all .2s ease;
+}
+
+.material-form-page .btn-back:hover {
+    color: #2563eb;
+    background: #eff6ff;
+    border-color: #bfdbfe;
+}
+
+/* MAIN CARD */
+
+.material-form-page .form-card {
+    width: 100%;
+    max-width: 900px;
+    padding: 28px;
+    background: #fff;
+    border: 1px solid #e9eef6;
+    border-radius: 18px;
+    box-shadow: 0 4px 18px rgba(30, 55, 90, .04);
+}
+
+/* SECTION HEADING */
+
+.material-form-page .form-section-title {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding-bottom: 22px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #edf1f6;
+}
+
+.material-form-page .form-section-icon {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #2563eb;
+    background: #eff6ff;
+    border-radius: 13px;
+    font-size: 1.2rem;
+}
+
+.material-form-page .form-section-title h5 {
+    color: #172033;
+    font-size: 1rem;
+    font-weight: 750;
+    margin: 2px 0 5px;
+}
+
+.material-form-page .form-section-title p {
+    color: #8792a3;
+    font-size: .82rem;
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* FORM GROUP */
+
+.material-form-page .form-group {
+    min-width: 0;
+}
+
+.material-form-page .form-label {
+    display: block;
+    color: #344054;
+    font-size: .82rem;
+    font-weight: 650;
+    margin-bottom: 8px;
+}
+
+.material-form-page .custom-input {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 13px;
+    color: #253247;
+    background: #fff;
+    border: 1px solid #dfe5ee;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: .86rem;
+    box-shadow: none;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.material-form-page .custom-input::placeholder {
+    color: #a6afbd;
+    opacity: 1;
+}
+
+.material-form-page .custom-input:hover {
+    border-color: #b9c7db;
+}
+
+.material-form-page .custom-input:focus {
+    color: #253247;
+    background: #fff;
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .10);
+    outline: none;
+}
+
+.material-form-page select.custom-input {
+    cursor: pointer;
+}
+
+.material-form-page select.custom-input:disabled {
+    color: #7b8798;
+    background: #f5f7fa;
+    border-color: #e5eaf2;
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+.material-form-page .form-text {
+    display: block;
+    color: #929dad;
+    font-size: .74rem;
+    line-height: 1.55;
+    margin-top: 7px;
+}
+
+/* INFORMASI PERSEDIAAN */
+
+.material-form-page .existing-info {
+    padding: 20px;
+    background: #f8faff;
+    border: 1px solid #e5edfb;
+    border-radius: 13px;
+}
+
+.material-form-page .existing-info h6 {
+    color: #253247;
+    font-size: .88rem;
+    font-weight: 750;
+    margin: 0 0 17px;
+}
+
+.material-form-page .stock-item {
+    height: 100%;
+    padding: 14px;
+    background: #fff;
+    border: 1px solid #e9eef6;
+    border-radius: 10px;
+}
+
+.material-form-page .stock-item span {
+    display: block;
+    color: #8792a3;
+    font-size: .75rem;
+    margin-bottom: 7px;
+}
+
+.material-form-page .stock-item strong {
+    display: block;
+    color: #172033;
+    font-size: 1rem;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+.material-form-page .existing-info > small {
+    display: block;
+    color: #8792a3;
+    font-size: .75rem;
+    line-height: 1.5;
+    margin-top: 14px;
+}
+
+/* SATU TABEL FORM */
+
+.material-form-page .material-edit-table {
+    margin: 0;
+    border: 1px solid #e9eef6;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.material-form-page .material-edit-table th,
+.material-form-page .material-edit-table td {
+    padding: 14px 16px;
+    vertical-align: middle;
+    border-color: #edf1f6;
+}
+
+.material-form-page .material-edit-table .table-section {
+    color: #253247;
+    background: #f8faff;
+    font-size: .84rem;
+    font-weight: 750;
+}
+
+.material-form-page .material-edit-table td:first-child {
+    width: 32%;
+    color: #344054;
+    font-size: .82rem;
+    font-weight: 650;
+}
+
+.material-form-page .material-edit-table td:last-child {
+    width: 68%;
+}
+
+.material-form-page .material-edit-table .form-text {
+    margin-top: 5px;
+}
+
+.material-form-page .current-stock-value {
+    color: #172033;
+    font-weight: 750;
+}
+
+@media (max-width: 575.98px) {
+    .material-form-page .material-edit-table,
+    .material-form-page .material-edit-table tbody,
+    .material-form-page .material-edit-table tr,
+    .material-form-page .material-edit-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .material-form-page .material-edit-table th {
+        display: block;
+    }
+
+    .material-form-page .material-edit-table .table-section {
+        padding: 11px 13px;
+    }
+
+    .material-form-page .material-edit-table td:first-child {
+        width: 100%;
+        padding: 12px 13px 3px;
+        border-bottom: 0;
+    }
+
+    .material-form-page .material-edit-table td:last-child {
+        width: 100%;
+        padding: 3px 13px 12px;
+    }
+}
+
+/* PEMISAH INFORMASI */
+
+.material-form-page .stock-divider {
+    border: 0;
+    border-top: 1px solid #e3eaf5;
+    margin: 23px 0;
+    opacity: 1;
+}
+
+/* JUDUL TAMBAH STOK */
+
+.material-form-page .stock-add-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.material-form-page .stock-add-heading i {
+    color: #16a34a;
+    font-size: 1.05rem;
+}
+
+.material-form-page .stock-add-heading strong {
+    color: #253247;
+    font-size: .88rem;
+    font-weight: 750;
+}
+
+/* CATATAN TAMBAH STOK */
+
+.material-form-page .stock-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 12px 14px;
+    margin-top: 16px;
+    color: #47638a;
+    background: #eff6ff;
+    border: 1px solid #dceaff;
+    border-radius: 10px;
+    font-size: .76rem;
+    line-height: 1.55;
+}
+
+.material-form-page .stock-note i {
+    flex-shrink: 0;
+    color: #2563eb;
+    margin-top: 2px;
+}
+
+/* INFORMATION NOTE */
+
+.material-form-page .form-information {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 14px 16px;
+    margin-top: 24px;
+    color: #47638a;
+    background: #f0f6ff;
+    border: 1px solid #dceaff;
+    border-radius: 11px;
+    font-size: .79rem;
+    line-height: 1.6;
+}
+
+.material-form-page .form-information i {
+    flex-shrink: 0;
+    color: #2563eb;
+    font-size: 1rem;
+    margin-top: 2px;
+}
+
+/* BUTTONS */
+
+.material-form-page .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    padding-top: 22px;
+    margin-top: 24px;
+    border-top: 1px solid #edf1f6;
+}
+
+.material-form-page .btn-cancel,
+.material-form-page .btn-add {
+    min-height: 43px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: .82rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all .2s ease;
+}
+
+.material-form-page .btn-cancel {
+    color: #526176;
+    background: #fff;
+    border: 1px solid #dfe5ee;
+}
+
+.material-form-page .btn-cancel:hover {
+    color: #334155;
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+.material-form-page .btn-add {
+    color: #fff;
+    background: #2563eb;
+    border: 1px solid #2563eb;
+    cursor: pointer;
+}
+
+.material-form-page .btn-add:hover {
+    color: #fff;
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, .18);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 767.98px) {
+
+    .material-form-page .page-header {
+        align-items: flex-start;
+    }
+
+    .material-form-page .page-header h2 {
+        font-size: 1.4rem;
+    }
+
+    .material-form-page .page-header p {
+        font-size: .82rem;
+        line-height: 1.5;
+        max-width: 290px;
+    }
+
+    .material-form-page .btn-back {
+        padding: 9px 11px;
+        font-size: .76rem;
+        white-space: nowrap;
+    }
+
+    .material-form-page .form-card {
+        padding: 20px;
+        border-radius: 15px;
+    }
+
+    .material-form-page .form-section-title {
+        gap: 11px;
+        margin-bottom: 21px;
+    }
+
+    .material-form-page .form-section-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 1.05rem;
+    }
+
+    .material-form-page .existing-info {
+        padding: 15px;
+    }
+
+    .material-form-page .form-information {
+        padding: 13px;
+        font-size: .76rem;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .material-form-page .page-header {
+        flex-wrap: wrap;
+    }
+
+    .material-form-page .btn-back {
+        padding: 8px 12px;
+    }
+
+    .material-form-page .form-card {
+        padding: 16px 12px;
+        border-radius: 13px;
+    }
+
+    .material-form-page .form-label {
+        font-size: .8rem;
+    }
+
+    .material-form-page .custom-input {
+        min-height: 45px;
+        font-size: .84rem;
+    }
+
+    .material-form-page .form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 8px;
+        margin-top: 18px;
+        padding-top: 18px;
+    }
+
+    .material-form-page .btn-cancel,
+    .material-form-page .btn-add {
+        width: 100%;
+        min-height: 46px;
+    }
+
+    .material-form-page .form-information {
+        align-items: flex-start;
+        gap: 8px;
+        margin-top: 18px;
+        overflow-wrap: anywhere;
+    }
+
+}
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="material-form-page">
+
+    <!-- HEADER -->
+
+    <div class="page-header">
+
+        <div>
+
+            <div class="page-eyebrow">
+                DATA BAHAN BAKU
+            </div>
+
+            <h2>{{ judul }}</h2>
+
+            <p>{{ deskripsi }}</p>
+
+        </div>
+
+        <a
+            href="{{ url_for('bahan_baku.index') }}"
+            class="btn-back"
+        >
+            <i class="bi bi-arrow-left"></i>
+            Kembali
+        </a>
+
+    </div>
+
+
+    <!-- MAIN FORM CARD -->
+
+    <div class="content-card form-card">
+
+        <form method="POST">
+
+            <table class="table material-edit-table">
+                <tbody>
+                    <tr>
+                        <th class="table-section" colspan="2">
+                            <i class="bi bi-box-seam me-1"></i>
+                            Informasi Bahan Baku
+                        </th>
+                    </tr>
+                    <tr>
+                        <td><label for="nama">Nama Bahan Baku <span class="text-danger">*</span></label></td>
+                        <td>
+                            <input
+                                id="nama"
+                                type="text"
+                                name="nama"
+                                class="form-control custom-input"
+                                placeholder="Contoh: Tepung Terigu"
+                                value="{{ request.form.get('nama', bahan.nama if bahan else '') }}"
+                                maxlength="120"
+                                autocomplete="off"
+                                required
+                            >
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><label for="kode">Kode Bahan</label></td>
+                        <td>
+                            <input
+                                id="kode"
+                                type="text"
+                                name="kode"
+                                class="form-control custom-input"
+                                placeholder="Contoh: BB001"
+                                value="{{ request.form.get('kode', (bahan.kode or '') if bahan else '') }}"
+                                maxlength="30"
+                                autocomplete="off"
+                            >
+                            <small class="form-text">Kosongkan apabila belum memiliki kode.</small>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><label for="kategori">Kategori Bahan</label></td>
+                        <td>
+                            <input
+                                id="kategori"
+                                type="text"
+                                name="kategori"
+                                class="form-control custom-input"
+                                placeholder="Contoh: Bahan Pokok"
+                                value="{{ request.form.get('kategori', (bahan.kategori or '') if bahan else '') }}"
+                                maxlength="50"
+                            >
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><label for="satuan_dasar">Satuan Dasar <span class="text-danger">*</span></label></td>
+                        <td>
+                            {% set satuan_selected = request.form.get('satuan_dasar', bahan.satuan_dasar if bahan else 'g') %}
+                            <select
+                                id="satuan_dasar"
+                                name="satuan_dasar"
+                                class="form-select custom-input"
+                                required
+                                {% if bahan and not can_change_unit %}disabled{% endif %}
+                            >
+                                {% for kode, nama_satuan in satuan_valid.items() %}
+                                    <option value="{{ kode }}" {% if satuan_selected == kode %}selected{% endif %}>
+                                        {{ nama_satuan }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            {% if bahan and not can_change_unit %}
+                                <input type="hidden" name="satuan_dasar" value="{{ bahan.satuan_dasar }}">
+                                <small class="form-text text-warning">
+                                    Satuan tidak dapat diubah karena bahan sudah memiliki riwayat transaksi atau stok.
+                                </small>
+                            {% else %}
+                                <small class="form-text">Gunakan gram untuk bahan berat, ml untuk cairan, dan pcs untuk barang satuan.</small>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><label for="stok_minimum">Stok Minimum</label></td>
+                        <td>
+                            <input
+                                id="stok_minimum"
+                                type="number"
+                                name="stok_minimum"
+                                class="form-control custom-input"
+                                placeholder="Contoh: 1000"
+                                value="{{ request.form.get('stok_minimum', bahan.stok_minimum if bahan else '0') }}"
+                                min="0"
+                                step="0.001"
+                            >
+                            <small class="form-text">Gunakan satuan dasar bahan, yaitu gram, ml, atau pcs.</small>
+                        </td>
+                    </tr>
+
+                    {% if bahan %}
+                        <tr>
+                            <th class="table-section" colspan="2">
+                                <i class="bi bi-clipboard-data me-1"></i>
+                                Persediaan
+                            </th>
+                        </tr>
+                        <tr>
+                            <td>Stok Saat Ini</td>
+                            <td class="current-stock-value">
+                                {% if bahan.satuan_dasar == 'g' %}
+                                    {% if bahan.stok >= 1000 %}
+                                        {{ (bahan.stok / 1000) | angka }} kg
+                                    {% else %}
+                                        {{ bahan.stok | angka }} gram
+                                    {% endif %}
+                                {% elif bahan.satuan_dasar == 'ml' %}
+                                    {% if bahan.stok >= 1000 %}
+                                        {{ (bahan.stok / 1000) | angka }} liter
+                                    {% else %}
+                                        {{ bahan.stok | angka }} ml
+                                    {% endif %}
+                                {% else %}
+                                    {{ bahan.stok | angka }} pcs
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Harga Rata-rata</td>
+                            <td class="current-stock-value">
+                                {% if bahan.harga_rata_rata > 0 %}
+                                    {{ bahan.harga_rata_rata | rupiah_satuan(bahan.satuan_dasar) }}
+                                {% else %}
+                                    Belum ada pembelian
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><label for="jumlah_tambah">Jumlah Stok Ditambahkan</label></td>
+                            <td>
+                                <input
+                                    id="jumlah_tambah"
+                                    type="number"
+                                    name="jumlah_tambah"
+                                    class="form-control custom-input"
+                                    placeholder="Contoh: 2"
+                                    value="{{ request.form.get('jumlah_tambah', '') }}"
+                                    min="0"
+                                    step="0.001"
+                                >
+                                <small class="form-text">Masukkan jumlah stok yang ingin ditambahkan ke stok saat ini.</small>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><label for="satuan_tambah">Satuan Penambahan</label></td>
+                            <td>
+                                {% set satuan_default = 'kg' if bahan.satuan_dasar == 'g' else 'liter' if bahan.satuan_dasar == 'ml' else 'pcs' %}
+                                {% set satuan_tambah_selected = request.form.get('satuan_tambah', satuan_default) %}
+                                <select id="satuan_tambah" name="satuan_tambah" class="form-select custom-input">
+                                    {% if bahan.satuan_dasar == 'g' %}
+                                        <option value="kg" {% if satuan_tambah_selected == 'kg' %}selected{% endif %}>Kilogram (kg)</option>
+                                        <option value="g" {% if satuan_tambah_selected == 'g' %}selected{% endif %}>Gram (g)</option>
+                                    {% elif bahan.satuan_dasar == 'ml' %}
+                                        <option value="liter" {% if satuan_tambah_selected == 'liter' %}selected{% endif %}>Liter (L)</option>
+                                        <option value="ml" {% if satuan_tambah_selected == 'ml' %}selected{% endif %}>Mililiter (ml)</option>
+                                    {% else %}
+                                        <option value="pcs" selected>Pieces (pcs)</option>
+                                    {% endif %}
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><label for="harga_total_tambah">Total Harga Pembelian</label></td>
+                            <td>
+                                <input
+                                    id="harga_total_tambah"
+                                    type="number"
+                                    name="harga_total_tambah"
+                                    class="form-control custom-input"
+                                    placeholder="Contoh: 40000"
+                                    value="{{ request.form.get('harga_total_tambah', '') }}"
+                                    min="0"
+                                    step="0.01"
+                                >
+                                <small class="form-text">Masukkan total harga dari seluruh stok yang ditambahkan, bukan harga per satuan.</small>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+
+            <!-- CATATAN INFORMASI -->
+
+            <div class="form-information">
+
+                <i class="bi bi-info-circle-fill"></i>
+
+                <span>
+
+                    <strong>Informasi:</strong>
+
+                    {% if bahan %}
+
+                        Stok dan harga rata-rata diperbarui berdasarkan
+                        pembelian dan penggunaan bahan dalam proses produksi.
+                        Penambahan stok di atas akan tercatat sebagai transaksi
+                        pembelian dan menghitung ulang harga rata-rata.
+
+                    {% else %}
+
+                        Harga dan stok awal tidak dimasukkan pada
+                        halaman ini. Catat pembelian melalui menu
+                        <strong>Pembelian</strong> agar stok dan harga
+                        rata-rata diperbarui secara otomatis.
+
+                    {% endif %}
+
+                </span>
+
+            </div>
+
+
+            <!-- TOMBOL FORM -->
+
+            <div class="form-actions">
+
+                <a
+                    href="{{ url_for('bahan_baku.index') }}"
+                    class="btn-cancel"
+                >
+                    Batal
+                </a>
+
+                <button
+                    type="submit"
+                    class="btn-add"
+                >
+
+                    <i class="bi bi-check-lg"></i>
+
+                    {% if bahan %}
+                        Simpan Perubahan
+                    {% else %}
+                        Simpan Bahan
+                    {% endif %}
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

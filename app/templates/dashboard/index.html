@@ -1,0 +1,811 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+/* 
+   DASHBOARD - CLEAN & MINIMALIST
+ */
+
+.dashboard-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* Page Header */
+.dashboard-page .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 0;
+}
+
+.dashboard-page .page-eyebrow {
+    color: #2563eb;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    margin-bottom: 7px;
+}
+
+.dashboard-page .page-header h2 {
+    color: #172033;
+    font-size: 1.7rem;
+    font-weight: 750;
+    margin: 0;
+}
+
+.dashboard-page .page-header p {
+    color: #7b8798;
+    font-size: 0.9rem;
+    margin: 7px 0 0;
+}
+
+.dashboard-page .date-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    background: #ffffff;
+    border: 1px solid #e8edf5;
+    border-radius: 12px;
+    color: #526176;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Summary Cards */
+.dashboard-page .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+}
+
+.dashboard-page .stat-card {
+    min-width: 0;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #e9eef6;
+    border-radius: 17px;
+    box-shadow: 0 3px 14px rgba(30, 55, 90, 0.035);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dashboard-page .stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(30, 55, 90, 0.07);
+}
+
+.dashboard-page .stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 17px;
+}
+
+.dashboard-page .stat-icon {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    font-size: 1.15rem;
+}
+
+.dashboard-page .stat-label {
+    color: #8994a5;
+    font-size: 0.68rem;
+    font-weight: 750;
+    letter-spacing: 0.7px;
+}
+
+.dashboard-page .stat-card h3 {
+    color: #172033;
+    font-size: 1.85rem;
+    font-weight: 750;
+    line-height: 1.25;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-page .stat-card h3.stat-money {
+    font-size: clamp(1.15rem, 2vw, 1.65rem);
+}
+
+.dashboard-page .stat-card > p {
+    color: #8792a3;
+    font-size: 0.79rem;
+    margin: 7px 0 0;
+}
+
+/* Icon Colors */
+.dashboard-page .icon-blue {
+    color: #2563eb;
+    background: #eff6ff;
+}
+
+.dashboard-page .icon-purple {
+    color: #7c3aed;
+    background: #f5f3ff;
+}
+
+.dashboard-page .icon-orange {
+    color: #ea580c;
+    background: #fff7ed;
+}
+
+.dashboard-page .icon-green {
+    color: #16a34a;
+    background: #f0fdf4;
+}
+
+.dashboard-page .icon-teal {
+    color: #0d9488;
+    background: #f0fdfa;
+}
+
+.dashboard-page .icon-red {
+    color: #dc2626;
+    background: #fef2f2;
+}
+
+/* Latest Sales */
+.dashboard-page .content-card {
+    width: 100%;
+    min-width: 0;
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #e9eef6;
+    border-radius: 18px;
+    box-shadow: 0 3px 14px rgba(30, 55, 90, 0.035);
+}
+
+.dashboard-page .card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.dashboard-page .card-heading h5 {
+    color: #172033;
+    font-size: 1rem;
+    font-weight: 750;
+    margin: 0;
+}
+
+.dashboard-page .card-heading p {
+    color: #8994a5;
+    font-size: 0.82rem;
+    margin: 5px 0 0;
+}
+
+.dashboard-page .period-badge {
+    padding: 7px 12px;
+    color: #2563eb;
+    background: #eff6ff;
+    border-radius: 8px;
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+.dashboard-page .dashboard-view-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #2563eb;
+    font-size: 0.82rem;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.dashboard-page .dashboard-view-all:hover {
+    color: #1d4ed8;
+}
+
+/* Desktop Table */
+.dashboard-page .table-responsive {
+    overflow-x: auto;
+}
+
+.dashboard-page .custom-table {
+    width: 100%;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.dashboard-page .custom-table thead th {
+    padding: 13px 14px;
+    color: #8792a3;
+    background: #f8fafd;
+    border-bottom: 1px solid #edf1f6;
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.35px;
+}
+
+.dashboard-page .custom-table tbody td {
+    padding: 16px 14px;
+    color: #526176;
+    border-bottom: 1px solid #f0f2f6;
+    font-size: 0.84rem;
+    vertical-align: middle;
+}
+
+.dashboard-page .custom-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.dashboard-page .transaction-code {
+    color: #2563eb !important;
+    font-weight: 700;
+}
+
+.dashboard-page .status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.dashboard-page .status-success {
+    color: #15803d;
+    background: #f0fdf4;
+}
+
+.dashboard-page .status-warning {
+    color: #b45309;
+    background: #fffbeb;
+}
+
+/* Mobile Transaction Cards */
+.dashboard-mobile-list {
+    display: none;
+}
+
+.dashboard-transaction-item {
+    padding: 15px 0;
+    border-bottom: 1px solid #edf1f6;
+}
+
+.dashboard-transaction-item:first-child {
+    padding-top: 0;
+}
+
+.dashboard-transaction-item:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.dashboard-transaction-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.dashboard-transaction-code {
+    color: #2563eb;
+    font-size: 0.86rem;
+    font-weight: 750;
+}
+
+.dashboard-transaction-date {
+    color: #8994a5;
+    font-size: 0.74rem;
+    margin-top: 4px;
+}
+
+.dashboard-transaction-total {
+    color: #172033;
+    font-size: 0.88rem;
+    font-weight: 750;
+    text-align: right;
+}
+
+.dashboard-transaction-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.dashboard-transaction-customer {
+    color: #64748b;
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+}
+
+/* Empty State */
+.dashboard-page .empty-state {
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.dashboard-page .empty-state > i {
+    color: #b7c4d5;
+    font-size: 2.2rem;
+    margin-bottom: 12px;
+}
+
+.dashboard-page .empty-state h6 {
+    color: #334155;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.dashboard-page .empty-state p {
+    color: #94a3b8;
+    font-size: 0.82rem;
+    margin: 0;
+}
+
+/* 
+   RESPONSIVE
+ */
+
+@media (max-width: 991.98px) {
+    .dashboard-page .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 13px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .dashboard-page {
+        gap: 19px;
+    }
+
+    .dashboard-page .page-header {
+        align-items: flex-start;
+    }
+
+    .dashboard-page .page-header h2 {
+        font-size: 1.5rem;
+    }
+
+    .dashboard-page .page-header p {
+        max-width: 300px;
+        font-size: 0.83rem;
+        line-height: 1.5;
+    }
+
+    .dashboard-page .date-chip {
+        padding: 9px 11px;
+        font-size: 0.74rem;
+    }
+
+    .dashboard-page .stat-card {
+        padding: 16px;
+        border-radius: 15px;
+    }
+
+    .dashboard-page .stat-card h3 {
+        font-size: 1.6rem;
+    }
+
+    .dashboard-page .stat-card h3.stat-money {
+        font-size: clamp(1rem, 4vw, 1.35rem);
+    }
+
+    .dashboard-page .stat-top {
+        margin-bottom: 13px;
+    }
+
+    .dashboard-page .stat-icon {
+        width: 39px;
+        height: 39px;
+        font-size: 1rem;
+    }
+
+    .dashboard-page .stat-label {
+        font-size: 0.63rem;
+    }
+
+    .dashboard-page .stat-card > p {
+        font-size: 0.73rem;
+        line-height: 1.4;
+    }
+
+    .dashboard-page .content-card {
+        padding: 18px 16px;
+        border-radius: 16px;
+    }
+
+    .dashboard-desktop-table {
+        display: none;
+    }
+
+    .dashboard-mobile-list {
+        display: block;
+    }
+}
+
+@media (max-width: 420px) {
+    .dashboard-page .page-header {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .dashboard-page .date-chip {
+        align-self: flex-start;
+    }
+
+    .dashboard-page .stat-card {
+        padding: 14px 12px;
+    }
+
+    .dashboard-page .stat-label {
+        font-size: 0.58rem;
+        letter-spacing: 0.3px;
+    }
+
+    .dashboard-page .card-heading {
+        align-items: flex-start;
+    }
+
+    .dashboard-page .dashboard-view-all {
+        font-size: 0.75rem;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="dashboard-page">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+
+        <div>
+            <div class="page-eyebrow">
+                RINGKASAN USAHA
+            </div>
+
+            <h2>Dashboard</h2>
+
+            <p>
+                Pantau kondisi dan perkembangan usaha kamu di sini.
+            </p>
+        </div>
+
+        <div class="date-chip">
+            <i class="bi bi-calendar3"></i>
+            {{ tanggal_hari_ini }}
+        </div>
+
+    </div>
+
+
+    <!-- SUMMARY CARDS -->
+    <div class="stats-grid">
+
+        <!-- BAHAN BAKU -->
+        <div class="stat-card">
+
+            <div class="stat-top">
+
+                <div class="stat-icon icon-blue">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+
+                <span class="stat-label">BAHAN BAKU</span>
+
+            </div>
+
+            <h3>{{ total_bahan }}</h3>
+
+            <p>Jumlah bahan baku aktif</p>
+
+        </div>
+
+
+        <!-- PRODUK -->
+        <div class="stat-card">
+
+            <div class="stat-top">
+
+                <div class="stat-icon icon-purple">
+                    <i class="bi bi-boxes"></i>
+                </div>
+
+                <span class="stat-label">PRODUK</span>
+
+            </div>
+
+            <h3>{{ total_produk }}</h3>
+
+            <p>Produk yang terdaftar</p>
+
+        </div>
+
+
+        <!-- PRODUKSI -->
+        <div class="stat-card">
+
+            <div class="stat-top">
+
+                <div class="stat-icon icon-orange">
+                    <i class="bi bi-gear"></i>
+                </div>
+
+                <span class="stat-label">PRODUKSI</span>
+
+            </div>
+
+            <h3>{{ total_produksi }}</h3>
+
+            <p>Produksi bulan ini</p>
+
+        </div>
+
+
+        <!-- PENJUALAN -->
+        <div class="stat-card">
+
+            <div class="stat-top">
+
+                <div class="stat-icon icon-green">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </div>
+
+                <span class="stat-label">PENJUALAN</span>
+
+            </div>
+
+            <h3 class="stat-money">
+                {{ total_penjualan | rupiah }}
+            </h3>
+
+            <p>Total penjualan bulan ini</p>
+
+        </div>
+
+
+        <!-- LABA KOTOR -->
+        <div class="stat-card">
+
+            <div class="stat-top">
+
+                <div class="stat-icon icon-teal">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+
+                <span class="stat-label">LABA KOTOR</span>
+
+            </div>
+
+            <h3 class="stat-money">
+                {{ total_laba | rupiah }}
+            </h3>
+
+            <p>Laba kotor bulan ini</p>
+
+        </div>
+
+
+        <!-- PENGELUARAN -->
+        <div class="stat-card">
+
+            <div class="stat-top">
+
+                <div class="stat-icon icon-red">
+                    <i class="bi bi-wallet2"></i>
+                </div>
+
+                <span class="stat-label">PENGELUARAN</span>
+
+            </div>
+
+            <h3 class="stat-money">
+                {{ total_pengeluaran | rupiah }}
+            </h3>
+
+            <p>Pengeluaran operasional bulan ini</p>
+
+        </div>
+
+    </div>
+
+
+    <!-- LATEST SALES -->
+    <div class="content-card">
+
+        <div class="card-heading">
+
+            <div>
+                <h5>Penjualan Terbaru</h5>
+                <p>Berikut lima transaksi penjualan terakhir.</p>
+            </div>
+
+            <a href="{{ url_for('penjualan.index') }}"
+               class="dashboard-view-all">
+
+                Lihat semua
+                
+            </a>
+
+        </div>
+
+
+        <!-- DESKTOP TABLE -->
+        <div class="dashboard-desktop-table">
+
+            <div class="table-responsive">
+
+                <table class="table custom-table align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>No. Transaksi</th>
+                            <th>Tanggal</th>
+                            <th>Pelanggan</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in penjualan_terbaru %}
+
+                        <tr>
+
+                            <td class="transaction-code">
+                                {{ item.nomor_penjualan }}
+                            </td>
+
+                            <td>
+                                {{ item.tanggal.strftime('%d/%m/%Y') }}
+                            </td>
+
+                            <td>
+                                {{ item.nama_pelanggan or 'Pelanggan umum' }}
+                            </td>
+
+                            <td class="fw-semibold">
+                                {{ item.total_bersih | rupiah }}
+                            </td>
+
+                            <td>
+
+                                {% if item.status_pembayaran == 'lunas' %}
+
+                                    <span class="status-badge status-success">
+                                        Lunas
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status-badge status-warning">
+                                        Belum lunas
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5">
+
+                                <div class="empty-state">
+
+                                    <i class="bi bi-receipt"></i>
+
+                                    <h6>Belum ada transaksi</h6>
+
+                                    <p>
+                                        Transaksi penjualan yang dicatat
+                                        akan muncul di sini.
+                                    </p>
+
+                                </div>
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- MOBILE TRANSACTION LIST -->
+        <div class="dashboard-mobile-list">
+
+            {% for item in penjualan_terbaru %}
+
+            <div class="dashboard-transaction-item">
+
+                <div class="dashboard-transaction-top">
+
+                    <div>
+                        <div class="dashboard-transaction-code">
+                            {{ item.nomor_penjualan }}
+                        </div>
+
+                        <div class="dashboard-transaction-date">
+                            <i class="bi bi-calendar3 me-1"></i>
+                            {{ item.tanggal.strftime('%d/%m/%Y') }}
+                        </div>
+                    </div>
+
+                    <div class="dashboard-transaction-total">
+                        {{ item.total_bersih | rupiah }}
+                    </div>
+
+                </div>
+
+                <div class="dashboard-transaction-bottom">
+
+                    <div class="dashboard-transaction-customer">
+                        <i class="bi bi-person me-1"></i>
+                        {{ item.nama_pelanggan or 'Pelanggan umum' }}
+                    </div>
+
+                    {% if item.status_pembayaran == 'lunas' %}
+
+                        <span class="status-badge status-success">
+                            Lunas
+                        </span>
+
+                    {% else %}
+
+                        <span class="status-badge status-warning">
+                            Belum lunas
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            {% else %}
+
+            <div class="empty-state">
+
+                <i class="bi bi-receipt"></i>
+
+                <h6>Belum ada transaksi</h6>
+
+                <p>
+                    Transaksi penjualan yang dicatat
+                    akan muncul di sini.
+                </p>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

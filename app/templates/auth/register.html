@@ -1,0 +1,311 @@
+
+{% extends "auth/base.html" %}
+
+{% block title %}Daftar Akun | HPP UMKM{% endblock %}
+
+{% block auth_content %}
+
+<!-- 
+     REGISTER HEADING
+ -->
+
+<div class="auth-heading">
+
+    <span class="auth-form-eyebrow">
+        MULAI PERJALANAN USAHAMU
+    </span>
+
+    <h2>
+        Buat akun baru
+    </h2>
+
+    <p>
+        Daftarkan akun untuk mulai mengelola
+        persediaan, produksi, dan keuangan usaha.
+    </p>
+
+</div>
+
+
+<!-- 
+     REGISTER FORM
+ -->
+
+<form
+    method="POST"
+    action="{{ url_for('auth.register') }}"
+    class="auth-form"
+>
+
+    <!-- NAMA LENGKAP -->
+
+    <div class="auth-form-group">
+
+        <label for="nama_lengkap" class="auth-label">
+            Nama Lengkap
+            <span>*</span>
+        </label>
+
+        <div class="auth-input-wrapper">
+
+            <i class="bi bi-person"></i>
+
+            <input
+                type="text"
+                id="nama_lengkap"
+                name="nama_lengkap"
+                class="auth-input"
+                placeholder="Contoh: Faiz Arsya Nafiza"
+                value="{{ request.form.get('nama_lengkap', '') }}"
+                maxlength="100"
+                autocomplete="name"
+                required
+            >
+
+        </div>
+
+    </div>
+
+
+    <!-- NAMA USAHA -->
+
+    <div class="auth-form-group">
+
+        <label for="nama_usaha" class="auth-label">
+
+            Nama Usaha
+
+            <span class="optional-label">
+                Opsional
+            </span>
+
+        </label>
+
+        <div class="auth-input-wrapper">
+
+            <i class="bi bi-shop"></i>
+
+            <input
+                type="text"
+                id="nama_usaha"
+                name="nama_usaha"
+                class="auth-input"
+                placeholder="Contoh: Bakso Berkah"
+                value="{{ request.form.get('nama_usaha', '') }}"
+                maxlength="150"
+                autocomplete="organization"
+            >
+
+        </div>
+
+    </div>
+
+
+    <!-- USERNAME -->
+
+    <div class="auth-form-group">
+
+        <label for="username" class="auth-label">
+            Username
+            <span>*</span>
+        </label>
+
+        <div class="auth-input-wrapper">
+
+            <i class="bi bi-at"></i>
+
+            <input
+                type="text"
+                id="username"
+                name="username"
+                class="auth-input"
+                placeholder="Contoh: bakso_berkah"
+                value="{{ request.form.get('username', '') }}"
+                minlength="3"
+                maxlength="50"
+                pattern="[a-zA-Z0-9_.-]{3,50}"
+                title="Username 3-50 karakter, gunakan huruf, angka, titik, garis bawah, atau tanda hubung."
+                autocomplete="username"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+            >
+
+        </div>
+
+        <span class="auth-input-hint">
+            Gunakan 3-50 karakter: huruf, angka,
+            titik, garis bawah, atau tanda hubung.
+        </span>
+
+    </div>
+
+
+    <!-- EMAIL -->
+
+    <div class="auth-form-group">
+
+        <label for="email" class="auth-label">
+            Email
+            <span>*</span>
+        </label>
+
+        <div class="auth-input-wrapper">
+
+            <i class="bi bi-envelope"></i>
+
+            <input
+                type="email"
+                id="email"
+                name="email"
+                class="auth-input"
+                placeholder="nama@email.com"
+                value="{{ request.form.get('email', '') }}"
+                maxlength="120"
+                autocomplete="email"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+            >
+
+        </div>
+
+        <span class="auth-input-hint">
+            Gunakan email aktif. Kami akan mengirimkan
+            kode OTP untuk memverifikasi akun kamu.
+        </span>
+
+    </div>
+
+
+    <!-- PASSWORD -->
+
+    <div class="auth-form-group">
+
+        <label for="password" class="auth-label">
+            Password
+            <span>*</span>
+        </label>
+
+        <div class="auth-input-wrapper">
+
+            <i class="bi bi-lock"></i>
+
+            <input
+                type="password"
+                id="password"
+                name="password"
+                class="auth-input password-input"
+                placeholder="Buat password"
+                minlength="8"
+                maxlength="128"
+                autocomplete="new-password"
+                required
+            >
+
+            <button
+                type="button"
+                class="password-toggle"
+                data-password-toggle
+                data-target="#password"
+                aria-label="Tampilkan password"
+                title="Tampilkan password"
+            >
+                <i class="bi bi-eye"></i>
+            </button>
+
+        </div>
+
+        <span class="auth-input-hint">
+            Password minimal 8 karakter.
+        </span>
+
+    </div>
+
+
+    <!-- KONFIRMASI PASSWORD -->
+
+    <div class="auth-form-group">
+
+        <label for="konfirmasi_password" class="auth-label">
+            Konfirmasi Password
+            <span>*</span>
+        </label>
+
+        <div class="auth-input-wrapper">
+
+            <i class="bi bi-lock-fill"></i>
+
+            <input
+                type="password"
+                id="konfirmasi_password"
+                name="konfirmasi_password"
+                class="auth-input password-input"
+                placeholder="Masukkan ulang password"
+                minlength="8"
+                maxlength="128"
+                autocomplete="new-password"
+                required
+            >
+
+            <button
+                type="button"
+                class="password-toggle"
+                data-password-toggle
+                data-target="#konfirmasi_password"
+                aria-label="Tampilkan password"
+                title="Tampilkan password"
+            >
+                <i class="bi bi-eye"></i>
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- SUBMIT BUTTON -->
+
+    <button
+        type="submit"
+        class="auth-submit-button"
+    >
+
+        <span>Lanjutkan & Kirim Kode Verifikasi</span>
+
+        <i class="bi bi-arrow-right"></i>
+
+    </button>
+
+</form>
+
+
+<!-- LOGIN LINK -->
+
+<div class="auth-switch">
+
+    <span>
+        Sudah memiliki akun?
+    </span>
+
+    <a href="{{ url_for('auth.login') }}">
+        Masuk sekarang
+    </a>
+
+</div>
+
+
+<!-- SECURITY INFO -->
+
+<div class="auth-security-note">
+
+    <i class="bi bi-shield-lock"></i>
+
+    <span>
+        Akun hanya akan dibuat setelah alamat email
+        berhasil diverifikasi melalui kode OTP.
+    </span>
+
+</div>
+
+{% endblock %}

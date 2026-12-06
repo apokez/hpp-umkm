@@ -1,0 +1,1009 @@
+
+{% extends "base.html" %}
+
+{% block title %}Data Produk{% endblock %}
+
+{% block content %}
+
+<div class="product-index-page">
+
+    <!-- 
+         PAGE HEADER
+     -->
+
+    <div class="page-header">
+
+        <div>
+            <div class="page-eyebrow">DATA USAHA</div>
+
+            <h2>Data Produk</h2>
+
+            <p>
+                Pantau stok dan harga produk hasil produksi usaha.
+            </p>
+        </div>
+
+        <a href="{{ url_for('produksi.tambah') }}"
+           class="btn btn-add">
+
+            <i class="bi bi-plus-lg"></i>
+            Buat Produksi
+
+        </a>
+
+    </div>
+
+
+    <!-- 
+         RINGKASAN PRODUK
+     -->
+
+    <div class="stats-grid product-stats">
+
+        <!-- TOTAL PRODUK -->
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+
+                <div class="stat-icon icon-blue">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+
+                <span class="stat-label">
+                    TOTAL PRODUK
+                </span>
+
+            </div>
+
+            <h3>{{ total_produk }}</h3>
+
+            <p>Seluruh produk terdaftar</p>
+
+        </div>
+
+
+        <!-- PRODUK AKTIF -->
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+
+                <div class="stat-icon icon-green">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+
+                <span class="stat-label">
+                    PRODUK AKTIF
+                </span>
+
+            </div>
+
+            <h3>{{ total_aktif }}</h3>
+
+            <p>Produk yang masih digunakan</p>
+
+        </div>
+
+
+        <!-- PRODUK NONAKTIF -->
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+
+                <div class="stat-icon icon-purple">
+                    <i class="bi bi-archive"></i>
+                </div>
+
+                <span class="stat-label">
+                    NONAKTIF
+                </span>
+
+            </div>
+
+            <h3>{{ total_nonaktif }}</h3>
+
+            <p>Produk yang tidak aktif</p>
+
+        </div>
+
+    </div>
+
+
+    <!-- 
+         DAFTAR PRODUK
+     -->
+
+    <div class="content-card material-card">
+
+        <!-- TOOLBAR -->
+
+        <div class="product-toolbar">
+
+            <div>
+                <h5>Daftar Produk</h5>
+
+                <p>
+                    Produk yang dibuat melalui proses produksi.
+                </p>
+            </div>
+
+
+            <!-- PENCARIAN -->
+
+            <form
+                method="GET"
+                action="{{ url_for('produk.index') }}"
+                class="search-form"
+            >
+
+                <div class="search-input-wrapper">
+
+                    <i class="bi bi-search"></i>
+
+                    <input
+                        type="text"
+                        name="q"
+                        class="form-control"
+                        placeholder="Cari nama atau kode produk..."
+                        value="{{ keyword }}"
+                    >
+
+                </div>
+
+
+                <button type="submit" class="btn btn-search">
+                    Cari
+                </button>
+
+
+                {% if keyword %}
+
+                    <a
+                        href="{{ url_for('produk.index') }}"
+                        class="btn btn-reset"
+                    >
+                        Reset
+                    </a>
+
+                {% endif %}
+
+            </form>
+
+        </div>
+
+
+        {% if produk_list %}
+
+
+        <!-- 
+             DESKTOP VIEW - TABLE
+         -->
+
+        <div class="product-desktop-view">
+
+            <div class="table-responsive">
+
+                <table class="table custom-table align-middle">
+
+                    <thead>
+
+                        <tr>
+                            <th>NO.</th>
+                            <th>KODE</th>
+                            <th>NAMA PRODUK</th>
+                            <th>STOK</th>
+                            <th>HPP PER UNIT</th>
+                            <th>HARGA JUAL</th>
+                            <th>STATUS</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for item in produk_list %}
+
+                        <tr>
+
+                            <!-- NOMOR -->
+
+                            <td>
+                                {{ loop.index }}
+                            </td>
+
+
+                            <!-- KODE -->
+
+                            <td>
+
+                                <span class="material-code">
+                                    {{ item.kode or '-' }}
+                                </span>
+
+                            </td>
+
+
+                            <!-- NAMA -->
+
+                            <td>
+
+                                <strong class="material-name">
+                                    {{ item.nama }}
+                                </strong>
+
+                            </td>
+
+
+                            <!-- STOK -->
+
+                            <td>
+
+                                <strong>
+                                    {{ item.stok | angka }}
+                                </strong>
+
+                                <small>
+                                    {{ item.satuan_produk }}
+                                </small>
+
+                            </td>
+
+
+                            <!-- HPP -->
+
+                            <td>
+
+                                <strong>
+                                    {{ item.hpp_rata_rata | rupiah }}
+                                </strong>
+
+                            </td>
+
+
+                            <!-- HARGA JUAL -->
+
+                            <td>
+
+                                {% if item.harga_jual > 0 %}
+
+                                    <strong>
+                                        {{ item.harga_jual | rupiah }}
+                                    </strong>
+
+                                {% else %}
+
+                                    <span class="text-muted">
+                                        Belum ditentukan
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- STATUS -->
+
+                            <td>
+
+                                {% if not item.is_active %}
+
+                                    <span class="status-badge status-inactive">
+                                        Nonaktif
+                                    </span>
+
+                                {% elif item.stok <= 0 %}
+
+                                    <span class="status-badge status-warning">
+                                        Stok habis
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status-badge status-success">
+                                        Tersedia
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- 
+             MOBILE VIEW - PRODUCT CARDS
+         -->
+
+        <div class="product-mobile-view">
+
+            {% for item in produk_list %}
+
+            <div class="product-mobile-card">
+
+                <!-- HEADER KARTU -->
+
+                <div class="product-mobile-header">
+
+                    <div class="product-mobile-icon">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+
+
+                    <div class="product-mobile-name">
+
+                        <h6>
+                            {{ item.nama }}
+                        </h6>
+
+                        <span>
+                            Kode: {{ item.kode or '-' }}
+                        </span>
+
+                    </div>
+
+
+                    <!-- STATUS -->
+
+                    {% if not item.is_active %}
+
+                        <span class="status-badge status-inactive">
+                            Nonaktif
+                        </span>
+
+                    {% elif item.stok <= 0 %}
+
+                        <span class="status-badge status-warning">
+                            Habis
+                        </span>
+
+                    {% else %}
+
+                        <span class="status-badge status-success">
+                            Tersedia
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- STOK -->
+
+                <div class="product-mobile-stock">
+
+                    <div class="product-stock-label">
+
+                        <i class="bi bi-boxes"></i>
+
+                        <span>Stok tersedia</span>
+
+                    </div>
+
+                    <strong>
+                        {{ item.stok | angka }}
+                        {{ item.satuan_produk }}
+                    </strong>
+
+                </div>
+
+
+                <!-- HARGA -->
+
+                <div class="product-mobile-prices">
+
+                    <div class="product-price-item">
+
+                        <span>HPP per unit</span>
+
+                        <strong>
+                            {{ item.hpp_rata_rata | rupiah }}
+                        </strong>
+
+                    </div>
+
+
+                    <div class="product-price-item">
+
+                        <span>Harga jual</span>
+
+                        <strong>
+
+                            {% if item.harga_jual > 0 %}
+
+                                {{ item.harga_jual | rupiah }}
+
+                            {% else %}
+
+                                Belum ditentukan
+
+                            {% endif %}
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        {% else %}
+
+
+        <!-- 
+             EMPTY STATE
+         -->
+
+        <div class="empty-state product-empty">
+
+            <i class="bi bi-box-seam"></i>
+
+            <h6>
+
+                {% if keyword %}
+                    Produk Tidak Ditemukan
+                {% else %}
+                    Belum Ada Produk
+                {% endif %}
+
+            </h6>
+
+            <p>
+
+                {% if keyword %}
+
+                    Coba gunakan kata pencarian yang berbeda.
+
+                {% else %}
+
+                    Produk akan muncul otomatis setelah
+                    kamu mencatat produksi pertama.
+
+                {% endif %}
+
+            </p>
+
+
+            {% if not keyword %}
+
+                <a
+                    href="{{ url_for('produksi.tambah') }}"
+                    class="btn btn-add mt-3"
+                >
+
+                    <i class="bi bi-plus-lg"></i>
+
+                    Mulai Produksi
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+
+        {% endif %}
+
+
+        <!-- FOOTER -->
+
+        <div class="table-footer">
+
+            Menampilkan {{ produk_list | length }} data produk.
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_css %}
+
+<style>
+
+/* 
+   PRODUCT INDEX
+ */
+
+.product-index-page {
+    width: 100%;
+    min-width: 0;
+}
+
+
+/* 
+   PAGE HEADER
+ */
+
+.product-index-page .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.product-index-page .page-header h2 {
+    margin-bottom: 6px;
+}
+
+.product-index-page .page-header p {
+    margin-bottom: 0;
+    color: #718096;
+}
+
+.product-index-page .btn-add {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+
+/* 
+   SUMMARY
+ */
+
+.product-index-page .product-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.product-index-page .product-stats .stat-card {
+    min-width: 0;
+}
+
+.product-index-page .product-stats .stat-card h3 {
+    overflow-wrap: anywhere;
+}
+
+
+/* 
+   TOOLBAR
+ */
+
+.product-index-page .product-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.product-index-page .product-toolbar h5 {
+    margin-bottom: 5px;
+}
+
+.product-index-page .product-toolbar p {
+    color: #718096;
+    font-size: 13px;
+    margin-bottom: 0;
+}
+
+
+/* 
+   SEARCH
+ */
+
+.product-index-page .search-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.product-index-page .search-input-wrapper {
+    position: relative;
+    min-width: 250px;
+}
+
+.product-index-page .search-input-wrapper > i {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    z-index: 2;
+}
+
+.product-index-page .search-input-wrapper input {
+    min-height: 42px;
+    padding-left: 38px;
+}
+
+.product-index-page .search-form button,
+.product-index-page .search-form a {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+/* 
+   DESKTOP TABLE
+ */
+
+.product-index-page .product-desktop-view {
+    display: block;
+}
+
+.product-index-page .product-desktop-view table {
+    min-width: 850px;
+}
+
+.product-index-page .product-mobile-view {
+    display: none;
+}
+
+
+/* 
+   MOBILE PRODUCT CARD
+ */
+
+.product-index-page .product-mobile-card {
+    background: #ffffff;
+    border: 1px solid #e6eef8;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+}
+
+
+/* HEADER KARTU */
+
+.product-index-page .product-mobile-header {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #edf2f8;
+}
+
+.product-index-page .product-mobile-icon {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eff6ff;
+    color: #2563eb;
+    border-radius: 11px;
+    font-size: 19px;
+}
+
+.product-index-page .product-mobile-name {
+    flex: 1;
+    min-width: 0;
+}
+
+.product-index-page .product-mobile-name h6 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 750;
+    color: #1e293b;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.product-index-page .product-mobile-name span {
+    display: block;
+    margin-top: 4px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.product-index-page .product-mobile-header .status-badge {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+
+/* 
+   STOK PRODUK
+ */
+
+.product-index-page .product-mobile-stock {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #edf2f8;
+}
+
+.product-index-page .product-stock-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.product-index-page .product-stock-label i {
+    color: #2563eb;
+}
+
+.product-index-page .product-mobile-stock > strong {
+    color: #1e293b;
+    font-size: 14px;
+    font-weight: 750;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+
+/* 
+   HARGA PRODUK
+ */
+
+.product-index-page .product-mobile-prices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding-top: 14px;
+}
+
+.product-index-page .product-price-item {
+    min-width: 0;
+}
+
+.product-index-page .product-price-item span {
+    display: block;
+    color: #94a3b8;
+    font-size: 11px;
+    margin-bottom: 6px;
+}
+
+.product-index-page .product-price-item strong {
+    display: block;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+
+/* 
+   EMPTY STATE
+ */
+
+.product-index-page .product-empty {
+    padding: 45px 15px;
+    text-align: center;
+}
+
+.product-index-page .product-empty > i {
+    font-size: 35px;
+    color: #94a3b8;
+    margin-bottom: 12px;
+}
+
+
+/* 
+   FOOTER
+ */
+
+.product-index-page .table-footer {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #edf1f6;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+
+/* 
+   TABLET
+ */
+
+@media (max-width: 991.98px) {
+
+    .product-index-page .product-stats {
+        gap: 12px;
+    }
+
+    .product-index-page .product-stats .stat-card {
+        padding: 15px;
+    }
+
+}
+
+
+/* 
+   MOBILE
+ */
+
+@media (max-width: 767.98px) {
+
+    /* HEADER */
+
+    .product-index-page .page-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .product-index-page .page-header .btn-add {
+        width: 100%;
+        min-height: 45px;
+    }
+
+
+    /* SUMMARY */
+
+    .product-index-page .product-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .product-index-page .product-stats .stat-card {
+        padding: 14px;
+    }
+
+    .product-index-page .product-stats .stat-card:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .product-index-page .product-stats .stat-card h3 {
+        font-size: clamp(18px, 5vw, 24px);
+    }
+
+    .product-index-page .product-stats .stat-label {
+        font-size: 10px;
+    }
+
+    .product-index-page .product-stats .stat-card p {
+        font-size: 11px;
+    }
+
+
+    /* TOOLBAR */
+
+    .product-index-page .product-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        margin-bottom: 16px;
+    }
+
+
+    /* SEARCH */
+
+    .product-index-page .search-form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        width: 100%;
+        gap: 8px;
+    }
+
+    .product-index-page .search-input-wrapper {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .product-index-page .search-input-wrapper input {
+        width: 100%;
+        min-height: 44px;
+        font-size: 13px;
+    }
+
+    .product-index-page .search-form .btn-search {
+        min-width: 65px;
+    }
+
+    .product-index-page .search-form .btn-reset {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+
+    /* DESKTOP TO MOBILE */
+
+    .product-index-page .product-desktop-view {
+        display: none;
+    }
+
+    .product-index-page .product-mobile-view {
+        display: block;
+    }
+
+
+    /* CARD */
+
+    .product-index-page .product-mobile-card {
+        padding: 14px;
+        border-radius: 14px;
+    }
+
+    .product-index-page .product-mobile-name h6 {
+        font-size: 13px;
+    }
+
+
+    /* FOOTER */
+
+    .product-index-page .table-footer {
+        font-size: 11px;
+    }
+
+}
+
+
+/* 
+   SMALL MOBILE
+ */
+
+@media (max-width: 380px) {
+
+    .product-index-page .product-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .product-index-page .product-stats .stat-card:last-child {
+        grid-column: auto;
+    }
+
+    .product-index-page .product-mobile-card {
+        padding: 13px;
+    }
+
+    .product-index-page .product-mobile-header {
+        display: grid;
+        grid-template-columns: 38px minmax(0, 1fr);
+        gap: 9px;
+    }
+
+    .product-index-page .product-mobile-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 17px;
+    }
+
+    .product-index-page .product-mobile-header .status-badge {
+        grid-column: 2;
+        justify-self: start;
+    }
+
+    .product-index-page .product-mobile-prices {
+        gap: 9px;
+    }
+
+    .product-index-page .product-price-item strong {
+        font-size: 12px;
+    }
+
+}
+
+</style>
+
+{% endblock %}

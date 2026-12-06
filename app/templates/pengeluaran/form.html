@@ -1,0 +1,229 @@
+
+{% extends "base.html" %}
+
+{% if pengeluaran %}
+    {% set judul = "Edit Pengeluaran" %}
+{% else %}
+    {% set judul = "Tambah Pengeluaran" %}
+{% endif %}
+
+{% block title %}{{ judul }}{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+
+    <div>
+        <div class="page-eyebrow">KEUANGAN</div>
+        <h2>{{ judul }}</h2>
+        <p>Masukkan informasi biaya operasional usaha.</p>
+    </div>
+
+    <a href="{{ url_for('pengeluaran.index') }}"
+       class="btn btn-back">
+        <i class="bi bi-arrow-left"></i>
+        Kembali
+    </a>
+
+</div>
+
+
+<div class="content-card form-card">
+
+    <div class="form-section-title">
+
+        <div class="form-section-icon">
+            <i class="bi bi-wallet2"></i>
+        </div>
+
+        <div>
+            <h5>Informasi Pengeluaran</h5>
+            <p>Lengkapi data pengeluaran usaha.</p>
+        </div>
+
+    </div>
+
+
+    <form method="POST">
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Tanggal
+                </label>
+
+                <input
+                    type="date"
+                    name="tanggal"
+                    class="form-control custom-input"
+                    value="{{ request.form.get('tanggal', pengeluaran.tanggal.isoformat() if pengeluaran else today) }}"
+                    required
+                >
+
+            </div>
+
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Kategori
+                </label>
+
+                {% set kategori_selected = request.form.get('kategori', pengeluaran.kategori if pengeluaran else '') %}
+
+                <select name="kategori"
+                        class="form-select custom-input"
+                        required>
+
+                    <option value="">Pilih kategori</option>
+
+                    {% for kategori in kategori_list %}
+
+                    <option
+                        value="{{ kategori }}"
+                        {% if kategori_selected == kategori %}selected{% endif %}
+                    >
+                        {{ kategori }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <div class="col-12">
+
+                <label class="form-label">
+                    Keterangan
+                </label>
+
+                <input
+                    type="text"
+                    name="keterangan"
+                    class="form-control custom-input"
+                    placeholder="Contoh: Biaya transportasi"
+                    value="{{ request.form.get('keterangan', pengeluaran.keterangan if pengeluaran else '') }}"
+                    maxlength="150"
+                    required
+                >
+
+            </div>
+
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Nominal Pengeluaran (Rp)
+                </label>
+
+                <div class="input-group">
+
+                    <span class="input-group-text">Rp</span>
+
+                    <input
+                        type="number"
+                        name="nominal"
+                        class="form-control custom-input"
+                        placeholder="Contoh: 50000"
+                        value="{{ request.form.get('nominal', pengeluaran.nominal if pengeluaran else '') }}"
+                        min="0.01"
+                        step="0.01"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Metode Pembayaran
+                </label>
+
+                {% set metode_selected = request.form.get('metode_pembayaran', pengeluaran.metode_pembayaran if pengeluaran else 'tunai') %}
+
+                <select
+                    name="metode_pembayaran"
+                    class="form-select custom-input"
+                >
+
+                    {% for metode in metode_list %}
+
+                    <option
+                        value="{{ metode }}"
+                        {% if metode_selected == metode %}selected{% endif %}
+                    >
+                        {{ metode | title }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <div class="col-12">
+
+                <label class="form-label">
+                    Catatan (Opsional)
+                </label>
+
+                <textarea
+                    name="catatan"
+                    class="form-control custom-input"
+                    rows="3"
+                    maxlength="500"
+                    placeholder="Tambahkan catatan..."
+                >{{ request.form.get('catatan', pengeluaran.catatan if pengeluaran else '') }}</textarea>
+
+            </div>
+
+        </div>
+
+
+        <div class="form-information mt-4">
+
+            <i class="bi bi-info-circle"></i>
+
+            <span>
+                Masukkan hanya pengeluaran di luar biaya produksi
+                yang sudah diperhitungkan dalam HPP, agar laba tidak
+                dikurangi dengan biaya yang sama dua kali.
+            </span>
+
+        </div>
+
+
+        <div class="form-actions">
+
+            <a href="{{ url_for('pengeluaran.index') }}"
+               class="btn btn-cancel">
+                Batal
+            </a>
+
+            <button type="submit" class="btn btn-add">
+
+                <i class="bi bi-check-lg"></i>
+
+                {% if pengeluaran %}
+                    Simpan Perubahan
+                {% else %}
+                    Simpan Pengeluaran
+                {% endif %}
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

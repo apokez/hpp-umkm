@@ -1,0 +1,282 @@
+
+{% set endpoint = request.endpoint or '' %}
+
+{% set is_more_active =
+    endpoint.startswith('produk.')
+    or endpoint.startswith('penjualan.')
+    or endpoint.startswith('pengeluaran.')
+    or endpoint.startswith('laporan.')
+    or endpoint.startswith('profile.')
+%}
+
+<!-- 
+     MOBILE BOTTOM NAVIGATION
+ -->
+
+<nav class="mobile-bottom-nav" aria-label="Navigasi utama">
+
+    <!-- DASHBOARD -->
+    <a
+        href="{{ url_for('dashboard.index') }}"
+        class="mobile-nav-item {% if endpoint == 'dashboard.index' %}active{% endif %}"
+        {% if endpoint == 'dashboard.index' %}aria-current="page"{% endif %}
+    >
+        <span class="mobile-nav-icon">
+            <i class="bi bi-house-door"></i>
+        </span>
+
+        <span class="mobile-nav-label">Beranda</span>
+    </a>
+
+
+    <!-- BAHAN BAKU -->
+    <a
+        href="{{ url_for('bahan_baku.index') }}"
+        class="mobile-nav-item {% if endpoint.startswith('bahan_baku.') %}active{% endif %}"
+        {% if endpoint.startswith('bahan_baku.') %}aria-current="page"{% endif %}
+    >
+        <span class="mobile-nav-icon">
+            <i class="bi bi-box-seam"></i>
+        </span>
+
+        <span class="mobile-nav-label">Bahan</span>
+    </a>
+
+
+    <!-- PEMBELIAN -->
+    <a
+        href="{{ url_for('pembelian.index') }}"
+        class="mobile-nav-item {% if endpoint.startswith('pembelian.') %}active{% endif %}"
+        {% if endpoint.startswith('pembelian.') %}aria-current="page"{% endif %}
+    >
+        <span class="mobile-nav-icon">
+            <i class="bi bi-cart3"></i>
+        </span>
+
+        <span class="mobile-nav-label">Beli</span>
+    </a>
+
+
+    <!-- PRODUKSI -->
+    <a
+        href="{{ url_for('produksi.index') }}"
+        class="mobile-nav-item {% if endpoint.startswith('produksi.') %}active{% endif %}"
+        {% if endpoint.startswith('produksi.') %}aria-current="page"{% endif %}
+    >
+        <span class="mobile-nav-icon">
+            <i class="bi bi-gear"></i>
+        </span>
+
+        <span class="mobile-nav-label">Produksi</span>
+    </a>
+
+
+    <!-- LAINNYA -->
+    <button
+        type="button"
+        class="mobile-nav-item mobile-more-toggle {% if is_more_active %}active{% endif %}"
+        id="mobileMoreToggle"
+        aria-expanded="false"
+        aria-controls="mobileMorePanel"
+    >
+        <span class="mobile-nav-icon">
+            <i class="bi bi-grid"></i>
+        </span>
+
+        <span class="mobile-nav-label">Lainnya</span>
+    </button>
+
+</nav>
+
+
+<!-- 
+     BACKDROP MENU LAINNYA
+ -->
+
+<div
+    class="mobile-more-backdrop"
+    id="mobileMoreBackdrop"
+    aria-hidden="true"
+></div>
+
+
+<!-- 
+     PANEL MENU LAINNYA
+ -->
+
+<div
+    class="mobile-more-panel"
+    id="mobileMorePanel"
+    aria-hidden="true"
+>
+
+    <!-- PANEL HEADER -->
+
+    <div class="mobile-more-header">
+
+        <div class="mobile-more-heading">
+
+            <span class="mobile-more-eyebrow">
+                NAVIGASI
+            </span>
+
+            <h6>Menu Lainnya</h6>
+
+            <p>
+                Kelola informasi dan aktivitas usahamu.
+            </p>
+
+        </div>
+
+        <button
+            type="button"
+            class="mobile-more-close"
+            id="mobileMoreClose"
+            aria-label="Tutup menu"
+        >
+            <i class="bi bi-x-lg"></i>
+        </button>
+
+    </div>
+
+
+    <!-- PANEL MENU GRID -->
+
+    <div class="mobile-more-grid">
+
+        <!-- PRODUK -->
+
+        <a
+            href="{{ url_for('produk.index') }}"
+            class="mobile-more-link {% if endpoint.startswith('produk.') %}active{% endif %}"
+        >
+            <span class="mobile-more-icon">
+                <i class="bi bi-boxes"></i>
+            </span>
+
+            <span class="mobile-more-text">
+                <strong>Data Produk</strong>
+                <small>Kelola produk usaha</small>
+            </span>
+
+            <i class="bi bi-chevron-right mobile-more-arrow"></i>
+        </a>
+
+
+        <!-- PENJUALAN -->
+
+        <a
+            href="{{ url_for('penjualan.index') }}"
+            class="mobile-more-link {% if endpoint.startswith('penjualan.') %}active{% endif %}"
+        >
+            <span class="mobile-more-icon">
+                <i class="bi bi-receipt"></i>
+            </span>
+
+            <span class="mobile-more-text">
+                <strong>Penjualan</strong>
+                <small>Catat transaksi</small>
+            </span>
+
+            <i class="bi bi-chevron-right mobile-more-arrow"></i>
+        </a>
+
+
+        <!-- PENGELUARAN -->
+
+        <a
+            href="{{ url_for('pengeluaran.index') }}"
+            class="mobile-more-link {% if endpoint.startswith('pengeluaran.') %}active{% endif %}"
+        >
+            <span class="mobile-more-icon">
+                <i class="bi bi-wallet2"></i>
+            </span>
+
+            <span class="mobile-more-text">
+                <strong>Pengeluaran</strong>
+                <small>Kelola biaya usaha</small>
+            </span>
+
+            <i class="bi bi-chevron-right mobile-more-arrow"></i>
+        </a>
+
+
+        <!-- LAPORAN -->
+
+        <a
+            href="{{ url_for('laporan.index') }}"
+            class="mobile-more-link {% if endpoint.startswith('laporan.') %}active{% endif %}"
+        >
+            <span class="mobile-more-icon">
+                <i class="bi bi-bar-chart-line"></i>
+            </span>
+
+            <span class="mobile-more-text">
+                <strong>Rekapitulasi</strong>
+                <small>Lihat laporan keuangan</small>
+            </span>
+
+            <i class="bi bi-chevron-right mobile-more-arrow"></i>
+        </a>
+
+
+        <!-- PROFIL -->
+
+        <a
+            href="{{ url_for('profile.index') }}"
+            class="mobile-more-link {% if endpoint.startswith('profile.') %}active{% endif %}"
+        >
+            <span class="mobile-more-icon">
+                <i class="bi bi-person-circle"></i>
+            </span>
+
+            <span class="mobile-more-text">
+                <strong>Profil Saya</strong>
+                <small>Informasi akun dan usaha</small>
+            </span>
+
+            <i class="bi bi-chevron-right mobile-more-arrow"></i>
+        </a>
+
+    </div>
+
+
+    <!-- PANEL FOOTER -->
+
+    <div class="mobile-more-footer">
+
+        <div class="mobile-more-account">
+
+            <span class="mobile-account-avatar">
+                {{ current_user.nama_lengkap[:1]|upper }}
+            </span>
+
+            <div class="mobile-account-info">
+                <strong>{{ current_user.nama_lengkap }}</strong>
+                <small>{{ current_user.nama_usaha or 'Pemilik UMKM' }}</small>
+            </div>
+
+        </div>
+
+
+        <!-- LOGOUT -->
+
+        <form
+            action="{{ url_for('auth.logout') }}"
+            method="POST"
+            class="mobile-more-logout-form"
+        >
+
+            <button
+                type="submit"
+                class="mobile-more-logout"
+            >
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Keluar</span>
+            </button>
+
+        </form>
+
+    </div>
+
+</div>

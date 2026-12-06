@@ -1,0 +1,921 @@
+
+{% extends "base.html" %}
+
+{% block title %}Riwayat Pembelian{% endblock %}
+
+{% block content %}
+
+<style>
+/* 
+   RIWAYAT PEMBELIAN - RESPONSIVE
+ */
+
+.purchase-index-page {
+    width: 100%;
+    min-width: 0;
+}
+
+/* HEADER */
+
+.purchase-index-page .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.purchase-index-page .page-header h2 {
+    margin-bottom: 6px;
+}
+
+.purchase-index-page .page-header p {
+    margin-bottom: 0;
+    color: #718096;
+}
+
+.purchase-index-page .btn-add {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+/* RINGKASAN */
+
+.purchase-index-page .purchase-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.purchase-index-page .stat-card {
+    min-width: 0;
+}
+
+.purchase-index-page .stat-money {
+    overflow-wrap: anywhere;
+}
+
+/* TOOLBAR */
+
+.purchase-index-page .purchase-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.purchase-index-page .purchase-toolbar h5 {
+    margin-bottom: 5px;
+}
+
+.purchase-index-page .purchase-toolbar p {
+    margin-bottom: 0;
+    color: #718096;
+}
+
+.purchase-index-page .search-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.purchase-index-page .search-input-wrapper {
+    position: relative;
+    min-width: 250px;
+}
+
+.purchase-index-page .search-input-wrapper > i {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    z-index: 2;
+}
+
+.purchase-index-page .search-input-wrapper input {
+    min-height: 42px;
+    padding-left: 38px;
+}
+
+.purchase-index-page .search-form button,
+.purchase-index-page .search-form a {
+    min-height: 42px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* DESKTOP TABLE */
+
+.purchase-index-page .desktop-purchase-table {
+    display: block;
+}
+
+.purchase-index-page .desktop-purchase-table table {
+    min-width: 900px;
+}
+
+.purchase-index-page .purchase-number {
+    white-space: nowrap;
+}
+
+.purchase-index-page .purchase-detail-name {
+    margin-bottom: 5px;
+}
+
+.purchase-index-page .purchase-detail-name:last-child {
+    margin-bottom: 0;
+}
+
+.purchase-index-page .purchase-quantity-item {
+    margin-bottom: 5px;
+    white-space: nowrap;
+}
+
+.purchase-index-page .purchase-quantity-item:last-child {
+    margin-bottom: 0;
+}
+
+/* MOBILE CARD */
+
+.purchase-index-page .mobile-purchase-list {
+    display: none;
+}
+
+.purchase-index-page .purchase-mobile-card {
+    background: #fff;
+    border: 1px solid #e8edf5;
+    border-radius: 15px;
+    padding: 16px;
+    margin-bottom: 13px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+}
+
+/* CARD HEADER */
+
+.purchase-index-page .purchase-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 13px;
+}
+
+.purchase-index-page .purchase-card-number {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.purchase-index-page .purchase-card-date {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #94a3b8;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* DETAIL BARANG */
+
+.purchase-index-page .purchase-items {
+    background: #f8fafc;
+    border-radius: 11px;
+    padding: 13px;
+    margin-bottom: 13px;
+}
+
+.purchase-index-page .purchase-items-title {
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .4px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+}
+
+.purchase-index-page .purchase-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid #e9eef5;
+}
+
+.purchase-index-page .purchase-item:first-of-type {
+    padding-top: 0;
+}
+
+.purchase-index-page .purchase-item:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.purchase-index-page .purchase-item-name {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.purchase-index-page .purchase-item-quantity {
+    flex-shrink: 0;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: right;
+}
+
+/* TOTAL DAN AKSI */
+
+.purchase-index-page .purchase-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.purchase-index-page .purchase-total-label {
+    display: block;
+    color: #94a3b8;
+    font-size: 11px;
+    margin-bottom: 4px;
+}
+
+.purchase-index-page .purchase-total-value {
+    display: block;
+    color: #1e293b;
+    font-size: 17px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.purchase-index-page .purchase-delete-form {
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.purchase-index-page .purchase-delete-button {
+    width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #fee2e2;
+    border-radius: 10px;
+    background: #fff5f5;
+    color: #dc2626;
+    font-size: 16px;
+    transition: .2s ease;
+}
+
+.purchase-index-page .purchase-delete-button:hover {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+/* EMPTY STATE */
+
+.purchase-index-page .mobile-empty-state {
+    text-align: center;
+    padding: 35px 16px;
+    border: 1px dashed #dbe3ee;
+    border-radius: 14px;
+    background: #fbfcfe;
+}
+
+.purchase-index-page .mobile-empty-state > i {
+    font-size: 34px;
+    color: #94a3b8;
+    margin-bottom: 10px;
+}
+
+.purchase-index-page .mobile-empty-state h6 {
+    color: #334155;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.purchase-index-page .mobile-empty-state p {
+    color: #94a3b8;
+    font-size: 13px;
+    margin-bottom: 0;
+}
+
+/* FOOTER */
+
+.purchase-index-page .table-footer {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #edf1f6;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+/* 
+   MOBILE RESPONSIVE
+ */
+
+@media (max-width: 767.98px) {
+
+    .purchase-index-page .page-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .purchase-index-page .page-header .btn-add {
+        width: 100%;
+        min-height: 45px;
+    }
+
+    .purchase-index-page .purchase-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .purchase-index-page .purchase-stats .stat-card {
+        padding: 14px;
+    }
+
+    .purchase-index-page .purchase-stats .stat-card h3 {
+        font-size: clamp(18px, 5vw, 25px);
+        overflow-wrap: anywhere;
+    }
+
+    .purchase-index-page .purchase-stats .stat-label {
+        font-size: 10px;
+    }
+
+    .purchase-index-page .purchase-stats .stat-card p {
+        font-size: 11px;
+    }
+
+    .purchase-index-page .purchase-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        margin-bottom: 16px;
+    }
+
+    .purchase-index-page .search-form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .purchase-index-page .search-input-wrapper {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .purchase-index-page .search-input-wrapper input {
+        width: 100%;
+        min-height: 44px;
+        font-size: 13px;
+    }
+
+    .purchase-index-page .search-form .btn-search {
+        min-width: 65px;
+    }
+
+    .purchase-index-page .search-form .btn-reset {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    .purchase-index-page .desktop-purchase-table {
+        display: none;
+    }
+
+    .purchase-index-page .mobile-purchase-list {
+        display: block;
+    }
+
+    .purchase-index-page .purchase-mobile-card {
+        padding: 14px;
+        border-radius: 14px;
+    }
+
+    .purchase-index-page .purchase-card-number {
+        font-size: 11px;
+    }
+
+    .purchase-index-page .purchase-card-date {
+        font-size: 11px;
+    }
+
+    .purchase-index-page .purchase-total-value {
+        font-size: 16px;
+    }
+
+    .purchase-index-page .table-footer {
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 380px) {
+
+    .purchase-index-page .purchase-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .purchase-index-page .purchase-stats .stat-card {
+        padding: 13px;
+    }
+
+    .purchase-index-page .purchase-mobile-card {
+        padding: 12px;
+    }
+
+    .purchase-index-page .purchase-card-header {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .purchase-index-page .purchase-card-date {
+        align-self: flex-start;
+    }
+
+}
+</style>
+
+
+<div class="purchase-index-page">
+
+    <!-- 
+         HEADER
+     -->
+
+    <div class="page-header">
+
+        <div>
+            <div class="page-eyebrow">TRANSAKSI</div>
+
+            <h2>Riwayat Pembelian</h2>
+
+            <p>
+                Kelola catatan pembelian bahan baku.
+            </p>
+        </div>
+
+        <a href="{{ url_for('pembelian.tambah') }}"
+           class="btn btn-add">
+
+            <i class="bi bi-plus-lg"></i>
+            Tambah Pembelian
+
+        </a>
+
+    </div>
+
+
+    <!-- 
+         RINGKASAN PEMBELIAN
+     -->
+
+    <div class="purchase-stats">
+
+        <!-- TOTAL TRANSAKSI -->
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+
+                <div class="stat-icon icon-blue">
+                    <i class="bi bi-receipt"></i>
+                </div>
+
+                <span class="stat-label">
+                    TRANSAKSI
+                </span>
+
+            </div>
+
+            <h3>{{ jumlah_transaksi }}</h3>
+
+            <p>Total transaksi pembelian</p>
+
+        </div>
+
+
+        <!-- TOTAL PEMBELIAN -->
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+
+                <div class="stat-icon icon-green">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+
+                <span class="stat-label">
+                    TOTAL PEMBELIAN
+                </span>
+
+            </div>
+
+            <h3 class="stat-money">
+                {{ total_pembelian | rupiah }}
+            </h3>
+
+            <p>Akumulasi seluruh transaksi</p>
+
+        </div>
+
+    </div>
+
+
+    <!-- 
+         DAFTAR PEMBELIAN
+     -->
+
+    <div class="content-card material-card">
+
+
+        <!-- TOOLBAR -->
+
+        <div class="purchase-toolbar">
+
+            <div>
+                <h5>Daftar Pembelian</h5>
+
+                <p>
+                    Riwayat transaksi yang tersimpan.
+                </p>
+            </div>
+
+
+            <!-- PENCARIAN -->
+
+            <form method="GET"
+                  action="{{ url_for('pembelian.index') }}"
+                  class="search-form">
+
+                <div class="search-input-wrapper">
+
+                    <i class="bi bi-search"></i>
+
+                    <input
+                        type="text"
+                        name="q"
+                        class="form-control"
+                        placeholder="Cari bahan atau transaksi..."
+                        value="{{ keyword }}"
+                    >
+
+                </div>
+
+
+                <button type="submit"
+                        class="btn btn-search">
+
+                    Cari
+
+                </button>
+
+
+                {% if keyword %}
+
+                    <a href="{{ url_for('pembelian.index') }}"
+                       class="btn btn-reset">
+
+                        Reset
+
+                    </a>
+
+                {% endif %}
+
+            </form>
+
+        </div>
+
+
+        <!-- 
+             DESKTOP VIEW - TABLE
+         -->
+
+        <div class="desktop-purchase-table">
+
+            <div class="table-responsive">
+
+                <table class="table custom-table align-middle">
+
+                    <thead>
+
+                        <tr>
+                            <th>NO.</th>
+                            <th>NOMOR TRANSAKSI</th>
+                            <th>TANGGAL</th>
+                            <th>NAMA BARANG</th>
+                            <th>JUMLAH</th>
+                            <th>TOTAL PEMBELIAN</th>
+                            <th>AKSI</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for item in pembelian_list %}
+
+                        <tr>
+
+                            <td>
+                                {{ loop.index }}
+                            </td>
+
+
+                            <td>
+                                <span class="material-code purchase-number">
+                                    {{ item.nomor_pembelian }}
+                                </span>
+                            </td>
+
+
+                            <td>
+                                {{ item.tanggal.strftime('%d/%m/%Y') }}
+                            </td>
+
+
+                            <!-- NAMA BARANG -->
+
+                            <td>
+
+                                {% for detail in item.details %}
+
+                                    <div class="material-name fw-semibold purchase-detail-name">
+                                        {{ detail.nama_bahan }}
+                                    </div>
+
+                                {% endfor %}
+
+                            </td>
+
+
+                            <!-- JUMLAH -->
+
+                            <td>
+
+                                {% for detail in item.details %}
+
+                                    <div class="purchase-quantity-item">
+
+                                        <strong>
+                                            {{ detail.jumlah_input | angka }}
+                                        </strong>
+
+                                        {{ detail.satuan_input }}
+
+                                    </div>
+
+                                {% endfor %}
+
+                            </td>
+
+
+                            <!-- TOTAL -->
+
+                            <td>
+
+                                <strong>
+                                    {{ item.total | rupiah }}
+                                </strong>
+
+                            </td>
+
+
+                            <!-- AKSI -->
+
+                            <td>
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('pembelian.hapus', id=item.id) }}"
+                                    onsubmit="return confirm('Yakin ingin menghapus transaksi pembelian ini? Stok akan dikoreksi secara otomatis.')"
+                                >
+
+                                    <button
+                                        type="submit"
+                                        class="btn-action delete"
+                                        title="Hapus transaksi"
+                                    >
+
+                                        <i class="bi bi-trash"></i>
+
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="7">
+
+                                <div class="empty-state">
+
+                                    <i class="bi bi-cart3"></i>
+
+                                    <h6>Belum Ada Pembelian</h6>
+
+                                    <p>
+                                        Catatan pembelian akan muncul di sini.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- 
+             MOBILE VIEW - CARD LIST
+         -->
+
+        <div class="mobile-purchase-list">
+
+            {% for item in pembelian_list %}
+
+            <div class="purchase-mobile-card">
+
+
+                <!-- NOMOR TRANSAKSI DAN TANGGAL -->
+
+                <div class="purchase-card-header">
+
+                    <span class="purchase-card-number">
+
+                        <i class="bi bi-receipt"></i>
+
+                        {{ item.nomor_pembelian }}
+
+                    </span>
+
+
+                    <span class="purchase-card-date">
+
+                        <i class="bi bi-calendar3"></i>
+
+                        {{ item.tanggal.strftime('%d/%m/%Y') }}
+
+                    </span>
+
+                </div>
+
+
+                <!-- DETAIL BARANG -->
+
+                <div class="purchase-items">
+
+                    <div class="purchase-items-title">
+                        Detail Barang
+                    </div>
+
+
+                    {% for detail in item.details %}
+
+                    <div class="purchase-item">
+
+                        <div class="purchase-item-name">
+                            {{ detail.nama_bahan }}
+                        </div>
+
+
+                        <div class="purchase-item-quantity">
+
+                            {{ detail.jumlah_input | angka }}
+
+                            {{ detail.satuan_input }}
+
+                        </div>
+
+                    </div>
+
+                    {% else %}
+
+                    <div class="text-muted small">
+                        Tidak ada detail barang.
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- TOTAL DAN HAPUS -->
+
+                <div class="purchase-card-footer">
+
+                    <div>
+
+                        <span class="purchase-total-label">
+                            Total Pembelian
+                        </span>
+
+                        <span class="purchase-total-value">
+                            {{ item.total | rupiah }}
+                        </span>
+
+                    </div>
+
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('pembelian.hapus', id=item.id) }}"
+                        class="purchase-delete-form"
+                        onsubmit="return confirm('Yakin ingin menghapus transaksi pembelian ini? Stok akan dikoreksi secara otomatis.')"
+                    >
+
+                        <button
+                            type="submit"
+                            class="purchase-delete-button"
+                            title="Hapus transaksi"
+                            aria-label="Hapus transaksi"
+                        >
+
+                            <i class="bi bi-trash"></i>
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+
+            {% else %}
+
+            <!-- EMPTY STATE MOBILE -->
+
+            <div class="mobile-empty-state">
+
+                <i class="bi bi-cart3"></i>
+
+                <h6>Belum Ada Pembelian</h6>
+
+                <p>
+                    Catatan pembelian akan muncul di sini.
+                </p>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- FOOTER -->
+
+        <div class="table-footer">
+
+            Menampilkan {{ jumlah_transaksi }} transaksi.
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

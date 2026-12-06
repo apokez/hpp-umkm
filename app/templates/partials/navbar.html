@@ -1,0 +1,63 @@
+{% set endpoint = request.endpoint or '' %}
+
+{% if endpoint.startswith('dashboard.') %}
+{% set page_title = 'Dashboard' %}
+{% set page_description = 'Ringkasan kondisi usaha Anda' %}
+
+{% elif endpoint.startswith('bahan_baku.') %}
+{% set page_title = 'Bahan Baku' %}
+{% set page_description = 'Kelola persediaan bahan baku' %}
+
+{% elif endpoint.startswith('pembelian.') %}
+{% set page_title = 'Pembelian' %}
+{% set page_description = 'Catat pembelian bahan baku' %}
+
+{% elif endpoint.startswith('produk.') %}
+{% set page_title = 'Data Produk' %}
+{% set page_description = 'Pantau stok produk usaha' %}
+
+{% elif endpoint.startswith('produksi.') %}
+{% set page_title = 'Produksi & HPP' %}
+{% set page_description = 'Kelola biaya dan hasil produksi' %}
+
+{% elif endpoint.startswith('penjualan.') %}
+{% set page_title = 'Penjualan' %}
+{% set page_description = 'Catat transaksi penjualan' %}
+
+{% elif endpoint.startswith('pengeluaran.') %}
+{% set page_title = 'Pengeluaran' %}
+{% set page_description = 'Catat biaya operasional usaha' %}
+
+{% elif endpoint.startswith('laporan.') %}
+{% set page_title = 'Rekapitulasi' %}
+{% set page_description = 'Lihat ringkasan keuangan usaha' %}
+
+{% else %}
+{% set page_title = 'HPP UMKM' %}
+{% set page_description = 'Pengelolaan usaha Anda' %}
+{% endif %}
+
+
+<header class="top-navbar">
+
+    <!-- BAGIAN KIRI -->
+    <div class="navbar-left">
+
+        <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Buka navigasi"
+            aria-controls="sidebar" aria-expanded="false" title="Buka menu">
+            <i class="bi bi-list"></i>
+        </button>
+
+
+        <!-- JUDUL HALAMAN -->
+        <div class="navbar-heading">
+
+            <h6>{{ page_title }}</h6>
+
+            <span>{{ page_description }}</span>
+
+        </div>
+
+    </div>
+
+</header>

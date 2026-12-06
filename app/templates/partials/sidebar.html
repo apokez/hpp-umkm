@@ -1,0 +1,235 @@
+
+<aside class="sidebar" id="sidebar">
+
+    <!-- 
+         BRAND
+     -->
+
+    <div class="sidebar-brand">
+
+        <div class="brand-icon">
+            <i class="bi bi-calculator"></i>
+        </div>
+
+        <div class="brand-text">
+            <h5>HPP UMKM</h5>
+            <span>Pengelolaan Usaha</span>
+        </div>
+
+    </div>
+
+
+    <!-- 
+         NAVIGATION
+     -->
+
+    <nav class="sidebar-menu" aria-label="Navigasi utama">
+
+        <!-- MENU UTAMA -->
+
+        <div class="menu-label">
+            MENU UTAMA
+        </div>
+
+        <a
+            href="{{ url_for('dashboard.index') }}"
+            class="nav-link-custom {% if request.endpoint == 'dashboard.index' %}active{% endif %}"
+            {% if request.endpoint == 'dashboard.index' %}aria-current="page"{% endif %}
+        >
+            <span class="nav-icon">
+                <i class="bi bi-grid-1x2"></i>
+            </span>
+
+            <span class="nav-text">Dashboard</span>
+        </a>
+
+
+        <!-- DATA USAHA -->
+
+        <div class="menu-label">
+            DATA USAHA
+        </div>
+
+        <a
+            href="{{ url_for('bahan_baku.index') }}"
+            class="nav-link-custom {% if request.endpoint and request.endpoint.startswith('bahan_baku.') %}active{% endif %}"
+            {% if request.endpoint and request.endpoint.startswith('bahan_baku.') %}aria-current="page"{% endif %}
+        >
+            <span class="nav-icon">
+                <i class="bi bi-box-seam"></i>
+            </span>
+
+            <span class="nav-text">Bahan Baku</span>
+        </a>
+
+
+        <a
+            href="{{ url_for('pembelian.index') }}"
+            class="nav-link-custom {% if request.endpoint and request.endpoint.startswith('pembelian.') %}active{% endif %}"
+            {% if request.endpoint and request.endpoint.startswith('pembelian.') %}aria-current="page"{% endif %}
+        >
+            <span class="nav-icon">
+                <i class="bi bi-cart3"></i>
+            </span>
+
+            <span class="nav-text">Pembelian</span>
+        </a>
+
+
+        <a
+            href="{{ url_for('produk.index') }}"
+            class="nav-link-custom {% if request.endpoint and request.endpoint.startswith('produk.') %}active{% endif %}"
+            {% if request.endpoint and request.endpoint.startswith('produk.') %}aria-current="page"{% endif %}
+        >
+            <span class="nav-icon">
+                <i class="bi bi-boxes"></i>
+            </span>
+
+            <span class="nav-text">Data Produk</span>
+        </a>
+
+
+        <!-- TRANSAKSI -->
+
+        <div class="menu-label">
+            TRANSAKSI
+        </div>
+
+        <a
+            href="{{ url_for('produksi.index') }}"
+            class="nav-link-custom {% if request.endpoint and request.endpoint.startswith('produksi.') %}active{% endif %}"
+            {% if request.endpoint and request.endpoint.startswith('produksi.') %}aria-current="page"{% endif %}
+        >
+            <span class="nav-icon">
+                <i class="bi bi-gear"></i>
+            </span>
+
+            <span class="nav-text">Produksi & HPP</span>
+        </a>
+
+
+        <a
+            href="{{ url_for('penjualan.index') }}"
+            class="nav-link-custom {% if request.endpoint and request.endpoint.startswith('penjualan.') %}active{% endif %}"
+            {% if request.endpoint and request.endpoint.startswith('penjualan.') %}aria-current="page"{% endif %}
+        >
+            <span class="nav-icon">
+                <i class="bi bi-receipt"></i>
+            </span>
+
+            <span class="nav-text">Penjualan</span>
+        </a>
+
+
+        <a
+            href="{{ url_for('pengeluaran.index') }}"
+            class="nav-link-custom {% if request.endpoint and request.endpoint.startswith('pengeluaran.') %}active{% endif %}"
+            {% if request.endpoint and request.endpoint.startswith('pengeluaran.') %}aria-current="page"{% endif %}
+        >
+            <span class="nav-icon">
+                <i class="bi bi-wallet2"></i>
+            </span>
+
+            <span class="nav-text">Pengeluaran</span>
+        </a>
+
+
+        <!-- LAPORAN -->
+
+        <div class="menu-label">
+            LAPORAN
+        </div>
+
+        <a
+            href="{{ url_for('laporan.index') }}"
+            class="nav-link-custom {% if request.endpoint and request.endpoint.startswith('laporan.') %}active{% endif %}"
+            {% if request.endpoint and request.endpoint.startswith('laporan.') %}aria-current="page"{% endif %}
+        >
+            <span class="nav-icon">
+                <i class="bi bi-bar-chart-line"></i>
+            </span>
+
+            <span class="nav-text">Rekapitulasi</span>
+        </a>
+
+    </nav>
+
+
+    <!-- 
+         PROFILE
+     -->
+
+    <div class="sidebar-account">
+
+        <div class="menu-label">
+            AKUN
+        </div>
+
+        <a
+            href="{{ url_for('profile.index') }}"
+            class="nav-link-custom {% if request.endpoint and request.endpoint.startswith('profile.') %}active{% endif %}"
+            {% if request.endpoint and request.endpoint.startswith('profile.') %}aria-current="page"{% endif %}
+        >
+            <span class="nav-icon">
+                <i class="bi bi-person-circle"></i>
+            </span>
+
+            <span class="nav-text">Profil Saya</span>
+
+            <i class="bi bi-chevron-right nav-chevron"></i>
+        </a>
+
+    </div>
+
+
+    <!-- 
+         SIDEBAR BOTTOM
+     -->
+
+    <div class="sidebar-bottom">
+
+        <!-- LOGOUT -->
+
+        <form
+            action="{{ url_for('auth.logout') }}"
+            method="POST"
+            class="logout-form"
+        >
+
+            <button
+                type="submit"
+                class="logout-button"
+            >
+
+                <span class="logout-icon">
+                    <i class="bi bi-box-arrow-right"></i>
+                </span>
+
+                <span class="logout-label">
+                    Keluar
+                </span>
+
+                <i class="bi bi-chevron-right logout-arrow"></i>
+
+            </button>
+
+        </form>
+
+
+        <!-- VERSION -->
+
+        <div class="sidebar-version">
+
+            <span class="version-icon">
+                <i class="bi bi-shield-check"></i>
+            </span>
+
+            <span>HPP UMKM</span>
+
+            <span class="version-number">v1.0</span>
+
+        </div>
+
+    </div>
+
+</aside>

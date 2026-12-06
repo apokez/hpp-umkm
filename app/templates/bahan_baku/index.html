@@ -1,0 +1,952 @@
+
+{% extends "base.html" %}
+
+{% block title %}Data Bahan Baku{% endblock %}
+
+{% block content %}
+
+<style>
+/* 
+   BAHAN BAKU - RESPONSIVE INDEX
+ */
+
+.material-index-page {
+    width: 100%;
+    min-width: 0;
+}
+
+/* Header */
+.material-index-page .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.material-index-page .page-header h2 {
+    margin-bottom: 6px;
+}
+
+.material-index-page .page-header p {
+    margin-bottom: 0;
+    color: #718096;
+}
+
+.material-index-page .btn-add {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+/* Summary */
+.material-index-page .material-stats {
+    margin-bottom: 24px;
+}
+
+/* Toolbar */
+.material-index-page .material-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.material-index-page .material-toolbar h5 {
+    margin-bottom: 5px;
+}
+
+.material-index-page .material-toolbar p {
+    margin-bottom: 0;
+    color: #718096;
+}
+
+.material-index-page .search-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.material-index-page .search-input-wrapper {
+    position: relative;
+    min-width: 250px;
+}
+
+.material-index-page .search-input-wrapper > i {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    z-index: 2;
+}
+
+.material-index-page .search-input-wrapper input {
+    padding-left: 38px;
+    min-height: 42px;
+}
+
+.material-index-page .search-form button,
+.material-index-page .search-form a {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Desktop table */
+.material-index-page .desktop-material-table {
+    display: block;
+}
+
+.material-index-page .desktop-material-table table {
+    min-width: 900px;
+}
+
+/* Mobile cards */
+.material-index-page .mobile-material-list {
+    display: none;
+}
+
+.material-index-page .material-mobile-card {
+    background: #fff;
+    border: 1px solid #e8edf5;
+    border-radius: 15px;
+    padding: 16px;
+    margin-bottom: 13px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+}
+
+.material-index-page .mobile-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.material-index-page .mobile-material-code {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 7px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .3px;
+}
+
+.material-index-page .mobile-material-name {
+    color: #1e293b;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 4px;
+    overflow-wrap: anywhere;
+}
+
+.material-index-page .mobile-material-category {
+    color: #94a3b8;
+    font-size: 12px;
+    margin-bottom: 14px;
+}
+
+.material-index-page .mobile-material-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 13px 0;
+    border-top: 1px solid #edf1f6;
+    border-bottom: 1px solid #edf1f6;
+}
+
+.material-index-page .mobile-detail-item {
+    min-width: 0;
+}
+
+.material-index-page .mobile-detail-label {
+    display: block;
+    color: #94a3b8;
+    font-size: 11px;
+    margin-bottom: 5px;
+}
+
+.material-index-page .mobile-detail-value {
+    display: block;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.material-index-page .mobile-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 13px;
+}
+
+.material-index-page .mobile-card-actions form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.material-index-page .mobile-card-actions .btn-action {
+    width: 39px;
+    height: 39px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    font-size: 15px;
+}
+
+.material-index-page .mobile-card-actions .action-label {
+    color: #94a3b8;
+    font-size: 11px;
+    margin-left: auto;
+}
+
+/* Empty state */
+.material-index-page .mobile-empty-state {
+    text-align: center;
+    padding: 35px 16px;
+    border: 1px dashed #dbe3ee;
+    border-radius: 14px;
+    background: #fbfcfe;
+}
+
+.material-index-page .mobile-empty-state > i {
+    font-size: 34px;
+    color: #94a3b8;
+    margin-bottom: 10px;
+}
+
+.material-index-page .mobile-empty-state h6 {
+    color: #334155;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.material-index-page .mobile-empty-state p {
+    color: #94a3b8;
+    font-size: 13px;
+    margin-bottom: 0;
+}
+
+/* 
+   RESPONSIVE MOBILE
+ */
+
+@media (max-width: 767.98px) {
+
+    .material-index-page .page-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .material-index-page .page-header .btn-add {
+        width: 100%;
+        min-height: 45px;
+    }
+
+    .material-index-page .material-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .material-index-page .material-stats .stat-card:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .material-index-page .material-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 14px;
+        margin-bottom: 16px;
+    }
+
+    .material-index-page .search-form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .material-index-page .search-input-wrapper {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .material-index-page .search-input-wrapper input {
+        width: 100%;
+        min-height: 44px;
+        font-size: 13px;
+    }
+
+    .material-index-page .search-form .btn-search {
+        min-width: 65px;
+    }
+
+    .material-index-page .search-form .btn-reset {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    .material-index-page .desktop-material-table {
+        display: none;
+    }
+
+    .material-index-page .mobile-material-list {
+        display: block;
+    }
+
+    .material-index-page .material-card {
+        padding: 16px;
+        border-radius: 15px;
+    }
+
+    .material-index-page .table-footer {
+        font-size: 12px;
+        padding-top: 14px;
+        margin-top: 14px;
+    }
+}
+
+@media (max-width: 380px) {
+
+    .material-index-page .material-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .material-index-page .material-stats .stat-card:last-child {
+        grid-column: auto;
+    }
+
+    .material-index-page .material-mobile-card {
+        padding: 13px;
+    }
+
+    .material-index-page .mobile-material-details {
+        gap: 8px;
+    }
+}
+</style>
+
+<div class="material-index-page">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+
+        <div>
+            <div class="page-eyebrow">MASTER DATA</div>
+
+            <h2>Data Bahan Baku</h2>
+
+            <p>
+                Kelola daftar bahan baku yang digunakan
+                dalam proses produksi usaha.
+            </p>
+        </div>
+
+        <a href="{{ url_for('bahan_baku.tambah') }}"
+           class="btn btn-add">
+
+            <i class="bi bi-plus-lg"></i>
+            Tambah Bahan
+
+        </a>
+
+    </div>
+
+
+    <!-- SUMMARY -->
+    <div class="stats-grid material-stats">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-blue">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+
+                <span class="stat-label">BAHAN AKTIF</span>
+            </div>
+
+            <h3>{{ total_bahan }}</h3>
+
+            <p>Total bahan baku aktif</p>
+        </div>
+
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-orange">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+
+                <span class="stat-label">STOK MENIPIS</span>
+            </div>
+
+            <h3>{{ stok_menipis }}</h3>
+
+            <p>Bahan telah menipis/habis</p>
+        </div>
+
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon icon-purple">
+                    <i class="bi bi-archive"></i>
+                </div>
+
+                <span class="stat-label">NONAKTIF</span>
+            </div>
+
+            <h3>{{ total_nonaktif }}</h3>
+
+            <p>Bahan yang tidak digunakan</p>
+        </div>
+
+    </div>
+
+
+    <!-- DATA CONTAINER -->
+    <div class="content-card material-card">
+
+        <!-- TOOLBAR -->
+        <div class="material-toolbar">
+
+            <div>
+                <h5>Daftar Bahan Baku</h5>
+
+                <p>
+                    Data bahan baku yang tersimpan
+                    dalam database.
+                </p>
+            </div>
+
+
+            <!-- SEARCH -->
+            <form method="GET"
+                  action="{{ url_for('bahan_baku.index') }}"
+                  class="search-form">
+
+                <div class="search-input-wrapper">
+
+                    <i class="bi bi-search"></i>
+
+                    <input
+                        type="text"
+                        name="q"
+                        class="form-control"
+                        placeholder="Cari nama atau kode..."
+                        value="{{ keyword }}"
+                    >
+
+                </div>
+
+                <button type="submit" class="btn btn-search">
+                    Cari
+                </button>
+
+                {% if keyword %}
+                    <a href="{{ url_for('bahan_baku.index') }}"
+                       class="btn btn-reset">
+                        Reset
+                    </a>
+                {% endif %}
+
+            </form>
+
+        </div>
+
+
+        <!-- 
+             DESKTOP VIEW - TABLE
+         -->
+        <div class="desktop-material-table">
+
+            <div class="table-responsive">
+
+                <table class="table custom-table material-table align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>NO</th>
+                            <th>KODE</th>
+                            <th>NAMA BAHAN</th>
+                            <th>KATEGORI</th>
+                            <th>STOK</th>
+                            <th>HARGA RATA-RATA</th>
+                            <th>STATUS</th>
+                            <th class="text-center">AKSI</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for item in bahan_baku %}
+
+                        <tr>
+
+                            <td>{{ loop.index }}</td>
+
+
+                            <!-- KODE -->
+                            <td>
+                                <span class="material-code">
+                                    {{ item.kode or '-' }}
+                                </span>
+                            </td>
+
+
+                            <!-- NAMA -->
+                            <td>
+                                <strong class="material-name">
+                                    {{ item.nama }}
+                                </strong>
+                            </td>
+
+
+                            <!-- KATEGORI -->
+                            <td>
+                                {{ item.kategori or '-' }}
+                            </td>
+
+
+                            <!-- STOK -->
+                            <td>
+
+                                {% if item.satuan_dasar == 'g' %}
+
+                                    {% if item.stok >= 1000 %}
+                                        <strong>
+                                            {{ (item.stok / 1000) | angka }}
+                                        </strong>
+                                        <small>kg</small>
+                                    {% else %}
+                                        <strong>
+                                            {{ item.stok | angka }}
+                                        </strong>
+                                        <small>gram</small>
+                                    {% endif %}
+
+
+                                {% elif item.satuan_dasar == 'ml' %}
+
+                                    {% if item.stok >= 1000 %}
+                                        <strong>
+                                            {{ (item.stok / 1000) | angka }}
+                                        </strong>
+                                        <small>liter</small>
+                                    {% else %}
+                                        <strong>
+                                            {{ item.stok | angka }}
+                                        </strong>
+                                        <small>ml</small>
+                                    {% endif %}
+
+
+                                {% else %}
+
+                                    <strong>
+                                        {{ item.stok | angka }}
+                                    </strong>
+                                    <small>pcs</small>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- HARGA RATA-RATA -->
+                            <td>
+
+                                {% if item.harga_rata_rata > 0 %}
+
+                                    <strong>
+                                        {{ item.harga_rata_rata | rupiah_satuan(item.satuan_dasar) }}
+                                    </strong>
+
+                                {% else %}
+
+                                    <span class="text-muted">
+                                        Belum ada pembelian
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- STATUS -->
+                            <td>
+
+                                {% if not item.is_active %}
+
+                                    <span class="status-badge status-inactive">
+                                        Nonaktif
+                                    </span>
+
+                                {% elif item.stok == 0 %}
+
+                                    <span class="status-badge status-inactive">
+                                        Belum ada stok
+                                    </span>
+
+                                {% elif item.stok_minimum > 0 and item.stok <= item.stok_minimum %}
+
+                                    <span class="status-badge status-warning">
+                                        Stok menipis
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status-badge status-success">
+                                        Tersedia
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- AKSI -->
+                            <td class="text-center">
+
+                                <div class="action-buttons">
+
+                                    <a
+                                        href="{{ url_for('bahan_baku.edit', id=item.id) }}"
+                                        class="btn-action edit"
+                                        title="Edit"
+                                    >
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('bahan_baku.nonaktif', id=item.id) }}"
+                                        class="d-inline"
+                                        onsubmit="return confirm('Ubah status bahan baku ini?')"
+                                    >
+
+                                        <button
+                                            type="submit"
+                                            class="btn-action toggle"
+                                            title="Aktifkan/nonaktifkan"
+                                        >
+
+                                            {% if item.is_active %}
+                                                <i class="bi bi-toggle-on"></i>
+                                            {% else %}
+                                                <i class="bi bi-toggle-off"></i>
+                                            {% endif %}
+
+                                        </button>
+
+                                    </form>
+
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('bahan_baku.hapus', id=item.id) }}"
+                                        class="d-inline"
+                                        onsubmit="return confirm('Apakah kamu yakin ingin menghapus bahan ini?')"
+                                    >
+
+                                        <button
+                                            type="submit"
+                                            class="btn-action delete"
+                                            title="Hapus"
+                                        >
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="8">
+
+                                <div class="empty-state">
+
+                                    <i class="bi bi-box-seam"></i>
+
+                                    <h6>
+                                        {% if keyword %}
+                                            Bahan baku tidak ditemukan
+                                        {% else %}
+                                            Belum ada data bahan baku
+                                        {% endif %}
+                                    </h6>
+
+                                    <p>
+                                        {% if keyword %}
+                                            Coba gunakan kata pencarian lain.
+                                        {% else %}
+                                            Silakan tambahkan bahan baku pertama.
+                                        {% endif %}
+                                    </p>
+
+                                </div>
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- 
+             MOBILE VIEW - CARD LIST
+         -->
+        <div class="mobile-material-list">
+
+            {% for item in bahan_baku %}
+
+            <div class="material-mobile-card">
+
+                <!-- CARD HEADER -->
+                <div class="mobile-card-top">
+
+                    <span class="mobile-material-code">
+                        {{ item.kode or 'TANPA KODE' }}
+                    </span>
+
+
+                    <!-- STATUS -->
+                    {% if not item.is_active %}
+
+                        <span class="status-badge status-inactive">
+                            Nonaktif
+                        </span>
+
+                    {% elif item.stok == 0 %}
+
+                        <span class="status-badge status-inactive">
+                            Belum ada stok
+                        </span>
+
+                    {% elif item.stok_minimum > 0 and item.stok <= item.stok_minimum %}
+
+                        <span class="status-badge status-warning">
+                            Stok menipis
+                        </span>
+
+                    {% else %}
+
+                        <span class="status-badge status-success">
+                            Tersedia
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- NAMA DAN KATEGORI -->
+                <div class="mobile-material-name">
+                    {{ item.nama }}
+                </div>
+
+                <div class="mobile-material-category">
+                    {{ item.kategori or 'Tanpa kategori' }}
+                </div>
+
+
+                <!-- DETAIL STOK DAN HARGA -->
+                <div class="mobile-material-details">
+
+                    <div class="mobile-detail-item">
+
+                        <span class="mobile-detail-label">
+                            Stok Tersedia
+                        </span>
+
+                        <span class="mobile-detail-value">
+
+                            {% if item.satuan_dasar == 'g' %}
+
+                                {% if item.stok >= 1000 %}
+                                    {{ (item.stok / 1000) | angka }} kg
+                                {% else %}
+                                    {{ item.stok | angka }} gram
+                                {% endif %}
+
+
+                            {% elif item.satuan_dasar == 'ml' %}
+
+                                {% if item.stok >= 1000 %}
+                                    {{ (item.stok / 1000) | angka }} liter
+                                {% else %}
+                                    {{ item.stok | angka }} ml
+                                {% endif %}
+
+
+                            {% else %}
+
+                                {{ item.stok | angka }} pcs
+
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="mobile-detail-item">
+
+                        <span class="mobile-detail-label">
+                            Harga Rata-rata
+                        </span>
+
+                        <span class="mobile-detail-value">
+
+                            {% if item.harga_rata_rata > 0 %}
+                                {{ item.harga_rata_rata | rupiah_satuan(item.satuan_dasar) }}
+                            {% else %}
+                                Belum ada pembelian
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CARD ACTIONS -->
+                <div class="mobile-card-actions">
+
+                    <a
+                        href="{{ url_for('bahan_baku.edit', id=item.id) }}"
+                        class="btn-action edit"
+                        title="Edit bahan"
+                        aria-label="Edit bahan"
+                    >
+                        <i class="bi bi-pencil-square"></i>
+                    </a>
+
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('bahan_baku.nonaktif', id=item.id) }}"
+                        onsubmit="return confirm('Ubah status bahan baku ini?')"
+                    >
+
+                        <button
+                            type="submit"
+                            class="btn-action toggle"
+                            title="Aktifkan/nonaktifkan"
+                            aria-label="Aktifkan atau nonaktifkan bahan"
+                        >
+
+                            {% if item.is_active %}
+                                <i class="bi bi-toggle-on"></i>
+                            {% else %}
+                                <i class="bi bi-toggle-off"></i>
+                            {% endif %}
+
+                        </button>
+
+                    </form>
+
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('bahan_baku.hapus', id=item.id) }}"
+                        onsubmit="return confirm('Apakah kamu yakin ingin menghapus bahan ini?')"
+                    >
+
+                        <button
+                            type="submit"
+                            class="btn-action delete"
+                            title="Hapus bahan"
+                            aria-label="Hapus bahan"
+                        >
+                            <i class="bi bi-trash"></i>
+                        </button>
+
+                    </form>
+
+
+                    <span class="action-label">
+                        Kelola bahan
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            {% else %}
+
+            <!-- EMPTY STATE MOBILE -->
+            <div class="mobile-empty-state">
+
+                <i class="bi bi-box-seam"></i>
+
+                <h6>
+                    {% if keyword %}
+                        Bahan baku tidak ditemukan
+                    {% else %}
+                        Belum ada data bahan baku
+                    {% endif %}
+                </h6>
+
+                <p>
+                    {% if keyword %}
+                        Coba gunakan kata pencarian lain.
+                    {% else %}
+                        Silakan tambahkan bahan baku pertama.
+                    {% endif %}
+                </p>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- TABLE FOOTER -->
+        <div class="table-footer">
+
+            Menampilkan {{ bahan_baku|length }} data bahan baku
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

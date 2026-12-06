@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#f4f7fc">
+
+    <title>
+        {% block title %}HPP UMKM{% endblock %}
+    </title>
+
+    <!-- FAVICON HPP UMKM -->
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
+
+    <!-- GOOGLE FONT -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+
+    <!-- BOOTSTRAP -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+
+    <!-- BOOTSTRAP ICONS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+
+    <!-- AUTH CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+
+    {% block extra_head %}{% endblock %}
+
+</head>
+
+
+<body class="auth-body">
+
+
+    <!-- BACKGROUND DECORATION -->
+
+    <div class="auth-background">
+
+        <div class="auth-decoration auth-decoration-one"></div>
+
+        <div class="auth-decoration auth-decoration-two"></div>
+
+        <div class="auth-decoration auth-decoration-three"></div>
+
+    </div>
+
+
+    <!-- 
+         MAIN CONTAINER
+     -->
+
+    <main class="auth-wrapper">
+
+
+        <div class="auth-layout">
+
+
+            <!-- 
+                 BRAND PANEL
+             -->
+
+            <section class="auth-brand-panel">
+
+
+                <!-- LOGO -->
+
+                <a href="{{ url_for('auth.login') }}" class="auth-logo">
+
+                    <div class="auth-logo-icon">
+
+                        <i class="bi bi-calculator"></i>
+
+                    </div>
+
+                    <div class="auth-logo-text">
+
+                        <strong>HPP UMKM</strong>
+
+                        <span>Business Management</span>
+
+                    </div>
+
+                </a>
+
+
+                <!-- HERO CONTENT -->
+
+                <div class="auth-brand-content">
+
+                    <span class="auth-brand-eyebrow">
+                        SMART BUSINESS MANAGEMENT
+                    </span>
+
+
+                    <h1>
+                        Kelola Usaha.
+                        <br>
+                        Pahami Keuntungan.
+                        <br>
+                        <span>Lebih Terarah.</span>
+                    </h1>
+
+
+                    <p>
+
+                        Bantu usaha kecil dan menengah
+                        mengelola persediaan, menghitung
+                        harga pokok produksi, serta memantau
+                        keuangan dengan lebih mudah.
+
+                    </p>
+
+
+                    <!-- FEATURE LIST -->
+
+                    <div class="auth-feature-list">
+
+                        <div class="auth-feature">
+
+                            <div class="auth-feature-icon">
+                                <i class="bi bi-box-seam"></i>
+                            </div>
+
+                            <span>
+                                Pengelolaan bahan baku
+                            </span>
+
+                        </div>
+
+
+                        <div class="auth-feature">
+
+                            <div class="auth-feature-icon">
+                                <i class="bi bi-calculator"></i>
+                            </div>
+
+                            <span>
+                                Perhitungan HPP otomatis
+                            </span>
+
+                        </div>
+
+
+                        <div class="auth-feature">
+
+                            <div class="auth-feature-icon">
+                                <i class="bi bi-graph-up-arrow"></i>
+                            </div>
+
+                            <span>
+                                Rekapitulasi keuangan
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- BRAND FOOTER -->
+
+                <div class="auth-brand-footer">
+
+                    <span>
+                        <i class="bi bi-shield-check"></i>
+                        Kelola data usaha dengan lebih teratur
+                    </span>
+
+                    <span>
+                        © {{ current_year }} HPP UMKM
+                    </span>
+
+                </div>
+
+
+            </section>
+
+
+
+            <!-- 
+                 FORM PANEL
+             -->
+
+            <section class="auth-form-panel">
+
+
+                <!-- MOBILE LOGO -->
+
+                <div class="auth-mobile-brand">
+
+                    <div class="auth-logo-icon">
+
+                        <i class="bi bi-calculator"></i>
+
+                    </div>
+
+                    <div class="auth-logo-text">
+
+                        <strong>HPP UMKM</strong>
+
+                        <span>Business Management</span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="auth-form-container">
+
+
+                    <!-- FLASH MESSAGES -->
+
+                    <div class="auth-flash-container">
+
+                        {% with messages = get_flashed_messages(with_categories=true) %}
+
+                        {% if messages %}
+
+                        {% for category, message in messages %}
+
+                        {% set alert_type = category if category in ['success', 'danger', 'warning', 'info'] else 'info'
+                        %}
+
+                        <div class="alert alert-{{ alert_type }} alert-dismissible fade show auth-alert" role="alert">
+
+                            <div class="d-flex align-items-start gap-2">
+
+                                {% if category == 'success' %}
+                                <i class="bi bi-check-circle-fill"></i>
+                                {% elif category == 'danger' %}
+                                <i class="bi bi-exclamation-circle-fill"></i>
+                                {% elif category == 'warning' %}
+                                <i class="bi bi-exclamation-triangle-fill"></i>
+                                {% else %}
+                                <i class="bi bi-info-circle-fill"></i>
+                                {% endif %}
+
+                                <span>
+                                    {{ message }}
+                                </span>
+
+                            </div>
+
+
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+
+                        </div>
+
+                        {% endfor %}
+
+                        {% endif %}
+
+                        {% endwith %}
+
+                    </div>
+
+
+                    <!-- AUTH PAGE CONTENT -->
+
+                    {% block auth_content %}{% endblock %}
+
+
+                </div>
+
+
+                <!-- FORM FOOTER -->
+
+                <div class="auth-form-footer">
+
+                    <span>
+                        HPP UMKM · Solusi pengelolaan usaha
+                    </span>
+
+                </div>
+
+
+            </section>
+
+
+        </div>
+
+
+    </main>
+
+
+
+    <!-- BOOTSTRAP JAVASCRIPT -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+    <!-- PASSWORD VISIBILITY -->
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const toggleButtons = document.querySelectorAll(
+                "[data-password-toggle]"
+            );
+
+
+            toggleButtons.forEach(function (button) {
+
+                button.addEventListener("click", function () {
+
+                    const targetSelector = button.getAttribute(
+                        "data-target"
+                    );
+
+                    const input = document.querySelector(
+                        targetSelector
+                    );
+
+                    if (!input) {
+                        return;
+                    }
+
+
+                    const icon = button.querySelector("i");
+
+                    if (input.type === "password") {
+
+                        input.type = "text";
+
+                        button.setAttribute(
+                            "aria-label",
+                            "Sembunyikan password"
+                        );
+
+                        button.setAttribute(
+                            "title",
+                            "Sembunyikan password"
+                        );
+
+                        if (icon) {
+                            icon.classList.remove("bi-eye");
+                            icon.classList.add("bi-eye-slash");
+                        }
+
+                    } else {
+
+                        input.type = "password";
+
+                        button.setAttribute(
+                            "aria-label",
+                            "Tampilkan password"
+                        );
+
+                        button.setAttribute(
+                            "title",
+                            "Tampilkan password"
+                        );
+
+                        if (icon) {
+                            icon.classList.remove("bi-eye-slash");
+                            icon.classList.add("bi-eye");
+                        }
+
+                    }
+
+                });
+
+            });
+
+        });
+
+    </script>
+
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+
+</html>

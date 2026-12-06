@@ -1,0 +1,918 @@
+
+{% extends "base.html" %}
+
+{% block title %}Profil Saya | HPP UMKM{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* 
+   PROFILE SETTINGS
+ */
+
+.profile-settings-page {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 5px 0 35px;
+    color: #202c3a;
+}
+
+
+/* PAGE HEADER */
+
+.profile-settings-page .profile-page-heading {
+    margin-bottom: 22px;
+}
+
+.profile-settings-page .profile-page-heading h2 {
+    margin: 0;
+    color: #202c3a;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.profile-settings-page .profile-page-heading p {
+    margin: 6px 0 0;
+    color: #86919e;
+    font-size: 13px;
+}
+
+
+/* MAIN CONTAINER */
+
+.profile-settings-page .profile-container {
+    padding: 28px;
+    border: 1px solid #e9edf2;
+    border-radius: 13px;
+    background: #ffffff;
+}
+
+
+/* PROFILE OVERVIEW */
+
+.profile-settings-page .profile-overview {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    min-width: 0;
+    padding-bottom: 25px;
+    border-bottom: 1px solid #edf0f3;
+}
+
+.profile-settings-page .profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 68px;
+    height: 68px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #e9f1fb;
+    color: #3478c1;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.profile-settings-page .profile-overview-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.profile-settings-page .profile-overview-info h3 {
+    margin: 0;
+    color: #202c3a;
+    font-size: 17px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.profile-settings-page .profile-overview-info p {
+    margin: 5px 0 0;
+    color: #8994a1;
+    font-size: 12px;
+}
+
+.profile-settings-page .profile-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+    color: #269765;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.profile-settings-page .profile-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #269765;
+}
+
+.profile-settings-page .profile-status.inactive {
+    color: #dc6565;
+}
+
+.profile-settings-page .profile-status.inactive .profile-status-dot {
+    background: #dc6565;
+}
+
+
+/* 
+   EMAIL VERIFICATION NOTICE
+ */
+
+.profile-settings-page .profile-email-pending {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 16px;
+    margin-top: 22px;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    background: #eff6ff;
+}
+
+.profile-settings-page .profile-email-pending-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 9px;
+    background: #dbeafe;
+    color: #2563eb;
+    font-size: 16px;
+}
+
+.profile-settings-page .profile-email-pending-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.profile-settings-page .profile-email-pending-content strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #1e40af;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.profile-settings-page .profile-email-pending-content p {
+    margin: 0 0 8px;
+    color: #64748b;
+    font-size: 11px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.profile-settings-page .profile-email-pending-content p strong {
+    display: inline;
+    color: #1e40af;
+    overflow-wrap: anywhere;
+}
+
+.profile-settings-page .profile-email-pending-content a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.profile-settings-page .profile-email-pending-content a:hover {
+    color: #1d4ed8;
+    text-decoration: underline;
+}
+
+
+/* SECTION HEADING */
+
+.profile-settings-page .profile-section {
+    padding-top: 25px;
+}
+
+.profile-settings-page .profile-section-heading {
+    margin-bottom: 20px;
+}
+
+.profile-settings-page .profile-section-heading h4 {
+    margin: 0;
+    color: #293747;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.profile-settings-page .profile-section-heading p {
+    margin: 5px 0 0;
+    color: #98a2ae;
+    font-size: 11px;
+}
+
+
+/* FORM GRID */
+
+.profile-settings-page .profile-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 22px;
+}
+
+.profile-settings-page .profile-form-group {
+    min-width: 0;
+}
+
+.profile-settings-page .profile-form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+
+/* LABEL */
+
+.profile-settings-page .profile-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #526070;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.profile-settings-page .profile-label .required {
+    color: #dc6565;
+}
+
+.profile-settings-page .profile-label .optional {
+    margin-left: 5px;
+    color: #a3acb7;
+    font-size: 10px;
+    font-weight: 400;
+}
+
+
+/* INPUT */
+
+.profile-settings-page .profile-input {
+    display: block;
+    width: 100%;
+    height: 43px;
+    padding: 0 12px;
+    border: 1px solid #e2e7ed;
+    border-radius: 8px;
+    outline: none;
+    background: #ffffff;
+    color: #344254;
+    font-family: inherit;
+    font-size: 12px;
+    transition: border-color .2s ease;
+}
+
+.profile-settings-page .profile-input::placeholder {
+    color: #b0b8c2;
+}
+
+.profile-settings-page .profile-input:focus {
+    border-color: #78a9dc;
+    box-shadow: 0 0 0 2px rgba(59, 130, 200, .08);
+}
+
+.profile-settings-page .profile-input:read-only {
+    background: #f7f8fa;
+    color: #8994a1;
+    cursor: not-allowed;
+}
+
+.profile-settings-page .profile-helper {
+    display: block;
+    margin-top: 6px;
+    color: #a0a9b4;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+
+/* ACCOUNT INFORMATION */
+
+.profile-settings-page .profile-account-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 22px;
+    padding-top: 23px;
+    margin-top: 25px;
+    border-top: 1px solid #edf0f3;
+}
+
+.profile-settings-page .account-detail {
+    min-width: 0;
+}
+
+.profile-settings-page .account-detail-label {
+    display: block;
+    margin-bottom: 6px;
+    color: #8994a1;
+    font-size: 11px;
+}
+
+.profile-settings-page .account-detail-value {
+    display: block;
+    color: #3b4858;
+    font-size: 12px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+
+/* FORM FOOTER */
+
+.profile-settings-page .profile-form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 26px;
+    padding-top: 20px;
+    border-top: 1px solid #edf0f3;
+}
+
+.profile-settings-page .profile-form-note {
+    color: #98a2ae;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.profile-settings-page .profile-save-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 41px;
+    padding: 0 17px;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.profile-settings-page .profile-save-button:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+.profile-settings-page .profile-save-button:active {
+    transform: scale(.98);
+}
+
+
+/* TABLET */
+
+@media (max-width: 767.98px) {
+
+    .profile-settings-page {
+        padding-bottom: 25px;
+    }
+
+    .profile-settings-page .profile-container {
+        padding: 23px;
+    }
+
+}
+
+
+/* MOBILE */
+
+@media (max-width: 575.98px) {
+
+    .profile-settings-page {
+        padding-top: 2px;
+    }
+
+    .profile-settings-page .profile-page-heading {
+        margin-bottom: 17px;
+    }
+
+    .profile-settings-page .profile-page-heading h2 {
+        font-size: 21px;
+    }
+
+    .profile-settings-page .profile-page-heading p {
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    .profile-settings-page .profile-container {
+        padding: 18px;
+        border-radius: 11px;
+    }
+
+    .profile-settings-page .profile-overview {
+        gap: 13px;
+        padding-bottom: 20px;
+    }
+
+    .profile-settings-page .profile-avatar {
+        width: 57px;
+        height: 57px;
+        font-size: 22px;
+    }
+
+    .profile-settings-page .profile-overview-info h3 {
+        font-size: 14px;
+    }
+
+    .profile-settings-page .profile-overview-info p {
+        font-size: 10px;
+    }
+
+    .profile-settings-page .profile-status {
+        font-size: 9px;
+    }
+
+    .profile-settings-page .profile-email-pending {
+        gap: 10px;
+        padding: 12px;
+        margin-top: 18px;
+    }
+
+    .profile-settings-page .profile-email-pending-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+    }
+
+    .profile-settings-page .profile-email-pending-content strong {
+        font-size: 11px;
+    }
+
+    .profile-settings-page .profile-email-pending-content p {
+        font-size: 10px;
+    }
+
+    .profile-settings-page .profile-email-pending-content a {
+        font-size: 10px;
+    }
+
+    .profile-settings-page .profile-section {
+        padding-top: 21px;
+    }
+
+    .profile-settings-page .profile-section-heading {
+        margin-bottom: 17px;
+    }
+
+    .profile-settings-page .profile-section-heading h4 {
+        font-size: 13px;
+    }
+
+    .profile-settings-page .profile-section-heading p {
+        font-size: 10px;
+    }
+
+    .profile-settings-page .profile-form-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .profile-settings-page .profile-form-group.full-width {
+        grid-column: auto;
+    }
+
+    .profile-settings-page .profile-label {
+        font-size: 11px;
+        margin-bottom: 7px;
+    }
+
+    .profile-settings-page .profile-input {
+        height: 44px;
+        font-size: 13px;
+    }
+
+    .profile-settings-page .profile-helper {
+        font-size: 9px;
+    }
+
+    .profile-settings-page .profile-account-details {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 17px 12px;
+        padding-top: 19px;
+        margin-top: 21px;
+    }
+
+    .profile-settings-page .account-detail-label {
+        font-size: 10px;
+    }
+
+    .profile-settings-page .account-detail-value {
+        font-size: 11px;
+    }
+
+    .profile-settings-page .profile-form-footer {
+        align-items: stretch;
+        flex-direction: column-reverse;
+        gap: 12px;
+        margin-top: 21px;
+        padding-top: 17px;
+    }
+
+    .profile-settings-page .profile-save-button {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    .profile-settings-page .profile-form-note {
+        font-size: 9px;
+    }
+
+}
+
+
+/* VERY SMALL PHONE */
+
+@media (max-width: 360px) {
+
+    .profile-settings-page .profile-container {
+        padding: 14px;
+    }
+
+    .profile-settings-page .profile-overview {
+        gap: 10px;
+    }
+
+    .profile-settings-page .profile-avatar {
+        width: 50px;
+        height: 50px;
+    }
+
+    .profile-settings-page .profile-status {
+        font-size: 8px;
+    }
+
+}
+
+</style>
+
+
+<div class="profile-settings-page">
+
+
+    <!-- PAGE HEADER -->
+
+    <div class="profile-page-heading">
+
+        <h2>Profil Saya</h2>
+
+        <p>
+            Kelola informasi akun dan identitas usaha kamu.
+        </p>
+
+    </div>
+
+
+    <!-- MAIN PROFILE CONTAINER -->
+
+    <section class="profile-container">
+
+
+        <!-- PROFILE OVERVIEW -->
+
+        <div class="profile-overview">
+
+
+            <!-- AVATAR -->
+
+            <div class="profile-avatar">
+
+                {{ (current_user.nama_lengkap or 'U')[:1]|upper }}
+
+            </div>
+
+
+            <!-- USER INFORMATION -->
+
+            <div class="profile-overview-info">
+
+                <h3>
+                    {{ current_user.nama_lengkap }}
+                </h3>
+
+                <p>
+                    @{{ current_user.username }}
+                </p>
+
+            </div>
+
+
+            <!-- ACCOUNT STATUS -->
+
+            {% if current_user.is_active %}
+
+                <div class="profile-status">
+
+                    <span class="profile-status-dot"></span>
+
+                    Aktif
+
+                </div>
+
+            {% else %}
+
+                <div class="profile-status inactive">
+
+                    <span class="profile-status-dot"></span>
+
+                    Tidak Aktif
+
+                </div>
+
+            {% endif %}
+
+
+        </div>
+
+
+        <!-- 
+             EMAIL VERIFICATION NOTICE
+         -->
+
+        {% if pending_email %}
+
+            <div class="profile-email-pending">
+
+                <div class="profile-email-pending-icon">
+
+                    <i class="bi bi-envelope-exclamation"></i>
+
+                </div>
+
+                <div class="profile-email-pending-content">
+
+                    <strong>
+                        Email Baru Menunggu Verifikasi
+                    </strong>
+
+                    <p>
+                        Kamu sedang mengubah alamat email menjadi
+                        <strong>{{ pending_email }}</strong>.
+                        Email akun saat ini belum berubah.
+                    </p>
+
+                    <a
+                        href="{{ url_for('email_verification.verify_change_email') }}"
+                    >
+
+                        <i class="bi bi-shield-check"></i>
+
+                        Lanjutkan Verifikasi Email
+
+                        <i class="bi bi-arrow-right"></i>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- EDIT PROFILE -->
+
+        <div class="profile-section">
+
+
+            <div class="profile-section-heading">
+
+                <h4>
+                    Informasi Pribadi
+                </h4>
+
+                <p>
+                    Perbarui informasi yang terhubung dengan akun kamu.
+                </p>
+
+            </div>
+
+
+            <form
+                action="{{ url_for('profile.index') }}"
+                method="POST"
+            >
+
+
+                <div class="profile-form-grid">
+
+
+                    <!-- NAMA LENGKAP -->
+
+                    <div class="profile-form-group">
+
+                        <label
+                            for="nama_lengkap"
+                            class="profile-label"
+                        >
+
+                            Nama Lengkap
+
+                            <span class="required">*</span>
+
+                        </label>
+
+                        <input
+                            type="text"
+                            id="nama_lengkap"
+                            name="nama_lengkap"
+                            class="profile-input"
+                            value="{{ current_user.nama_lengkap }}"
+                            placeholder="Masukkan nama lengkap"
+                            maxlength="100"
+                            autocomplete="name"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- NAMA USAHA -->
+
+                    <div class="profile-form-group">
+
+                        <label
+                            for="nama_usaha"
+                            class="profile-label"
+                        >
+
+                            Nama Usaha
+
+                            <span class="optional">Opsional</span>
+
+                        </label>
+
+                        <input
+                            type="text"
+                            id="nama_usaha"
+                            name="nama_usaha"
+                            class="profile-input"
+                            value="{{ current_user.nama_usaha or '' }}"
+                            placeholder="Masukkan nama usaha"
+                            maxlength="150"
+                            autocomplete="organization"
+                        >
+
+                    </div>
+
+
+                    <!-- EMAIL -->
+
+                    <div class="profile-form-group">
+
+                        <label
+                            for="email"
+                            class="profile-label"
+                        >
+
+                            Alamat Email
+
+                            <span class="required">*</span>
+
+                        </label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            class="profile-input"
+                            value="{{ current_user.email or '' }}"
+                            placeholder="nama@email.com"
+                            maxlength="120"
+                            autocomplete="email"
+                            required
+                        >
+
+                        <small class="profile-helper">
+
+                            Jika alamat email diubah, kode OTP akan
+                            dikirim ke email baru. Perubahan hanya
+                            berlaku setelah verifikasi berhasil.
+
+                        </small>
+
+                    </div>
+
+
+                    <!-- USERNAME -->
+
+                    <div class="profile-form-group">
+
+                        <label
+                            for="username"
+                            class="profile-label"
+                        >
+
+                            Username
+
+                        </label>
+
+                        <input
+                            type="text"
+                            id="username"
+                            class="profile-input"
+                            value="{{ current_user.username }}"
+                            readonly
+                        >
+
+                        <small class="profile-helper">
+                            Username tidak dapat diubah.
+                        </small>
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- ACCOUNT DETAILS -->
+
+                <div class="profile-account-details">
+
+
+                    <div class="account-detail">
+
+                        <span class="account-detail-label">
+                            Hak Akses
+                        </span>
+
+                        <strong class="account-detail-value">
+                            {{ current_user.role|capitalize }}
+                        </strong>
+
+                    </div>
+
+
+                    <div class="account-detail">
+
+                        <span class="account-detail-label">
+                            Bergabung Sejak
+                        </span>
+
+                        <strong class="account-detail-value">
+
+                            {% if current_user.created_at %}
+
+                                {{ current_user.created_at.strftime('%d-%m-%Y') }}
+
+                            {% else %}
+
+                                -
+
+                            {% endif %}
+
+                        </strong>
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- FORM FOOTER -->
+
+                <div class="profile-form-footer">
+
+
+                    <p class="profile-form-note">
+                        Pastikan informasi yang kamu masukkan sudah benar.
+                    </p>
+
+
+                    <button
+                        type="submit"
+                        class="profile-save-button"
+                    >
+
+                        <i class="bi bi-check2"></i>
+
+                        Simpan Perubahan
+
+                    </button>
+
+
+                </div>
+
+
+            </form>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

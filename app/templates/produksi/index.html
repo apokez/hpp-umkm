@@ -1,0 +1,1006 @@
+
+{% extends "base.html" %}
+
+{% block title %}Produksi dan HPP{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* PRODUKSI & HPP - RESPONSIVE INDEX */
+
+.production-index-page {
+    width: 100%;
+    min-width: 0;
+}
+
+/* HEADER */
+
+.production-index-page .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.production-index-page .page-header h2 {
+    margin-bottom: 6px;
+}
+
+.production-index-page .page-header p {
+    margin-bottom: 0;
+    color: #718096;
+}
+
+.production-index-page .btn-add {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+/* SUMMARY */
+
+.production-index-page .production-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.production-index-page .stat-card {
+    min-width: 0;
+}
+
+.production-index-page .stat-card h3 {
+    overflow-wrap: anywhere;
+}
+
+.production-index-page .stat-money {
+    overflow-wrap: anywhere;
+}
+
+/* Ikon pada kartu ringkasan */
+
+.production-index-page .stat-card .stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+
+    border-radius: 11px;
+
+    font-size: 19px;
+}
+
+/* SVG untuk ikon biaya produksi */
+
+.production-index-page .stat-icon .cost-icon-svg {
+    display: block;
+
+    width: 22px;
+    height: 22px;
+
+    flex-shrink: 0;
+}
+
+/* TOOLBAR */
+
+.production-index-page .production-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.production-index-page .production-toolbar h5 {
+    margin-bottom: 5px;
+}
+
+.production-index-page .production-toolbar p {
+    margin-bottom: 0;
+    color: #718096;
+}
+
+/* DESKTOP TABLE */
+
+.production-index-page .desktop-production-table {
+    display: block;
+}
+
+.production-index-page .desktop-production-table table {
+    min-width: 950px;
+}
+
+.production-index-page .production-number {
+    white-space: nowrap;
+}
+
+/* MOBILE CARD */
+
+.production-index-page .mobile-production-list {
+    display: none;
+}
+
+.production-index-page .production-mobile-card {
+    background: #fff;
+    border: 1px solid #e8edf5;
+    border-radius: 15px;
+    padding: 16px;
+    margin-bottom: 13px;
+
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+}
+
+/* CARD HEADER */
+
+.production-index-page .production-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 13px;
+}
+
+.production-index-page .production-card-number {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 7px 10px;
+
+    border-radius: 8px;
+
+    background: #eff6ff;
+    color: #2563eb;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.production-index-page .production-card-date {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    color: #94a3b8;
+    font-size: 12px;
+
+    white-space: nowrap;
+}
+
+/* PRODUCT NAME */
+
+.production-index-page .production-product-name {
+    color: #1e293b;
+
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
+
+    margin-bottom: 14px;
+}
+
+/* PRODUCTION QUANTITY */
+
+.production-index-page .production-quantity {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    padding: 12px;
+
+    background: #f8fafc;
+    border-radius: 10px;
+
+    margin-bottom: 13px;
+}
+
+.production-index-page .production-quantity-label {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.production-index-page .production-quantity-value {
+    color: #1e293b;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: right;
+}
+
+/* COST DETAILS */
+
+.production-index-page .production-cost-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+
+    padding-bottom: 13px;
+
+    border-bottom: 1px solid #edf1f6;
+}
+
+.production-index-page .production-cost-item {
+    min-width: 0;
+}
+
+.production-index-page .production-cost-label {
+    display: block;
+
+    color: #94a3b8;
+    font-size: 11px;
+
+    margin-bottom: 5px;
+}
+
+.production-index-page .production-cost-value {
+    display: block;
+
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+
+    overflow-wrap: anywhere;
+}
+
+/* HPP PER UNIT */
+
+.production-index-page .production-hpp-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    padding: 13px 0;
+}
+
+.production-index-page .production-hpp-label {
+    display: block;
+
+    color: #64748b;
+    font-size: 12px;
+
+    margin-bottom: 4px;
+}
+
+.production-index-page .production-hpp-value {
+    display: block;
+
+    color: #2563eb;
+    font-size: 19px;
+    font-weight: 800;
+
+    overflow-wrap: anywhere;
+}
+
+/* DETAIL BUTTON */
+
+.production-index-page .production-detail-button {
+    width: 100%;
+    min-height: 42px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    border: 1px solid #dbeafe;
+    border-radius: 9px;
+
+    background: #eff6ff;
+    color: #2563eb;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    text-decoration: none;
+
+    transition: .2s ease;
+}
+
+.production-index-page .production-detail-button:hover {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+/* EMPTY STATE */
+
+.production-index-page .mobile-empty-state {
+    text-align: center;
+
+    padding: 35px 16px;
+
+    border: 1px dashed #dbe3ee;
+    border-radius: 14px;
+
+    background: #fbfcfe;
+}
+
+.production-index-page .mobile-empty-state > i {
+    font-size: 34px;
+    color: #94a3b8;
+
+    margin-bottom: 10px;
+}
+
+.production-index-page .mobile-empty-state h6 {
+    color: #334155;
+    font-weight: 700;
+
+    margin-bottom: 6px;
+}
+
+.production-index-page .mobile-empty-state p {
+    color: #94a3b8;
+    font-size: 13px;
+    margin-bottom: 0;
+}
+
+/* FOOTER */
+
+.production-index-page .table-footer {
+    margin-top: 16px;
+    padding-top: 14px;
+
+    border-top: 1px solid #edf1f6;
+
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 767.98px) {
+
+    .production-index-page .page-header {
+        flex-direction: column;
+        align-items: stretch;
+
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .production-index-page .page-header .btn-add {
+        width: 100%;
+        min-height: 45px;
+    }
+
+    .production-index-page .production-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .production-index-page .production-stats .stat-card {
+        padding: 14px;
+    }
+
+    .production-index-page .production-stats .stat-card:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .production-index-page .production-stats .stat-card h3 {
+        font-size: clamp(18px, 5vw, 25px);
+    }
+
+    .production-index-page .production-stats .stat-label {
+        font-size: 10px;
+    }
+
+    .production-index-page .production-stats .stat-card p {
+        font-size: 11px;
+    }
+
+    .production-index-page .production-toolbar {
+        margin-bottom: 16px;
+    }
+
+    .production-index-page .desktop-production-table {
+        display: none;
+    }
+
+    .production-index-page .mobile-production-list {
+        display: block;
+    }
+
+    .production-index-page .production-mobile-card {
+        padding: 14px;
+        border-radius: 14px;
+    }
+
+    .production-index-page .production-card-number {
+        font-size: 10px;
+    }
+
+    .production-index-page .production-card-date {
+        font-size: 11px;
+    }
+
+    .production-index-page .production-product-name {
+        font-size: 15px;
+    }
+
+    .production-index-page .production-hpp-value {
+        font-size: 17px;
+    }
+
+    .production-index-page .table-footer {
+        font-size: 11px;
+    }
+}
+
+/* SMALL PHONE */
+
+@media (max-width: 380px) {
+
+    .production-index-page .production-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .production-index-page .production-stats .stat-card:last-child {
+        grid-column: auto;
+    }
+
+    .production-index-page .production-mobile-card {
+        padding: 12px;
+    }
+
+    .production-index-page .production-card-header {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .production-index-page .production-card-date {
+        align-self: flex-start;
+    }
+
+    .production-index-page .production-hpp-value {
+        font-size: 16px;
+    }
+}
+
+</style>
+
+
+<div class="production-index-page">
+
+
+    <!-- PAGE HEADER -->
+
+    <div class="page-header">
+
+        <div>
+
+            <div class="page-eyebrow">
+                PRODUKSI
+            </div>
+
+            <h2>
+                Riwayat Produksi & HPP
+            </h2>
+
+            <p>
+                Kelola hasil produksi dan perhitungan HPP.
+            </p>
+
+        </div>
+
+
+        <a
+            href="{{ url_for('produksi.tambah') }}"
+            class="btn btn-add"
+        >
+
+            <i class="bi bi-plus-lg"></i>
+
+            Hitung HPP Baru
+
+        </a>
+
+    </div>
+
+
+    <!-- RINGKASAN PRODUKSI -->
+
+    <div class="production-stats">
+
+
+        <!-- JUMLAH PRODUKSI -->
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+
+                <div class="stat-icon icon-blue">
+                    <i class="bi bi-gear-fill"></i>
+                </div>
+
+                <span class="stat-label">
+                    PRODUKSI
+                </span>
+
+            </div>
+
+            <h3>
+                {{ jumlah_produksi }}
+            </h3>
+
+            <p>
+                Total kegiatan produksi
+            </p>
+
+        </div>
+
+
+        <!-- TOTAL BIAYA PRODUKSI -->
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+
+                <div class="stat-icon icon-green">
+
+                    <!-- SVG ICON: BIAYA PRODUKSI -->
+
+                    <svg
+                        class="cost-icon-svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden="true"
+                    >
+
+                        <!-- Body Wallet -->
+
+                        <path
+                            d="M4.5 6.5H18A2.5 2.5 0 0 1 20.5 9V18A2.5 2.5 0 0 1 18 20.5H6A3 3 0 0 1 3 17.5V8A1.5 1.5 0 0 1 4.5 6.5Z"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+
+                        <!-- Top Wallet -->
+
+                        <path
+                            d="M4 6.5V5.5A2.5 2.5 0 0 1 6.5 3H17"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                        />
+
+                        <!-- Wallet Opening -->
+
+                        <path
+                            d="M15 13H20.5"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                        />
+
+                        <!-- Coin -->
+
+                        <circle
+                            cx="15"
+                            cy="13"
+                            r="1"
+                            fill="currentColor"
+                        />
+
+                        <!-- Bottom Detail -->
+
+                        <path
+                            d="M6 17H10"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                        />
+
+                    </svg>
+
+                </div>
+
+                <span class="stat-label">
+                    BIAYA PRODUKSI
+                </span>
+
+            </div>
+
+            <h3 class="stat-money">
+                {{ total_biaya | rupiah }}
+            </h3>
+
+            <p>
+                Total biaya seluruh produksi
+            </p>
+
+        </div>
+
+
+        <!-- PERHITUNGAN -->
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+
+                <div class="stat-icon icon-purple">
+                    <i class="bi bi-calculator"></i>
+                </div>
+
+                <span class="stat-label">
+                    PERHITUNGAN
+                </span>
+
+            </div>
+
+            <h3>
+                Otomatis
+            </h3>
+
+            <p>
+                HPP dihitung berdasarkan bahan
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- DAFTAR RIWAYAT HPP -->
+
+    <div class="content-card material-card">
+
+
+        <!-- TOOLBAR -->
+
+        <div class="production-toolbar">
+
+            <div>
+
+                <h5>
+                    Riwayat HPP
+                </h5>
+
+                <p>
+                    Daftar seluruh hasil produksi.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- DESKTOP VIEW - TABLE -->
+
+        <div class="desktop-production-table">
+
+            <div class="table-responsive">
+
+                <table class="table custom-table align-middle">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>NO.</th>
+                            <th>NOMOR PRODUKSI</th>
+                            <th>TANGGAL</th>
+                            <th>NAMA PRODUK</th>
+                            <th>JUMLAH HASIL</th>
+                            <th>TOTAL BIAYA</th>
+                            <th>HPP / UNIT</th>
+                            <th>AKSI</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for item in produksi_list %}
+
+                        <tr>
+
+                            <td>
+                                {{ loop.index }}
+                            </td>
+
+
+                            <td>
+
+                                <span class="material-code production-number">
+                                    {{ item.nomor_produksi }}
+                                </span>
+
+                            </td>
+
+
+                            <td>
+                                {{ item.tanggal.strftime('%d/%m/%Y') }}
+                            </td>
+
+
+                            <td>
+
+                                <strong class="material-name">
+                                    {{ item.produk.nama }}
+                                </strong>
+
+                            </td>
+
+
+                            <!-- JUMLAH HASIL -->
+
+                            <td>
+
+                                <strong>
+                                    {{ item.jumlah_hasil | angka }}
+                                </strong>
+
+                                {{ item.produk.satuan_produk }}
+
+                            </td>
+
+
+                            <!-- TOTAL BIAYA -->
+
+                            <td>
+
+                                <strong>
+                                    {{ item.total_biaya_produksi | rupiah }}
+                                </strong>
+
+                            </td>
+
+
+                            <!-- HPP PER UNIT -->
+
+                            <td>
+
+                                <strong>
+                                    {{ item.hpp_per_unit | rupiah }}
+                                </strong>
+
+                            </td>
+
+
+                            <!-- DETAIL -->
+
+                            <td>
+
+                                <a
+                                    href="{{ url_for('produksi.detail', id=item.id) }}"
+                                    class="btn-action edit"
+                                    title="Detail HPP"
+                                    aria-label="Lihat detail HPP"
+                                >
+
+                                    <i class="bi bi-eye"></i>
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="8">
+
+                                <div class="empty-state">
+
+                                    <i class="bi bi-calculator"></i>
+
+                                    <h6>
+                                        Belum Ada Perhitungan HPP
+                                    </h6>
+
+                                    <p>
+                                        Mulai catat produksi pertama kamu.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- MOBILE VIEW - CARD LIST -->
+
+        <div class="mobile-production-list">
+
+            {% for item in produksi_list %}
+
+            <div class="production-mobile-card">
+
+
+                <!-- NOMOR PRODUKSI DAN TANGGAL -->
+
+                <div class="production-card-header">
+
+                    <span class="production-card-number">
+
+                        <i class="bi bi-gear-fill"></i>
+
+                        {{ item.nomor_produksi }}
+
+                    </span>
+
+
+                    <span class="production-card-date">
+
+                        <i class="bi bi-calendar3"></i>
+
+                        {{ item.tanggal.strftime('%d/%m/%Y') }}
+
+                    </span>
+
+                </div>
+
+
+                <!-- NAMA PRODUK -->
+
+                <div class="production-product-name">
+                    {{ item.produk.nama }}
+                </div>
+
+
+                <!-- JUMLAH HASIL PRODUKSI -->
+
+                <div class="production-quantity">
+
+                    <span class="production-quantity-label">
+
+                        <i class="bi bi-box-seam"></i>
+
+                        Jumlah Hasil Produksi
+
+                    </span>
+
+
+                    <span class="production-quantity-value">
+
+                        {{ item.jumlah_hasil | angka }}
+
+                        {{ item.produk.satuan_produk }}
+
+                    </span>
+
+                </div>
+
+
+                <!-- DETAIL BIAYA -->
+
+                <div class="production-cost-details">
+
+
+                    <div class="production-cost-item">
+
+                        <span class="production-cost-label">
+                            Total Biaya Produksi
+                        </span>
+
+                        <span class="production-cost-value">
+                            {{ item.total_biaya_produksi | rupiah }}
+                        </span>
+
+                    </div>
+
+
+                    <div class="production-cost-item">
+
+                        <span class="production-cost-label">
+                            HPP per Unit
+                        </span>
+
+                        <span class="production-cost-value">
+                            {{ item.hpp_per_unit | rupiah }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- HPP DAN TOMBOL DETAIL -->
+
+                <div class="production-hpp-box">
+
+                    <div>
+
+                        <span class="production-hpp-label">
+                            Harga Pokok Produksi / Unit
+                        </span>
+
+                        <span class="production-hpp-value">
+                            {{ item.hpp_per_unit | rupiah }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- DETAIL BUTTON -->
+
+                <a
+                    href="{{ url_for('produksi.detail', id=item.id) }}"
+                    class="production-detail-button"
+                >
+
+                    <i class="bi bi-eye"></i>
+
+                    Lihat Detail HPP
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+
+            {% else %}
+
+            <!-- EMPTY STATE MOBILE -->
+
+            <div class="mobile-empty-state">
+
+                <i class="bi bi-calculator"></i>
+
+                <h6>
+                    Belum Ada Perhitungan HPP
+                </h6>
+
+                <p>
+                    Mulai catat produksi pertama kamu.
+                </p>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- FOOTER -->
+
+        <div class="table-footer">
+
+            Menampilkan {{ jumlah_produksi }} data produksi.
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

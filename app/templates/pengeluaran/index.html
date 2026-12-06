@@ -1,0 +1,880 @@
+
+{% extends "base.html" %}
+
+{% block title %}Pengeluaran Operasional{% endblock %}
+
+{% block content %}
+
+<style>
+/* 
+   PENGELUARAN - RESPONSIVE INDEX
+ */
+
+.expense-index-page {
+    width: 100%;
+    min-width: 0;
+}
+
+/* HEADER */
+
+.expense-index-page .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.expense-index-page .page-header h2 {
+    margin-bottom: 6px;
+}
+
+.expense-index-page .page-header p {
+    margin-bottom: 0;
+    color: #718096;
+}
+
+.expense-index-page .btn-add {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+/* SUMMARY */
+
+.expense-index-page .expense-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.expense-index-page .stat-card {
+    min-width: 0;
+}
+
+.expense-index-page .stat-money {
+    overflow-wrap: anywhere;
+}
+
+/* TOOLBAR */
+
+.expense-index-page .expense-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.expense-index-page .expense-toolbar h5 {
+    margin-bottom: 5px;
+}
+
+.expense-index-page .expense-toolbar p {
+    margin-bottom: 0;
+    color: #718096;
+}
+
+/* SEARCH */
+
+.expense-index-page .search-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.expense-index-page .search-input-wrapper {
+    position: relative;
+    min-width: 250px;
+}
+
+.expense-index-page .search-input-wrapper > i {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    z-index: 2;
+}
+
+.expense-index-page .search-input-wrapper input {
+    min-height: 42px;
+    padding-left: 38px;
+}
+
+.expense-index-page .search-form button,
+.expense-index-page .search-form a {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* DESKTOP TABLE */
+
+.expense-index-page .desktop-expense-table {
+    display: block;
+}
+
+.expense-index-page .desktop-expense-table table {
+    min-width: 850px;
+}
+
+/* MOBILE CARD */
+
+.expense-index-page .mobile-expense-list {
+    display: none;
+}
+
+.expense-index-page .expense-mobile-card {
+    background: #fff;
+    border: 1px solid #e8edf5;
+    border-radius: 15px;
+    padding: 16px;
+    margin-bottom: 13px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+}
+
+/* CARD HEADER */
+
+.expense-index-page .expense-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.expense-index-page .expense-category {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.expense-index-page .expense-date {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #94a3b8;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* KETERANGAN */
+
+.expense-index-page .expense-description {
+    color: #1e293b;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    margin-bottom: 14px;
+}
+
+/* DETAIL */
+
+.expense-index-page .expense-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+    padding: 13px 0;
+    border-top: 1px solid #edf1f6;
+    border-bottom: 1px solid #edf1f6;
+}
+
+.expense-index-page .expense-detail-item {
+    min-width: 0;
+}
+
+.expense-index-page .expense-detail-label {
+    display: block;
+    color: #94a3b8;
+    font-size: 11px;
+    margin-bottom: 5px;
+}
+
+.expense-index-page .expense-detail-value {
+    display: block;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* TOTAL DAN AKSI */
+
+.expense-index-page .expense-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 13px;
+}
+
+.expense-index-page .expense-total-label {
+    display: block;
+    color: #94a3b8;
+    font-size: 11px;
+    margin-bottom: 4px;
+}
+
+.expense-index-page .expense-total-value {
+    display: block;
+    color: #dc2626;
+    font-size: 17px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.expense-index-page .expense-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.expense-index-page .expense-card-actions form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.expense-index-page .expense-card-actions .btn-action {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    font-size: 15px;
+}
+
+/* EMPTY STATE */
+
+.expense-index-page .mobile-empty-state {
+    text-align: center;
+    padding: 35px 16px;
+    border: 1px dashed #dbe3ee;
+    border-radius: 14px;
+    background: #fbfcfe;
+}
+
+.expense-index-page .mobile-empty-state > i {
+    font-size: 34px;
+    color: #94a3b8;
+    margin-bottom: 10px;
+}
+
+.expense-index-page .mobile-empty-state h6 {
+    color: #334155;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.expense-index-page .mobile-empty-state p {
+    color: #94a3b8;
+    font-size: 13px;
+    margin-bottom: 0;
+}
+
+/* 
+   MOBILE RESPONSIVE
+ */
+
+@media (max-width: 767.98px) {
+
+    .expense-index-page .page-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .expense-index-page .page-header .btn-add {
+        width: 100%;
+        min-height: 45px;
+    }
+
+    .expense-index-page .expense-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .expense-index-page .expense-stats .stat-card {
+        padding: 14px;
+    }
+
+    .expense-index-page .expense-stats .stat-card h3 {
+        font-size: clamp(18px, 5vw, 25px);
+        overflow-wrap: anywhere;
+    }
+
+    .expense-index-page .expense-stats .stat-label {
+        font-size: 10px;
+    }
+
+    .expense-index-page .expense-stats .stat-card p {
+        font-size: 11px;
+    }
+
+    .expense-index-page .expense-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        margin-bottom: 16px;
+    }
+
+    .expense-index-page .search-form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .expense-index-page .search-input-wrapper {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .expense-index-page .search-input-wrapper input {
+        width: 100%;
+        min-height: 44px;
+        font-size: 13px;
+    }
+
+    .expense-index-page .search-form .btn-search {
+        min-width: 65px;
+    }
+
+    .expense-index-page .search-form .btn-reset {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    .expense-index-page .desktop-expense-table {
+        display: none;
+    }
+
+    .expense-index-page .mobile-expense-list {
+        display: block;
+    }
+
+    .expense-index-page .expense-mobile-card {
+        padding: 14px;
+        border-radius: 14px;
+    }
+
+    .expense-index-page .expense-category {
+        font-size: 10px;
+    }
+
+    .expense-index-page .expense-date {
+        font-size: 11px;
+    }
+
+    .expense-index-page .expense-description {
+        font-size: 14px;
+    }
+
+    .expense-index-page .expense-total-value {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 380px) {
+
+    .expense-index-page .expense-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .expense-index-page .expense-stats .stat-card {
+        padding: 13px;
+    }
+
+    .expense-index-page .expense-mobile-card {
+        padding: 12px;
+    }
+
+    .expense-index-page .expense-card-header {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .expense-index-page .expense-date {
+        align-self: flex-start;
+    }
+
+    .expense-index-page .expense-card-footer {
+        align-items: flex-end;
+    }
+
+}
+</style>
+
+
+<div class="expense-index-page">
+
+    <!-- 
+         HEADER
+     -->
+
+    <div class="page-header">
+
+        <div>
+            <div class="page-eyebrow">KEUANGAN</div>
+
+            <h2>Pengeluaran Operasional</h2>
+
+            <p>
+                Catat dan kelola biaya operasional usaha.
+            </p>
+        </div>
+
+        <a href="{{ url_for('pengeluaran.tambah') }}"
+           class="btn btn-add">
+
+            <i class="bi bi-plus-lg"></i>
+            Tambah Pengeluaran
+
+        </a>
+
+    </div>
+
+
+    <!-- 
+         RINGKASAN
+     -->
+
+    <div class="expense-stats">
+
+        <!-- JUMLAH TRANSAKSI -->
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+
+                <div class="stat-icon icon-blue">
+                    <i class="bi bi-receipt"></i>
+                </div>
+
+                <span class="stat-label">
+                    TRANSAKSI
+                </span>
+
+            </div>
+
+            <h3>{{ jumlah_transaksi }}</h3>
+
+            <p>Jumlah catatan pengeluaran</p>
+
+        </div>
+
+
+        <!-- TOTAL PENGELUARAN -->
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+
+                <div class="stat-icon icon-red">
+                    <i class="bi bi-wallet2"></i>
+                </div>
+
+                <span class="stat-label">
+                    TOTAL PENGELUARAN
+                </span>
+
+            </div>
+
+            <h3 class="stat-money">
+                {{ total_pengeluaran | rupiah }}
+            </h3>
+
+            <p>Total pengeluaran yang ditampilkan</p>
+
+        </div>
+
+    </div>
+
+
+    <!-- 
+         DAFTAR PENGELUARAN
+     -->
+
+    <div class="content-card material-card">
+
+
+        <!-- TOOLBAR -->
+
+        <div class="expense-toolbar">
+
+            <div>
+                <h5>Daftar Pengeluaran</h5>
+
+                <p>
+                    Riwayat biaya operasional usaha.
+                </p>
+            </div>
+
+
+            <!-- PENCARIAN -->
+
+            <form method="GET"
+                  action="{{ url_for('pengeluaran.index') }}"
+                  class="search-form">
+
+                <div class="search-input-wrapper">
+
+                    <i class="bi bi-search"></i>
+
+                    <input
+                        type="text"
+                        name="q"
+                        class="form-control"
+                        placeholder="Cari pengeluaran..."
+                        value="{{ keyword }}"
+                    >
+
+                </div>
+
+
+                <button type="submit"
+                        class="btn btn-search">
+
+                    Cari
+
+                </button>
+
+
+                {% if keyword %}
+
+                    <a href="{{ url_for('pengeluaran.index') }}"
+                       class="btn btn-reset">
+
+                        Reset
+
+                    </a>
+
+                {% endif %}
+
+            </form>
+
+        </div>
+
+
+        <!-- 
+             DESKTOP VIEW - TABLE
+         -->
+
+        <div class="desktop-expense-table">
+
+            <div class="table-responsive">
+
+                <table class="table custom-table align-middle">
+
+                    <thead>
+
+                        <tr>
+                            <th>NO.</th>
+                            <th>TANGGAL</th>
+                            <th>KATEGORI</th>
+                            <th>KETERANGAN</th>
+                            <th>PEMBAYARAN</th>
+                            <th>NOMINAL</th>
+                            <th>AKSI</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for item in pengeluaran_list %}
+
+                        <tr>
+
+                            <td>
+                                {{ loop.index }}
+                            </td>
+
+
+                            <td>
+                                {{ item.tanggal.strftime('%d/%m/%Y') }}
+                            </td>
+
+
+                            <td>
+                                <span class="material-code">
+                                    {{ item.kategori }}
+                                </span>
+                            </td>
+
+
+                            <td>
+                                <strong class="material-name">
+                                    {{ item.keterangan }}
+                                </strong>
+                            </td>
+
+
+                            <td>
+                                {{ item.metode_pembayaran | title }}
+                            </td>
+
+
+                            <td>
+                                <strong>
+                                    {{ item.nominal | rupiah }}
+                                </strong>
+                            </td>
+
+
+                            <!-- AKSI -->
+
+                            <td>
+
+                                <div class="action-buttons">
+
+                                    <a
+                                        href="{{ url_for('pengeluaran.edit', id=item.id) }}"
+                                        class="btn-action edit"
+                                        title="Edit"
+                                    >
+
+                                        <i class="bi bi-pencil-square"></i>
+
+                                    </a>
+
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('pengeluaran.hapus', id=item.id) }}"
+                                        onsubmit="return confirm('Yakin ingin menghapus pengeluaran ini?')"
+                                    >
+
+                                        <button
+                                            type="submit"
+                                            class="btn-action delete"
+                                            title="Hapus"
+                                        >
+
+                                            <i class="bi bi-trash"></i>
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="7">
+
+                                <div class="empty-state">
+
+                                    <i class="bi bi-wallet2"></i>
+
+                                    <h6>Belum Ada Pengeluaran</h6>
+
+                                    <p>
+                                        Tambahkan catatan pengeluaran pertama.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- 
+             MOBILE VIEW - CARD LIST
+         -->
+
+        <div class="mobile-expense-list">
+
+            {% for item in pengeluaran_list %}
+
+            <div class="expense-mobile-card">
+
+
+                <!-- KATEGORI DAN TANGGAL -->
+
+                <div class="expense-card-header">
+
+                    <span class="expense-category">
+
+                        <i class="bi bi-tag"></i>
+
+                        {{ item.kategori }}
+
+                    </span>
+
+
+                    <span class="expense-date">
+
+                        <i class="bi bi-calendar3"></i>
+
+                        {{ item.tanggal.strftime('%d/%m/%Y') }}
+
+                    </span>
+
+                </div>
+
+
+                <!-- KETERANGAN -->
+
+                <div class="expense-description">
+                    {{ item.keterangan }}
+                </div>
+
+
+                <!-- DETAIL PENGELUARAN -->
+
+                <div class="expense-details">
+
+                    <div class="expense-detail-item">
+
+                        <span class="expense-detail-label">
+                            <i class="bi bi-credit-card"></i>
+                            Metode Pembayaran
+                        </span>
+
+                        <span class="expense-detail-value">
+                            {{ item.metode_pembayaran | title }}
+                        </span>
+
+                    </div>
+
+
+                    <div class="expense-detail-item">
+
+                        <span class="expense-detail-label">
+                            <i class="bi bi-cash-stack"></i>
+                            Nominal
+                        </span>
+
+                        <span class="expense-detail-value">
+                            {{ item.nominal | rupiah }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- TOTAL DAN AKSI -->
+
+                <div class="expense-card-footer">
+
+                    <div>
+
+                        <span class="expense-total-label">
+                            Total Pengeluaran
+                        </span>
+
+                        <span class="expense-total-value">
+                            {{ item.nominal | rupiah }}
+                        </span>
+
+                    </div>
+
+
+                    <div class="expense-card-actions">
+
+                        <!-- EDIT -->
+
+                        <a
+                            href="{{ url_for('pengeluaran.edit', id=item.id) }}"
+                            class="btn-action edit"
+                            title="Edit pengeluaran"
+                            aria-label="Edit pengeluaran"
+                        >
+
+                            <i class="bi bi-pencil-square"></i>
+
+                        </a>
+
+
+                        <!-- HAPUS -->
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('pengeluaran.hapus', id=item.id) }}"
+                            onsubmit="return confirm('Yakin ingin menghapus pengeluaran ini?')"
+                        >
+
+                            <button
+                                type="submit"
+                                class="btn-action delete"
+                                title="Hapus pengeluaran"
+                                aria-label="Hapus pengeluaran"
+                            >
+
+                                <i class="bi bi-trash"></i>
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            {% else %}
+
+            <!-- EMPTY STATE MOBILE -->
+
+            <div class="mobile-empty-state">
+
+                <i class="bi bi-wallet2"></i>
+
+                <h6>Belum Ada Pengeluaran</h6>
+
+                <p>
+                    Tambahkan catatan pengeluaran pertama.
+                </p>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

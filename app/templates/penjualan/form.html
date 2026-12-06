@@ -1,0 +1,649 @@
+
+{% extends "base.html" %}
+
+{% block title %}Tambah Penjualan{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+
+    <div>
+        <div class="page-eyebrow">TRANSAKSI</div>
+        <h2>Tambah Penjualan</h2>
+        <p>Catat produk yang berhasil dijual.</p>
+    </div>
+
+    <a href="{{ url_for('penjualan.index') }}"
+       class="btn btn-back">
+        <i class="bi bi-arrow-left"></i>
+        Kembali
+    </a>
+
+</div>
+
+
+{% if not produk_list %}
+
+<!-- EMPTY STATE -->
+<div class="content-card">
+
+    <div class="empty-state">
+
+        <i class="bi bi-box-seam"></i>
+
+        <h6>Belum Ada Produk Siap Dijual</h6>
+
+        <p>
+            Silakan lakukan produksi terlebih dahulu
+            agar produk memiliki stok dan HPP.
+        </p>
+
+        <a href="{{ url_for('produksi.tambah') }}"
+           class="btn btn-add mt-3">
+            <i class="bi bi-plus-lg"></i>
+            Buat Produksi
+        </a>
+
+    </div>
+
+</div>
+
+{% else %}
+
+<div class="content-card form-card">
+
+    <!-- INFORMASI PENJUALAN -->
+    <div class="form-section-title">
+
+        <div class="form-section-icon">
+            <i class="bi bi-receipt"></i>
+        </div>
+
+        <div>
+            <h5>Informasi Penjualan</h5>
+            <p>Masukkan informasi transaksi penjualan.</p>
+        </div>
+
+    </div>
+
+
+    <form method="POST" id="salesForm">
+
+        <div class="row g-3">
+
+            <!-- PRODUK -->
+            <div class="col-12">
+
+                <label class="form-label">
+                    Pilih Produk
+                    <span class="text-danger">*</span>
+                </label>
+
+                <select
+                    name="produk_id"
+                    id="productSelect"
+                    class="form-select custom-input"
+                    required
+                >
+
+                    <option value="">Pilih produk</option>
+
+                    {% for produk in produk_list %}
+
+                    <option
+                        value="{{ produk.id }}"
+                        data-stok="{{ produk.stok }}"
+                        data-hpp="{{ produk.hpp_rata_rata }}"
+                        data-harga="{{ produk.harga_jual }}"
+                        data-satuan="{{ produk.satuan_produk }}"
+                    >
+
+                        {{ produk.nama }}
+                        - Stok: {{ produk.stok | angka }}
+                        {{ produk.satuan_produk }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <!-- INFORMASI STOK DAN HPP -->
+            <div class="col-12">
+
+                <div class="sales-stock-info">
+
+                    <i class="bi bi-box-seam"></i>
+
+                    <span>
+                        Stok tersedia:
+                        <strong id="stockInfo">-</strong>
+                    </span>
+
+                    <span>
+                        HPP per unit:
+                        <strong id="hppInfo">-</strong>
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- JUMLAH TERJUAL -->
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Jumlah Terjual
+                    <span class="text-danger">*</span>
+                </label>
+
+                <input
+                    type="number"
+                    name="jumlah"
+                    id="salesQuantity"
+                    class="form-control custom-input"
+                    placeholder="Contoh: 10"
+                    min="1"
+                    step="1"
+                    inputmode="numeric"
+                    required
+                >
+
+                <small class="text-muted">
+                    Masukkan jumlah produk utuh, misalnya 10 pcs.
+                </small>
+
+            </div>
+
+
+            <!-- HARGA JUAL PER UNIT -->
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Harga Jual per Unit
+                    <span class="text-danger">*</span>
+                </label>
+
+                <div class="input-group">
+
+                    <span class="input-group-text">Rp</span>
+
+                    <input
+                        type="text"
+                        name="harga_jual"
+                        id="salesPrice"
+                        class="form-control custom-input"
+                        placeholder="Contoh: 3.000"
+                        inputmode="numeric"
+                        autocomplete="off"
+                        required
+                    >
+
+                </div>
+
+                <small class="text-muted">
+                    Masukkan harga dalam Rupiah tanpa angka desimal.
+                </small>
+
+            </div>
+
+
+            <!-- DISKON -->
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Diskon Total (Rp)
+                </label>
+
+                <input
+                    type="number"
+                    name="diskon"
+                    id="salesDiscount"
+                    class="form-control custom-input"
+                    value="0"
+                    min="0"
+                    step="1"
+                >
+
+            </div>
+
+
+            <!-- NAMA PEMBELI -->
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Nama Pembeli
+                </label>
+
+                <input
+                    type="text"
+                    name="nama_pelanggan"
+                    class="form-control custom-input"
+                    placeholder="Contoh: Budi"
+                    maxlength="120"
+                >
+
+            </div>
+
+
+            <!-- METODE PEMBAYARAN -->
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Metode Pembayaran
+                </label>
+
+                <select
+                    name="metode_pembayaran"
+                    class="form-select custom-input"
+                >
+
+                    <option value="tunai">Tunai</option>
+                    <option value="transfer">Transfer</option>
+                    <option value="qris">QRIS</option>
+                    <option value="lainnya">Lainnya</option>
+
+                </select>
+
+            </div>
+
+
+            <!-- CATATAN -->
+            <div class="col-12">
+
+                <label class="form-label">
+                    Catatan
+                </label>
+
+                <textarea
+                    name="catatan"
+                    class="form-control custom-input"
+                    rows="3"
+                    maxlength="500"
+                    placeholder="Catatan tambahan jika diperlukan..."
+                ></textarea>
+
+            </div>
+
+        </div>
+
+
+        <!-- RINGKASAN PENJUALAN -->
+        <div class="sales-preview mt-4">
+
+            <h5>Ringkasan Penjualan</h5>
+
+            <div class="sales-preview-row">
+                <span>Subtotal</span>
+                <strong id="previewSubtotal">Rp 0</strong>
+            </div>
+
+            <div class="sales-preview-row">
+                <span>Diskon</span>
+                <strong id="previewDiscount">Rp 0</strong>
+            </div>
+
+            <div class="sales-preview-row">
+                <span>Total HPP</span>
+                <strong id="previewHpp">Rp 0</strong>
+            </div>
+
+            <div class="sales-preview-divider"></div>
+
+            <div class="sales-preview-row">
+                <span>Total Penjualan</span>
+                <strong id="previewTotal">Rp 0</strong>
+            </div>
+
+            <div class="sales-profit-preview">
+
+                <span>Perkiraan Keuntungan Kotor</span>
+
+                <h3 id="previewProfit">Rp 0</h3>
+
+            </div>
+
+        </div>
+
+
+        <!-- INFORMASI -->
+        <div class="form-information mt-4">
+
+            <i class="bi bi-info-circle"></i>
+
+            <span>
+                Setelah disimpan, stok produk akan berkurang
+                secara otomatis. HPP yang digunakan akan disimpan
+                sebagai riwayat transaksi.
+            </span>
+
+        </div>
+
+
+        <!-- TOMBOL AKSI -->
+        <div class="form-actions">
+
+            <a href="{{ url_for('penjualan.index') }}"
+               class="btn btn-cancel">
+                Batal
+            </a>
+
+            <button type="submit" class="btn btn-add">
+
+                <i class="bi bi-check-lg"></i>
+                Simpan Penjualan
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const productSelect = document.getElementById("productSelect");
+
+    if (!productSelect) return;
+
+    const salesForm = document.getElementById("salesForm");
+
+    const quantity = document.getElementById("salesQuantity");
+    const price = document.getElementById("salesPrice");
+    const discount = document.getElementById("salesDiscount");
+
+    const stockInfo = document.getElementById("stockInfo");
+    const hppInfo = document.getElementById("hppInfo");
+
+    const subtotalDisplay = document.getElementById("previewSubtotal");
+    const discountDisplay = document.getElementById("previewDiscount");
+    const hppDisplay = document.getElementById("previewHpp");
+    const totalDisplay = document.getElementById("previewTotal");
+    const profitDisplay = document.getElementById("previewProfit");
+
+    let selectedHpp = 0;
+    let selectedStock = 0;
+
+
+    // ==================================
+    // FORMAT RUPIAH
+    // ==================================
+
+    function money(value) {
+
+        return new Intl.NumberFormat("id-ID", {
+            style: "currency",
+            currency: "IDR",
+            maximumFractionDigits: 0
+        }).format(value);
+
+    }
+
+
+    // ==================================
+    // MEMBACA INPUT HARGA
+    // ==================================
+
+    function parseRupiahInput(value) {
+
+        const digits = String(value || "").replace(/[^\d]/g, "");
+
+        return Number(digits || 0);
+
+    }
+
+
+    // ==================================
+    // FORMAT INPUT HARGA
+    // ==================================
+
+    function formatRupiahInput(value) {
+
+        const nominal = parseRupiahInput(value);
+
+        if (nominal <= 0) return "";
+
+        return new Intl.NumberFormat("id-ID", {
+            maximumFractionDigits: 0
+        }).format(nominal);
+
+    }
+
+
+    // ==================================
+    // FORMAT ANGKA STOK
+    // ==================================
+
+    function formatNumber(value) {
+
+        return new Intl.NumberFormat("id-ID", {
+            maximumFractionDigits: 3
+        }).format(value);
+
+    }
+
+
+    // ==================================
+    // HITUNG RINGKASAN PENJUALAN
+    // ==================================
+
+    function calculate() {
+
+        const qty = Math.max(0, Number(quantity.value) || 0);
+
+        const unitPrice = parseRupiahInput(price.value);
+
+        const disc = Math.max(0, Number(discount.value) || 0);
+
+        const subtotal = qty * unitPrice;
+
+        const total = Math.max(0, subtotal - disc);
+
+        const totalHpp = qty * selectedHpp;
+
+        const profit = total - totalHpp;
+
+        subtotalDisplay.textContent = money(subtotal);
+
+        discountDisplay.textContent = money(disc);
+
+        hppDisplay.textContent = money(totalHpp);
+
+        totalDisplay.textContent = money(total);
+
+        profitDisplay.textContent = money(profit);
+
+    }
+
+
+    // ==================================
+    // UPDATE INFORMASI PRODUK
+    // ==================================
+
+    function updateProduct() {
+
+        const option = productSelect.selectedOptions[0];
+
+        if (!option || !option.value) {
+
+            selectedHpp = 0;
+            selectedStock = 0;
+
+            stockInfo.textContent = "-";
+            hppInfo.textContent = "-";
+
+            quantity.value = "";
+            quantity.removeAttribute("max");
+
+            price.value = "";
+
+            calculate();
+
+            return;
+
+        }
+
+        selectedHpp = Number(option.dataset.hpp || 0);
+
+        selectedStock = Number(option.dataset.stok || 0);
+
+
+        // Tampilkan stok tanpa desimal yang tidak diperlukan
+
+        stockInfo.textContent =
+            formatNumber(selectedStock) +
+            " " +
+            (option.dataset.satuan || "pcs");
+
+
+        hppInfo.textContent = money(selectedHpp);
+
+
+        // Ambil harga produk dan bulatkan ke Rupiah penuh
+
+        const hargaProduk = Math.round(
+            Number(option.dataset.harga || 0)
+        );
+
+        price.value = hargaProduk > 0
+            ? formatRupiahInput(hargaProduk)
+            : "";
+
+
+        // Batasi jumlah sesuai stok tersedia
+
+        quantity.max = selectedStock;
+
+        quantity.value = "";
+
+        calculate();
+
+    }
+
+
+    // ==================================
+    // SAAT INPUT HARGA DIFOKUS
+    // ==================================
+
+    price.addEventListener("focus", function () {
+
+        // Hilangkan titik ribuan sementara
+        // agar pengguna mudah mengedit angka.
+
+        price.value = String(parseRupiahInput(price.value));
+
+    });
+
+
+    // ==================================
+    // SAAT INPUT HARGA SELESAI DIEDIT
+    // ==================================
+
+    price.addEventListener("blur", function () {
+
+        // Tampilkan kembali format Rupiah Indonesia.
+
+        price.value = formatRupiahInput(price.value);
+
+        calculate();
+
+    });
+
+
+    // ==================================
+    // EVENT LISTENER
+    // ==================================
+
+    productSelect.addEventListener("change", updateProduct);
+
+    quantity.addEventListener("input", calculate);
+
+    price.addEventListener("input", calculate);
+
+    discount.addEventListener("input", calculate);
+
+
+    // ==================================
+    // VALIDASI SEBELUM SIMPAN
+    // ==================================
+
+    salesForm.addEventListener("submit", function (event) {
+
+        const qty = Number(quantity.value);
+
+        const hargaJual = parseRupiahInput(price.value);
+
+
+        if (!Number.isInteger(qty) || qty <= 0) {
+
+            event.preventDefault();
+
+            alert("Jumlah penjualan harus berupa bilangan bulat.");
+
+            quantity.focus();
+
+            return;
+
+        }
+
+
+        if (qty > selectedStock) {
+
+            event.preventDefault();
+
+            alert("Jumlah penjualan melebihi stok yang tersedia.");
+
+            quantity.focus();
+
+            return;
+
+        }
+
+
+        if (!Number.isInteger(hargaJual) || hargaJual <= 0) {
+
+            event.preventDefault();
+
+            alert("Harga jual harus berupa Rupiah yang valid.");
+
+            price.focus();
+
+            return;
+
+        }
+
+
+        // Kirim angka murni ke Flask.
+        // Contoh: tampilan 3.000 dikirim sebagai 3000.
+
+        price.value = String(hargaJual);
+
+    });
+
+
+    // ==================================
+    // JALANKAN SAAT HALAMAN DIBUKA
+    // ==================================
+
+    updateProduct();
+
+});
+
+</script>
+
+{% endblock %}
