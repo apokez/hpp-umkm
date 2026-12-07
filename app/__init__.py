@@ -190,8 +190,7 @@ def create_app():
     from app.routes.laporan import laporan_bp
     from app.routes.profile import profile_bp
     from app.routes.email_verification import email_verification_bp
-    from app.models.pending_registration import PendingRegistration
-    from app.models.email_verification import EmailVerification
+    from app.routes.password_reset import password_reset_bp
 
     # REGISTER BLUEPRINT
     app.register_blueprint(main_bp)
@@ -206,5 +205,6 @@ def create_app():
     app.register_blueprint(pengeluaran_bp)
     app.register_blueprint(laporan_bp)
     app.register_blueprint(profile_bp)
+    app.register_blueprint(password_reset_bp)
 
     return app

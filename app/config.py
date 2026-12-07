@@ -6,10 +6,7 @@ from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# ==========================================
 # MEMBACA FILE ENV
-# ==========================================
-
 load_dotenv(
     dotenv_path=BASE_DIR / ".env",
     override=True
@@ -25,10 +22,7 @@ def env_bool(name, default=False):
 
 class Config:
 
-    # ======================================
     # KONFIGURASI KEAMANAN
-    # ======================================
-
     SECRET_KEY = os.getenv(
         "SECRET_KEY",
         "development-only-secret-key"
@@ -47,10 +41,7 @@ class Config:
 
     REMEMBER_COOKIE_SECURE = SESSION_COOKIE_SECURE
 
-    # ======================================
     # KONFIGURASI MYSQL
-    # ======================================
-
     DB_HOST = os.getenv(
         "DB_HOST",
         "127.0.0.1"
@@ -127,10 +118,7 @@ class Config:
         os.getenv("MAIL_TIMEOUT", "20")
     )
 
-    # ======================================
     # KONFIGURASI OTP
-    # ======================================
-
     OTP_LENGTH = 6
 
     # Masa berlaku kode: 5 menit

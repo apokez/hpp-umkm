@@ -3,8 +3,74 @@
 
 {% block title %}Masuk | HPP UMKM{% endblock %}
 
-
 {% block auth_content %}
+
+<style>
+
+
+
+.auth-forgot-password {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-top: 7px;
+}
+
+.auth-forgot-password a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 0;
+
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+
+    transition: color .2s ease;
+}
+
+.auth-forgot-password a:hover {
+    color: #1d4ed8;
+    text-decoration: underline;
+}
+
+.auth-forgot-password a:focus-visible {
+    outline: 2px solid rgba(37, 99, 235, .4);
+    outline-offset: 4px;
+    border-radius: 3px;
+}
+
+
+
+
+@media (max-width: 767.98px) {
+
+    .auth-forgot-password {
+        margin-top: 9px;
+    }
+
+    .auth-forgot-password a {
+        min-height: 30px;
+        font-size: 12px;
+    }
+
+}
+
+
+
+
+@media (max-width: 380px) {
+
+    .auth-forgot-password a {
+        font-size: 11px;
+    }
+
+}
+
+</style>
+
+
 
 
 <div class="auth-heading">
@@ -25,9 +91,7 @@
 </div>
 
 
-<!-- 
-     LOGIN FORM
- -->
+
 
 <form
     method="POST"
@@ -49,7 +113,10 @@
 
     <div class="auth-form-group">
 
-        <label for="identitas" class="auth-label">
+        <label
+            for="identitas"
+            class="auth-label"
+        >
 
             Username atau Email
 
@@ -83,17 +150,17 @@
 
     <div class="auth-form-group">
 
-        <div class="auth-label-row">
 
-            <label for="password" class="auth-label">
+        <label
+            for="password"
+            class="auth-label"
+        >
 
-                Password
+            Password
 
-                <span>*</span>
+            <span>*</span>
 
-            </label>
-
-        </div>
+        </label>
 
 
         <div class="auth-input-wrapper">
@@ -126,10 +193,27 @@
 
         </div>
 
+
+        <!-- FORGOT PASSWORD -->
+
+        <div class="auth-forgot-password">
+
+            <a
+                href="{{ url_for('password_reset.forgot_password') }}"
+            >
+
+                <i class="bi bi-key"></i>
+
+                Lupa Password?
+
+            </a>
+
+        </div>
+
     </div>
 
 
-    <!-- REMEMBER ME -->
+    
 
     <div class="auth-form-options">
 
@@ -151,7 +235,7 @@
     </div>
 
 
-    <!-- LOGIN BUTTON -->
+    
 
     <button
         type="submit"
@@ -160,15 +244,15 @@
 
         <span>Masuk ke Dashboard</span>
 
+        <i class="bi bi-arrow-right"></i>
+
     </button>
 
 
 </form>
 
 
-<!-- 
-     REGISTER LINK
- -->
+
 
 <div class="auth-switch">
 
@@ -183,9 +267,7 @@
 </div>
 
 
-<!-- 
-     ADDITIONAL INFO
- -->
+
 
 <div class="auth-security-note">
 
