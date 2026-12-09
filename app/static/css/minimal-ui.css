@@ -1,0 +1,389 @@
+:root {
+    --minimal-ink: #1f2937;
+    --minimal-muted: #748091;
+    --minimal-line: #e7ebf0;
+    --minimal-canvas: #f7f8fa;
+    --minimal-blue: #2563eb;
+    --minimal-blue-soft: #eff4ff;
+}
+
+/* Main application */
+body.app-body {
+    background: var(--minimal-canvas);
+    color: var(--minimal-ink);
+}
+
+body.app-body .sidebar,
+body.app-body .top-navbar,
+body.app-body .app-footer,
+body.app-body .mobile-bottom-nav {
+    background: #fff;
+    border-color: var(--minimal-line);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+body.app-body .sidebar-brand,
+body.app-body .sidebar-menu,
+body.app-body .sidebar-account,
+body.app-body .sidebar-bottom {
+    border-color: var(--minimal-line);
+}
+
+body.app-body .brand-icon,
+body.app-body .sidebar-menu .nav-link-custom.active,
+body.app-body .sidebar-menu .nav-link-custom:hover,
+body.app-body .mobile-nav-item.active .mobile-nav-icon,
+body.app-body .mobile-more-link.active,
+body.app-body .mobile-more-icon {
+    background: var(--minimal-blue-soft);
+    color: var(--minimal-blue);
+    box-shadow: none;
+}
+
+body.app-body .content-area {
+    background: transparent;
+}
+
+body.app-body .content-card,
+body.app-body .stat-card,
+body.app-body .form-card,
+body.app-body .information-card,
+body.app-body .material-card,
+body.app-body .report-card,
+body.app-body .summary-card,
+body.app-body .card,
+body.app-body .mobile-more-panel {
+    background: #fff;
+    border: 1px solid var(--minimal-line);
+    border-radius: 18px;
+    box-shadow: none;
+}
+
+body.app-body .stat-card:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+body.app-body .page-header h2,
+body.app-body .card-heading h5,
+body.app-body .stat-card h3,
+body.app-body .form-section-title h5 {
+    color: var(--minimal-ink);
+}
+
+body.app-body .page-header p,
+body.app-body .card-heading p,
+body.app-body .stat-card p,
+body.app-body .form-text,
+body.app-body .navbar-heading span {
+    color: var(--minimal-muted);
+}
+
+body.app-body .custom-table thead th {
+    background: #f8f9fb;
+    color: #647184;
+}
+
+body.app-body .custom-table tbody td,
+body.app-body .custom-table thead th {
+    border-color: var(--minimal-line);
+}
+
+body.app-body .custom-table tbody tr:hover {
+    background: #fafbfc;
+}
+
+body.app-body .custom-input,
+body.app-body .search-input-wrapper input,
+body.app-body .form-select,
+body.app-body .form-control,
+body.app-body .input-group .input-group-text {
+    border-color: #dfe4ea;
+    border-radius: 11px;
+    background-color: #fff;
+    box-shadow: none;
+}
+
+body.app-body .custom-input:focus,
+body.app-body .search-input-wrapper input:focus,
+body.app-body .form-select:focus,
+body.app-body .form-control:focus {
+    border-color: #9ab8f7;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .09);
+}
+
+body.app-body .btn-add,
+body.app-body .btn-search,
+body.app-body .btn-primary {
+    border-color: var(--minimal-blue);
+    border-radius: 11px;
+    background: var(--minimal-blue);
+    color: #fff;
+    box-shadow: 0 2px 0 #1748b5, 0 3px 8px rgba(31, 72, 150, .10);
+    transition: background-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+body.app-body .btn-add:hover,
+body.app-body .btn-search:hover,
+body.app-body .btn-primary:hover {
+    border-color: #1d4ed8;
+    background: #1d4ed8;
+    color: #fff;
+    box-shadow: 0 1px 0 #1748b5, 0 2px 5px rgba(31, 72, 150, .10);
+    transform: translateY(1px);
+}
+
+body.app-body .btn-export-excel,
+body.app-body .btn-export-pdf,
+body.app-body .logout-button,
+body.app-body .mobile-more-logout {
+    border-radius: 11px;
+    box-shadow: 0 1px 0 rgba(31, 41, 55, .08), 0 2px 5px rgba(31, 41, 55, .035);
+}
+
+body.app-body .btn-back,
+body.app-body .btn-cancel,
+body.app-body .btn-reset,
+body.app-body .btn-action {
+    border: 1px solid var(--minimal-line);
+    border-radius: 11px;
+    background: #fff;
+    color: #475569;
+    box-shadow: 0 1px 0 #e7ebf0, 0 2px 5px rgba(31, 41, 55, .035);
+}
+
+body.app-body .btn-back:hover,
+body.app-body .btn-cancel:hover,
+body.app-body .btn-reset:hover,
+body.app-body .btn-action:hover {
+    background: #f7f8fa;
+    color: var(--minimal-ink);
+}
+
+body.app-body .btn-action.edit,
+body.app-body .btn-action.edit:hover {
+    background: #eff4ff;
+    color: #2563eb;
+}
+
+body.app-body .btn-action.toggle,
+body.app-body .btn-action.toggle:hover {
+    background: #ecfdf3;
+    color: #15803d;
+}
+
+body.app-body .btn-action.delete,
+body.app-body .btn-action.delete:hover {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+body.app-body .mobile-more-link {
+    border-color: var(--minimal-line);
+    box-shadow: none;
+}
+
+body.app-body .mobile-more-link:hover {
+    background: #fafbfc;
+    box-shadow: none;
+}
+
+/* Authentication pages */
+body.auth-body:not(.auth-login-page) {
+    background: var(--minimal-canvas);
+    color: var(--minimal-ink);
+}
+
+body.auth-body:not(.auth-login-page) .auth-background,
+body.auth-body:not(.auth-login-page) .auth-brand-panel::before,
+body.auth-body:not(.auth-login-page) .auth-brand-panel::after {
+    display: none;
+}
+
+body.auth-body:not(.auth-login-page) .auth-layout {
+    border: 1px solid var(--minimal-line);
+    border-radius: 22px;
+    box-shadow: none;
+}
+
+body.auth-body:not(.auth-login-page) .auth-brand-panel {
+    background: #f3f5f7;
+    color: var(--minimal-ink);
+}
+
+body.auth-body:not(.auth-login-page) .auth-logo,
+body.auth-body:not(.auth-login-page) .auth-logo:hover,
+body.auth-body:not(.auth-login-page) .auth-brand-content h1,
+body.auth-body:not(.auth-login-page) .auth-brand-content h1 span,
+body.auth-body:not(.auth-login-page) .auth-brand-content > p,
+body.auth-body:not(.auth-login-page) .auth-feature,
+body.auth-body:not(.auth-login-page) .auth-brand-footer {
+    color: var(--minimal-ink);
+}
+
+body.auth-body:not(.auth-login-page) .auth-brand-content h1 span {
+    color: var(--minimal-blue);
+}
+
+body.auth-body:not(.auth-login-page) .auth-brand-eyebrow,
+body.auth-body:not(.auth-login-page) .auth-brand-footer {
+    color: #778395;
+}
+
+body.auth-body:not(.auth-login-page) .auth-brand-footer {
+    border-color: #dfe4ea;
+}
+
+body.auth-body:not(.auth-login-page) .auth-feature-icon,
+body.auth-body:not(.auth-login-page) .auth-logo-icon {
+    border: 1px solid #e1e6ed;
+    background: #fff;
+    color: var(--minimal-blue);
+    backdrop-filter: none;
+}
+
+body.auth-body:not(.auth-login-page) .auth-logo-text span,
+body.auth-body:not(.auth-login-page) .auth-mobile-brand .auth-logo-text span {
+    color: #778395;
+}
+
+body.auth-body:not(.auth-login-page) .auth-mobile-brand .auth-logo-text strong {
+    color: var(--minimal-ink);
+}
+
+body.auth-body:not(.auth-login-page) .auth-form-panel,
+body.auth-body:not(.auth-login-page) .auth-verification-panel {
+    background: #fff;
+}
+
+body.auth-body:not(.auth-login-page) .auth-heading h2 {
+    color: var(--minimal-ink);
+}
+
+body.auth-body:not(.auth-login-page) .auth-heading p,
+body.auth-body:not(.auth-login-page) .auth-label,
+body.auth-body:not(.auth-login-page) .auth-checkbox-label {
+    color: #647184;
+}
+
+body.auth-body:not(.auth-login-page) .auth-input,
+body.auth-body:not(.auth-login-page) .auth-otp-input {
+    border-color: #dfe4ea;
+    border-radius: 11px;
+    box-shadow: none;
+}
+
+body.auth-body:not(.auth-login-page) .auth-input:focus,
+body.auth-body:not(.auth-login-page) .auth-otp-input:focus {
+    border-color: #9ab8f7;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .09);
+}
+
+body.auth-body:not(.auth-login-page) .auth-submit-button {
+    border-radius: 11px;
+    background: var(--minimal-blue);
+    box-shadow: 0 2px 0 #1748b5, 0 3px 8px rgba(31, 72, 150, .10);
+}
+
+body.auth-body:not(.auth-login-page) .auth-submit-button:hover {
+    background: #1d4ed8;
+    box-shadow: 0 1px 0 #1748b5, 0 2px 5px rgba(31, 72, 150, .10);
+    transform: translateY(1px);
+}
+
+body.auth-body:not(.auth-login-page) .auth-verification-icon {
+    border-radius: 14px;
+    background: var(--minimal-blue-soft);
+}
+
+/* Public landing page */
+body:not(.app-body):not(.auth-body) {
+    color: var(--minimal-ink);
+}
+
+body:not(.app-body):not(.auth-body) .main-navbar {
+    background: rgba(255, 255, 255, .96);
+    border-color: var(--minimal-line);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+body:not(.app-body):not(.auth-body) .hero {
+    background: #fff;
+}
+
+body:not(.app-body):not(.auth-body) .hero-visual,
+body:not(.app-body):not(.auth-body) .dashboard-mobile,
+body:not(.app-body):not(.auth-body) .desktop-stat-card,
+body:not(.app-body):not(.auth-body) .desktop-panel,
+body:not(.app-body):not(.auth-body) .mobile-dashboard,
+body:not(.app-body):not(.auth-body) .mobile-stat-card,
+body:not(.app-body):not(.auth-body) .mobile-dashboard-information,
+body:not(.app-body):not(.auth-body) .feature-card {
+    border: 1px solid var(--minimal-line);
+    border-radius: 18px;
+    box-shadow: none;
+}
+
+body:not(.app-body):not(.auth-body) .hero-visual {
+    background: #f8f9fb;
+}
+
+body:not(.app-body):not(.auth-body) .desktop-stat-card:hover,
+body:not(.app-body):not(.auth-body) .feature-card:hover,
+body:not(.app-body):not(.auth-body) .mobile-stat-card:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+body:not(.app-body):not(.auth-body) .feature-card {
+    background: #fff;
+}
+
+body:not(.app-body):not(.auth-body) .cta {
+    border: 1px solid var(--minimal-line);
+    border-radius: 22px;
+    background: #f5f6f8;
+    color: var(--minimal-ink);
+    box-shadow: none;
+}
+
+body:not(.app-body):not(.auth-body) .cta p {
+    color: #647184;
+}
+
+body:not(.app-body):not(.auth-body) .cta-icon {
+    border-color: #e1e6ed;
+    background: #fff;
+    color: var(--minimal-blue);
+}
+
+body:not(.app-body):not(.auth-body) .main-footer {
+    border-color: var(--minimal-line);
+}
+
+body:not(.app-body):not(.auth-body) .btn-primary-custom,
+body:not(.app-body):not(.auth-body) .cta .btn {
+    border-radius: 11px;
+    box-shadow: 0 2px 0 #1748b5, 0 3px 8px rgba(31, 72, 150, .10);
+}
+
+body:not(.app-body):not(.auth-body) .btn-primary-custom:hover,
+body:not(.app-body):not(.auth-body) .cta .btn:hover {
+    box-shadow: 0 1px 0 #1748b5, 0 2px 5px rgba(31, 72, 150, .10);
+    transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.app-body *,
+    body.auth-body:not(.auth-login-page) *,
+    body:not(.app-body):not(.auth-body) * {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
