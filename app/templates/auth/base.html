@@ -39,10 +39,12 @@
 
     {% block extra_head %}{% endblock %}
 
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/minimal-ui.css') }}">
+
 </head>
 
 
-<body class="auth-body">
+<body class="auth-body{% if request.endpoint == 'auth.login' %} auth-login-page{% endif %}">
 
 
     <!-- BACKGROUND DECORATION -->
@@ -181,7 +183,7 @@
                     </span>
 
                     <span>
-                        © {{ current_year }} HPP UMKM
+                        © {{ current_year }} HPP UMKM - afzn
                     </span>
 
                 </div>

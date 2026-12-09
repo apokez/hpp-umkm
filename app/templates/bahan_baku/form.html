@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% if bahan %}
@@ -15,9 +14,9 @@
 {% block extra_css %}
 <style>
 
-/* 
+/*
    BAHAN BAKU FORM
- */
+*/
 
 .material-form-page {
     width: 100%;
@@ -174,6 +173,36 @@
     outline: none;
 }
 
+/* VALIDASI PER KOLOM */
+
+.material-form-page .custom-input.is-invalid {
+    border-color: #dc3545;
+    background-image: none;
+}
+
+.material-form-page .custom-input.is-invalid:focus {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, .10);
+}
+
+.material-form-page .field-error {
+    display: block;
+    color: #dc3545;
+    font-size: .76rem;
+    line-height: 1.45;
+    margin-top: 7px;
+}
+
+.material-form-page .form-error-summary {
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    color: #842029;
+    background: #f8d7da;
+    border: 1px solid #f5c2c7;
+    border-radius: 10px;
+    font-size: .82rem;
+}
+
 .material-form-page select.custom-input {
     cursor: pointer;
 }
@@ -285,6 +314,7 @@
 }
 
 @media (max-width: 575.98px) {
+
     .material-form-page .material-edit-table,
     .material-form-page .material-edit-table tbody,
     .material-form-page .material-edit-table tr,
@@ -577,7 +607,14 @@
 
     <div class="content-card form-card">
 
-        <form method="POST">
+        <form method="POST" novalidate>
+
+            {% if errors.get('_form') %}
+                <div class="form-error-summary" role="alert">
+                    <i class="bi bi-exclamation-circle me-1"></i>
+                    {{ errors.get('_form') }}
+                </div>
+            {% endif %}
 
             <table class="table material-edit-table">
                 <tbody>
@@ -587,186 +624,383 @@
                             Informasi Bahan Baku
                         </th>
                     </tr>
+
                     <tr>
-                        <td><label for="nama">Nama Bahan Baku <span class="text-danger">*</span></label></td>
+                        <td>
+                            <label for="nama">
+                                Nama Bahan Baku
+                                <span class="text-danger">*</span>
+                            </label>
+                        </td>
+
                         <td>
                             <input
                                 id="nama"
                                 type="text"
                                 name="nama"
-                                class="form-control custom-input"
+                                class="form-control custom-input {% if errors.get('nama') %}is-invalid{% endif %}"
                                 placeholder="Contoh: Tepung Terigu"
-                                value="{{ request.form.get('nama', bahan.nama if bahan else '') }}"
+                                value="{{ form_data.get('nama', bahan.nama if bahan else '') }}"
                                 maxlength="120"
                                 autocomplete="off"
                                 required
                             >
+
+                            {% if errors.get('nama') %}
+                                <small class="field-error">
+                                    {{ errors.get('nama') }}
+                                </small>
+                            {% endif %}
                         </td>
                     </tr>
+
                     <tr>
-                        <td><label for="kode">Kode Bahan</label></td>
+                        <td>
+                            <label for="kode">Kode Bahan</label>
+                        </td>
+
                         <td>
                             <input
                                 id="kode"
                                 type="text"
                                 name="kode"
-                                class="form-control custom-input"
+                                class="form-control custom-input {% if errors.get('kode') %}is-invalid{% endif %}"
                                 placeholder="Contoh: BB001"
-                                value="{{ request.form.get('kode', (bahan.kode or '') if bahan else '') }}"
+                                value="{{ form_data.get('kode', (bahan.kode or '') if bahan else '') }}"
                                 maxlength="30"
                                 autocomplete="off"
                             >
-                            <small class="form-text">Kosongkan apabila belum memiliki kode.</small>
+
+                            <small class="form-text">
+                                Kosongkan apabila belum memiliki kode.
+                            </small>
+
+                            {% if errors.get('kode') %}
+                                <small class="field-error">
+                                    {{ errors.get('kode') }}
+                                </small>
+                            {% endif %}
                         </td>
                     </tr>
+
                     <tr>
-                        <td><label for="kategori">Kategori Bahan</label></td>
+                        <td>
+                            <label for="kategori">Kategori Bahan</label>
+                        </td>
+
                         <td>
                             <input
                                 id="kategori"
                                 type="text"
                                 name="kategori"
-                                class="form-control custom-input"
+                                class="form-control custom-input {% if errors.get('kategori') %}is-invalid{% endif %}"
                                 placeholder="Contoh: Bahan Pokok"
-                                value="{{ request.form.get('kategori', (bahan.kategori or '') if bahan else '') }}"
+                                value="{{ form_data.get('kategori', (bahan.kategori or '') if bahan else '') }}"
                                 maxlength="50"
                             >
+
+                            {% if errors.get('kategori') %}
+                                <small class="field-error">
+                                    {{ errors.get('kategori') }}
+                                </small>
+                            {% endif %}
                         </td>
                     </tr>
+
                     <tr>
-                        <td><label for="satuan_dasar">Satuan Dasar <span class="text-danger">*</span></label></td>
                         <td>
-                            {% set satuan_selected = request.form.get('satuan_dasar', bahan.satuan_dasar if bahan else 'g') %}
+                            <label for="satuan_dasar">
+                                Satuan Dasar
+                                <span class="text-danger">*</span>
+                            </label>
+                        </td>
+
+                        <td>
+                            {% set satuan_selected = form_data.get(
+                                'satuan_dasar',
+                                bahan.satuan_dasar if bahan else 'g'
+                            ) %}
+
                             <select
                                 id="satuan_dasar"
                                 name="satuan_dasar"
-                                class="form-select custom-input"
+                                class="form-select custom-input {% if errors.get('satuan_dasar') %}is-invalid{% endif %}"
                                 required
                                 {% if bahan and not can_change_unit %}disabled{% endif %}
                             >
                                 {% for kode, nama_satuan in satuan_valid.items() %}
-                                    <option value="{{ kode }}" {% if satuan_selected == kode %}selected{% endif %}>
+                                    <option
+                                        value="{{ kode }}"
+                                        {% if satuan_selected == kode %}selected{% endif %}
+                                    >
                                         {{ nama_satuan }}
                                     </option>
                                 {% endfor %}
                             </select>
+
                             {% if bahan and not can_change_unit %}
-                                <input type="hidden" name="satuan_dasar" value="{{ bahan.satuan_dasar }}">
+
+                                <input
+                                    type="hidden"
+                                    name="satuan_dasar"
+                                    value="{{ bahan.satuan_dasar }}"
+                                >
+
                                 <small class="form-text text-warning">
-                                    Satuan tidak dapat diubah karena bahan sudah memiliki riwayat transaksi atau stok.
+                                    Satuan tidak dapat diubah karena bahan
+                                    sudah memiliki riwayat transaksi atau stok.
                                 </small>
+
                             {% else %}
-                                <small class="form-text">Gunakan gram untuk bahan berat, ml untuk cairan, dan pcs untuk barang satuan.</small>
+
+                                <small class="form-text">
+                                    Gunakan gram untuk bahan berat, ml untuk
+                                    cairan, dan pcs untuk barang satuan.
+                                </small>
+
+                            {% endif %}
+
+                            {% if errors.get('satuan_dasar') %}
+                                <small class="field-error">
+                                    {{ errors.get('satuan_dasar') }}
+                                </small>
                             {% endif %}
                         </td>
                     </tr>
+
                     <tr>
-                        <td><label for="stok_minimum">Stok Minimum</label></td>
+                        <td>
+                            <label for="stok_minimum">Stok Minimum</label>
+                        </td>
+
                         <td>
                             <input
                                 id="stok_minimum"
                                 type="number"
                                 name="stok_minimum"
-                                class="form-control custom-input"
+                                class="form-control custom-input {% if errors.get('stok_minimum') %}is-invalid{% endif %}"
                                 placeholder="Contoh: 1000"
-                                value="{{ request.form.get('stok_minimum', bahan.stok_minimum if bahan else '0') }}"
+                                value="{{ form_data.get('stok_minimum', bahan.stok_minimum if bahan else '0') }}"
                                 min="0"
                                 step="0.001"
                             >
-                            <small class="form-text">Gunakan satuan dasar bahan, yaitu gram, ml, atau pcs.</small>
+
+                            <small class="form-text">
+                                Gunakan satuan dasar bahan, yaitu gram, ml, atau pcs.
+                            </small>
+
+                            {% if errors.get('stok_minimum') %}
+                                <small class="field-error">
+                                    {{ errors.get('stok_minimum') }}
+                                </small>
+                            {% endif %}
                         </td>
                     </tr>
 
                     {% if bahan %}
+
                         <tr>
                             <th class="table-section" colspan="2">
                                 <i class="bi bi-clipboard-data me-1"></i>
                                 Persediaan
                             </th>
                         </tr>
+
                         <tr>
                             <td>Stok Saat Ini</td>
+
                             <td class="current-stock-value">
+
                                 {% if bahan.satuan_dasar == 'g' %}
+
                                     {% if bahan.stok >= 1000 %}
                                         {{ (bahan.stok / 1000) | angka }} kg
                                     {% else %}
                                         {{ bahan.stok | angka }} gram
                                     {% endif %}
+
                                 {% elif bahan.satuan_dasar == 'ml' %}
+
                                     {% if bahan.stok >= 1000 %}
                                         {{ (bahan.stok / 1000) | angka }} liter
                                     {% else %}
                                         {{ bahan.stok | angka }} ml
                                     {% endif %}
+
                                 {% else %}
+
                                     {{ bahan.stok | angka }} pcs
+
                                 {% endif %}
+
                             </td>
                         </tr>
+
                         <tr>
                             <td>Harga Rata-rata</td>
+
                             <td class="current-stock-value">
+
                                 {% if bahan.harga_rata_rata > 0 %}
+
                                     {{ bahan.harga_rata_rata | rupiah_satuan(bahan.satuan_dasar) }}
+
                                 {% else %}
+
                                     Belum ada pembelian
+
                                 {% endif %}
+
                             </td>
                         </tr>
+
                         <tr>
-                            <td><label for="jumlah_tambah">Jumlah Stok Ditambahkan</label></td>
+                            <td>
+                                <label for="jumlah_tambah">
+                                    Jumlah Stok Ditambahkan
+                                </label>
+                            </td>
+
                             <td>
                                 <input
                                     id="jumlah_tambah"
                                     type="number"
                                     name="jumlah_tambah"
-                                    class="form-control custom-input"
+                                    class="form-control custom-input {% if errors.get('jumlah_tambah') %}is-invalid{% endif %}"
                                     placeholder="Contoh: 2"
-                                    value="{{ request.form.get('jumlah_tambah', '') }}"
+                                    value="{{ form_data.get('jumlah_tambah', '') }}"
                                     min="0"
                                     step="0.001"
                                 >
-                                <small class="form-text">Masukkan jumlah stok yang ingin ditambahkan ke stok saat ini.</small>
+
+                                <small class="form-text">
+                                    Masukkan jumlah stok yang ingin ditambahkan ke stok saat ini.
+                                </small>
+
+                                {% if errors.get('jumlah_tambah') %}
+                                    <small class="field-error">
+                                        {{ errors.get('jumlah_tambah') }}
+                                    </small>
+                                {% endif %}
                             </td>
                         </tr>
+
                         <tr>
-                            <td><label for="satuan_tambah">Satuan Penambahan</label></td>
                             <td>
-                                {% set satuan_default = 'kg' if bahan.satuan_dasar == 'g' else 'liter' if bahan.satuan_dasar == 'ml' else 'pcs' %}
-                                {% set satuan_tambah_selected = request.form.get('satuan_tambah', satuan_default) %}
-                                <select id="satuan_tambah" name="satuan_tambah" class="form-select custom-input">
+                                <label for="satuan_tambah">
+                                    Satuan Penambahan
+                                </label>
+                            </td>
+
+                            <td>
+
+                                {% set satuan_default = (
+                                    'kg'
+                                    if bahan.satuan_dasar == 'g'
+                                    else 'liter'
+                                    if bahan.satuan_dasar == 'ml'
+                                    else 'pcs'
+                                ) %}
+
+                                {% set satuan_tambah_selected = form_data.get(
+                                    'satuan_tambah',
+                                    satuan_default
+                                ) %}
+
+                                <select
+                                    id="satuan_tambah"
+                                    name="satuan_tambah"
+                                    class="form-select custom-input {% if errors.get('satuan_tambah') %}is-invalid{% endif %}"
+                                >
+
                                     {% if bahan.satuan_dasar == 'g' %}
-                                        <option value="kg" {% if satuan_tambah_selected == 'kg' %}selected{% endif %}>Kilogram (kg)</option>
-                                        <option value="g" {% if satuan_tambah_selected == 'g' %}selected{% endif %}>Gram (g)</option>
+
+                                        <option
+                                            value="kg"
+                                            {% if satuan_tambah_selected == 'kg' %}selected{% endif %}
+                                        >
+                                            Kilogram (kg)
+                                        </option>
+
+                                        <option
+                                            value="g"
+                                            {% if satuan_tambah_selected == 'g' %}selected{% endif %}
+                                        >
+                                            Gram (g)
+                                        </option>
+
                                     {% elif bahan.satuan_dasar == 'ml' %}
-                                        <option value="liter" {% if satuan_tambah_selected == 'liter' %}selected{% endif %}>Liter (L)</option>
-                                        <option value="ml" {% if satuan_tambah_selected == 'ml' %}selected{% endif %}>Mililiter (ml)</option>
+
+                                        <option
+                                            value="liter"
+                                            {% if satuan_tambah_selected == 'liter' %}selected{% endif %}
+                                        >
+                                            Liter (L)
+                                        </option>
+
+                                        <option
+                                            value="ml"
+                                            {% if satuan_tambah_selected == 'ml' %}selected{% endif %}
+                                        >
+                                            Mililiter (ml)
+                                        </option>
+
                                     {% else %}
-                                        <option value="pcs" selected>Pieces (pcs)</option>
+
+                                        <option value="pcs" selected>
+                                            Pieces (pcs)
+                                        </option>
+
                                     {% endif %}
+
                                 </select>
+
+                                {% if errors.get('satuan_tambah') %}
+                                    <small class="field-error">
+                                        {{ errors.get('satuan_tambah') }}
+                                    </small>
+                                {% endif %}
+
                             </td>
                         </tr>
+
                         <tr>
-                            <td><label for="harga_total_tambah">Total Harga Pembelian</label></td>
+                            <td>
+                                <label for="harga_total_tambah">
+                                    Total Harga Pembelian
+                                </label>
+                            </td>
+
                             <td>
                                 <input
                                     id="harga_total_tambah"
                                     type="number"
                                     name="harga_total_tambah"
-                                    class="form-control custom-input"
+                                    class="form-control custom-input {% if errors.get('harga_total_tambah') %}is-invalid{% endif %}"
                                     placeholder="Contoh: 40000"
-                                    value="{{ request.form.get('harga_total_tambah', '') }}"
+                                    value="{{ form_data.get('harga_total_tambah', '') }}"
                                     min="0"
                                     step="0.01"
                                 >
-                                <small class="form-text">Masukkan total harga dari seluruh stok yang ditambahkan, bukan harga per satuan.</small>
+
+                                <small class="form-text">
+                                    Masukkan total harga dari seluruh stok yang
+                                    ditambahkan, bukan harga per satuan.
+                                </small>
+
+                                {% if errors.get('harga_total_tambah') %}
+                                    <small class="field-error">
+                                        {{ errors.get('harga_total_tambah') }}
+                                    </small>
+                                {% endif %}
                             </td>
                         </tr>
+
                     {% endif %}
+
                 </tbody>
             </table>
+
 
             <!-- CATATAN INFORMASI -->
 

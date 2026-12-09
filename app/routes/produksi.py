@@ -1,4 +1,3 @@
-
 from flask import (
     Blueprint,
     render_template,
@@ -11,11 +10,13 @@ from flask import (
 from flask_login import login_required, current_user
 
 from datetime import date
+
 from decimal import (
     Decimal,
     InvalidOperation,
     ROUND_HALF_UP
 )
+
 from uuid import uuid4
 
 from sqlalchemy import func
@@ -85,28 +86,72 @@ SATUAN_PRODUK_VALID = {
 }
 
 
+# VALIDASI PER KOLOM
+
+class FieldValidationError(ValueError):
+
+    def __init__(self, field, message):
+        self.field = field
+        super().__init__(message)
+
+
 # FUNGSI BANTU
 
-def parse_decimal(value, field_name):
+def parse_decimal(value, field_name, input_name):
 
     try:
 
         number = Decimal(str(value).strip())
 
-        if not number.is_finite():
-            raise ValueError
-
-        return number
-
     except (
         InvalidOperation,
         ValueError,
-        AttributeError
+        AttributeError,
+        TypeError
     ):
 
-        raise ValueError(
+        raise FieldValidationError(
+            input_name,
             f"{field_name} harus berupa angka yang valid."
         )
+
+    if not number.is_finite():
+
+        raise FieldValidationError(
+            input_name,
+            f"{field_name} harus berupa angka yang valid."
+        )
+
+    return number
+
+
+def parse_decimal_collecting_error(value, field_name, input_name, errors):
+
+    try:
+        return parse_decimal(value, field_name, input_name)
+    except FieldValidationError as error:
+        errors.setdefault(error.field, str(error))
+        return Decimal("0")
+
+
+def parse_quantity_collecting_errors(value, field_name, input_name, errors):
+
+    quantity = parse_decimal_collecting_error(
+        value,
+        field_name,
+        input_name,
+        errors
+    )
+
+    if quantity <= 0:
+        errors.setdefault(input_name, f"{field_name} harus lebih dari nol.")
+    elif quantity != quantity.quantize(Decimal("0.001")):
+        errors.setdefault(
+            input_name,
+            f"{field_name} maksimal 3 angka desimal."
+        )
+
+    return quantity
 
 
 def round_money(value):
@@ -114,6 +159,33 @@ def round_money(value):
     return Decimal(str(value)).quantize(
         Decimal("0.01"),
         rounding=ROUND_HALF_UP
+    )
+
+
+# HELPER: RENDER FORM
+
+def render_form(
+    bahan_list,
+    form_data=None,
+    errors=None
+):
+
+    return render_template(
+        "produksi/form.html",
+
+        bahan_list=bahan_list,
+
+        unit_config=UNIT_CONFIG,
+
+        satuan_produk_valid=SATUAN_PRODUK_VALID,
+
+        form_data=(
+            form_data
+            if form_data is not None
+            else request.form
+        ),
+
+        errors=errors or {}
     )
 
 
@@ -166,6 +238,7 @@ def get_produksi_milik_user(produksi_id):
 def index():
 
     # Hanya mengambil riwayat produksi milik akun login
+
     base_query = Produksi.query.filter(
         Produksi.user_id == current_user.id
     )
@@ -182,6 +255,7 @@ def index():
     jumlah_produksi = base_query.count()
 
     # Total biaya produksi milik user
+
     total_biaya = (
         db.session.query(
             func.coalesce(
@@ -197,19 +271,26 @@ def index():
 
     return render_template(
         "produksi/index.html",
+
         produksi_list=produksi_list,
+
         jumlah_produksi=jumlah_produksi,
+
         total_biaya=total_biaya
     )
 
 
 # FORM PERHITUNGAN HPP
 
-@produksi_bp.route("/tambah", methods=["GET", "POST"])
+@produksi_bp.route(
+    "/tambah",
+    methods=["GET", "POST"]
+)
 @login_required
 def tambah():
 
     # Hanya menampilkan bahan aktif milik user
+
     bahan_list = (
         BahanBaku.query
         .filter(
@@ -223,94 +304,124 @@ def tambah():
         .all()
     )
 
+    # TAMPILKAN FORM
+
     if request.method == "GET":
 
-        return render_template(
-            "produksi/form.html",
-            bahan_list=bahan_list
-        )
+        return render_form(bahan_list)
+
+    errors = {}
 
     try:
 
-        # DATA PRODUK
+        # ==========================================
+        # 1. DATA PRODUK
+        # ==========================================
 
         nama_produk = request.form.get(
-            "nama_produk", ""
+            "nama_produk",
+            ""
         ).strip()
 
         satuan_produk = request.form.get(
-            "satuan_produk", "pcs"
+            "satuan_produk",
+            "pcs"
         ).strip().lower()
 
         if not nama_produk:
-
-            raise ValueError(
-                "Nama produk wajib diisi."
-            )
-
-        if len(nama_produk) > 120:
-
-            raise ValueError(
-                "Nama produk maksimal 120 karakter."
-            )
+            errors["nama_produk"] = "Nama produk wajib diisi."
+        elif len(nama_produk) > 120:
+            errors["nama_produk"] = "Nama produk maksimal 120 karakter."
 
         if satuan_produk not in SATUAN_PRODUK_VALID:
+            errors["satuan_produk"] = "Satuan produk tidak valid."
 
-            raise ValueError(
-                "Satuan produk tidak valid."
-            )
 
-        # JUMLAH HASIL PRODUKSI
+        # ==========================================
+        # 2. JUMLAH HASIL PRODUKSI
+        # ==========================================
 
-        jumlah_hasil = parse_decimal(
+        jumlah_hasil = parse_decimal_collecting_error(
             request.form.get("jumlah_hasil"),
-            "Jumlah produk"
+            "Jumlah produk",
+            "jumlah_hasil",
+            errors
         )
 
         if jumlah_hasil <= 0:
-
-            raise ValueError(
+            errors.setdefault(
+                "jumlah_hasil",
                 "Jumlah produk harus lebih dari nol."
             )
 
         # Jumlah hasil harus bilangan bulat
-        if jumlah_hasil != jumlah_hasil.to_integral_value():
 
-            raise ValueError(
+        if (
+            jumlah_hasil > 0
+            and jumlah_hasil != jumlah_hasil.to_integral_value()
+        ):
+            errors.setdefault(
+                "jumlah_hasil",
                 "Jumlah hasil produk harus berupa bilangan bulat. "
                 "Contoh: 30 pcs, bukan 30,5 pcs."
             )
 
-        jumlah_hasil = jumlah_hasil.to_integral_value()
+        if jumlah_hasil > 0:
+            jumlah_hasil = jumlah_hasil.to_integral_value()
 
-        # BIAYA TENAGA KERJA DAN OVERHEAD
 
-        biaya_tenaga = parse_decimal(
+        # ==========================================
+        # 3. BIAYA TENAGA KERJA DAN OVERHEAD
+        # ==========================================
+
+        biaya_tenaga = parse_decimal_collecting_error(
             request.form.get("biaya_tenaga", "0"),
-            "Biaya tenaga kerja"
+            "Biaya tenaga kerja",
+            "biaya_tenaga",
+            errors
         )
 
-        biaya_overhead = parse_decimal(
+        biaya_overhead = parse_decimal_collecting_error(
             request.form.get("biaya_overhead", "0"),
-            "Biaya overhead"
+            "Biaya overhead",
+            "biaya_overhead",
+            errors
         )
 
-        if biaya_tenaga < 0 or biaya_overhead < 0:
+        if biaya_tenaga < 0:
+            errors.setdefault(
+                "biaya_tenaga",
+                "Biaya tenaga kerja tidak boleh negatif."
+            )
 
-            raise ValueError(
-                "Biaya produksi tidak boleh negatif."
+        if biaya_overhead < 0:
+            errors.setdefault(
+                "biaya_overhead",
+                "Biaya overhead tidak boleh negatif."
             )
 
         if (
-            biaya_tenaga != round_money(biaya_tenaga)
-            or biaya_overhead != round_money(biaya_overhead)
+            biaya_tenaga >= 0
+            and biaya_tenaga != round_money(biaya_tenaga)
         ):
-
-            raise ValueError(
-                "Nominal biaya maksimal menggunakan dua angka desimal."
+            errors.setdefault(
+                "biaya_tenaga",
+                "Biaya tenaga kerja maksimal menggunakan dua angka desimal."
             )
 
-        # DATA BAHAN YANG DIGUNAKAN
+        if (
+            biaya_overhead >= 0
+            and biaya_overhead != round_money(biaya_overhead)
+        ):
+            errors.setdefault(
+                "biaya_overhead",
+                "Biaya overhead maksimal menggunakan dua angka desimal."
+            )
+
+
+        # ==========================================
+        # 4. DATA BAHAN YANG DIGUNAKAN
+        # ==========================================
 
         bahan_ids = request.form.getlist("bahan_id[]")
 
@@ -319,19 +430,16 @@ def tambah():
         satuan_inputs = request.form.getlist("satuan[]")
 
         if not bahan_ids:
-
-            raise ValueError(
-                "Tambahkan minimal satu bahan baku."
-            )
+            errors["_form"] = "Tambahkan minimal satu bahan baku."
 
         if not (
             len(bahan_ids)
             == len(jumlah_inputs)
             == len(satuan_inputs)
         ):
-
-            raise ValueError(
-                "Data bahan baku tidak lengkap."
+            errors.setdefault(
+                "_form",
+                "Data bahan baku tidak lengkap. Periksa kembali setiap baris bahan."
             )
 
         bahan_terpakai = []
@@ -340,49 +448,97 @@ def tambah():
 
         total_biaya_bahan = Decimal("0")
 
-        # VALIDASI DAN KALKULASI BAHAN
 
-        for bahan_id, jumlah_input, satuan_input in zip(
-            bahan_ids,
-            jumlah_inputs,
-            satuan_inputs
+        # ==========================================
+        # 5. VALIDASI DAN KALKULASI BAHAN
+        # ==========================================
+
+        for index, (
+            bahan_id,
+            jumlah_input,
+            satuan_input
+        ) in enumerate(
+            zip(
+                bahan_ids,
+                jumlah_inputs,
+                satuan_inputs
+            )
         ):
 
+            # Kunci error berdasarkan nomor baris.
+            # Contoh: jumlah_0, jumlah_1, dan seterusnya.
+
+            field_bahan = f"bahan_id_{index}"
+
+            field_jumlah = f"jumlah_{index}"
+
+            field_satuan = f"satuan_{index}"
+
+
+            # VALIDASI ID BAHAN
+
+            row_error_count = len(errors)
+
             if not bahan_id:
+                errors.setdefault(
+                    field_bahan,
+                    "Pilih bahan baku pada baris ini."
+                )
+                bahan = None
+            else:
+                try:
+                    bahan_id = int(bahan_id)
+                except (ValueError, TypeError):
+                    errors.setdefault(
+                        field_bahan,
+                        "ID bahan baku tidak valid."
+                    )
+                    bahan = None
+                else:
+                    bahan = None
 
-                raise ValueError(
-                    "Pilih bahan baku pada setiap baris."
+            if bahan is None and isinstance(bahan_id, int) and bahan_id <= 0:
+                errors.setdefault(field_bahan, "Bahan baku tidak valid.")
+
+            if bahan is None and field_bahan in errors:
+                jumlah_input = parse_quantity_collecting_errors(
+                    jumlah_input,
+                    "Jumlah bahan",
+                    field_jumlah,
+                    errors
                 )
 
-            try:
+                if satuan_input not in UNIT_CONFIG:
+                    errors.setdefault(
+                        field_satuan,
+                        "Satuan bahan tidak valid."
+                    )
+                continue
 
-                bahan_id = int(bahan_id)
-
-            except (ValueError, TypeError):
-
-                raise ValueError(
-                    "ID bahan baku tidak valid."
-                )
-
-            if bahan_id <= 0:
-
-                raise ValueError(
-                    "Bahan baku tidak valid."
-                )
+            # CEK BAHAN DUPLIKAT
 
             if bahan_id in bahan_dipilih:
-
-                raise ValueError(
+                errors.setdefault(
+                    field_bahan,
                     "Bahan yang sama tidak boleh dimasukkan dua kali."
                 )
+                jumlah_input = parse_quantity_collecting_errors(
+                    jumlah_input,
+                    "Jumlah bahan",
+                    field_jumlah,
+                    errors
+                )
+                if satuan_input not in UNIT_CONFIG:
+                    errors.setdefault(
+                        field_satuan,
+                        "Satuan bahan tidak valid."
+                    )
+                continue
 
             bahan_dipilih.add(bahan_id)
 
-            # VALIDASI KEPEMILIKAN BAHAN
 
-            # Bahan harus dimiliki akun yang login.
-            # with_for_update membantu mengunci stok
-            # selama proses produksi berlangsung.
+            # VALIDASI KEPEMILIKAN BAHAN
 
             bahan = (
                 BahanBaku.query
@@ -395,50 +551,54 @@ def tambah():
             )
 
             if not bahan or not bahan.is_active:
-
-                raise ValueError(
+                errors.setdefault(
+                    field_bahan,
                     "Bahan baku tidak ditemukan atau tidak aktif."
                 )
+                jumlah_input = parse_quantity_collecting_errors(
+                    jumlah_input,
+                    "Jumlah bahan",
+                    field_jumlah,
+                    errors
+                )
+                if satuan_input not in UNIT_CONFIG:
+                    errors.setdefault(
+                        field_satuan,
+                        "Satuan bahan tidak valid."
+                    )
+                continue
+
 
             # VALIDASI JUMLAH
 
-            jumlah_input = parse_decimal(
+            jumlah_input = parse_quantity_collecting_errors(
                 jumlah_input,
-                f"Jumlah {bahan.nama}"
+                f"Jumlah {bahan.nama}",
+                field_jumlah,
+                errors
             )
 
-            if jumlah_input <= 0:
-
-                raise ValueError(
-                    f"Jumlah {bahan.nama} harus lebih dari nol."
-                )
-
-            if jumlah_input != jumlah_input.quantize(
-                Decimal("0.001")
-            ):
-
-                raise ValueError(
-                    f"Jumlah {bahan.nama} maksimal 3 angka desimal."
-                )
 
             # VALIDASI SATUAN
 
             if satuan_input not in UNIT_CONFIG:
-
-                raise ValueError(
+                errors.setdefault(
+                    field_satuan,
                     f"Satuan {bahan.nama} tidak valid."
                 )
+                continue
 
             unit = UNIT_CONFIG[satuan_input]
 
             if unit["base"] != bahan.satuan_dasar:
-
-                raise ValueError(
-                    f"Satuan {bahan.nama} tidak sesuai "
-                    "dengan satuan dasarnya."
+                errors.setdefault(
+                    field_satuan,
+                    f"Satuan {bahan.nama} tidak sesuai dengan satuan dasarnya."
                 )
 
-            # Konversi hanya untuk bahan baku.
+
+            # KONVERSI SATUAN
+
             # Contoh: 2 kg menjadi 2000 gram.
 
             faktor = unit["factor"]
@@ -450,6 +610,7 @@ def tambah():
                 rounding=ROUND_HALF_UP
             )
 
+
             # CEK STOK
 
             stok_tersedia = Decimal(
@@ -458,11 +619,18 @@ def tambah():
 
             if jumlah_dasar > stok_tersedia:
 
-                raise ValueError(
+                stok_tampil = format(
+                    stok_tersedia.normalize(),
+                    "f"
+                )
+
+                errors.setdefault(
+                    field_jumlah,
                     f"Stok {bahan.nama} tidak mencukupi. "
-                    f"Stok tersedia: {stok_tersedia} "
+                    f"Stok tersedia: {stok_tampil} "
                     f"{bahan.satuan_dasar}."
                 )
+
 
             # HARGA RATA-RATA BAHAN
 
@@ -471,10 +639,14 @@ def tambah():
             )
 
             if harga_rata <= 0:
-
-                raise ValueError(
+                errors.setdefault(
+                    field_bahan,
                     f"Harga rata-rata {bahan.nama} belum tersedia."
                 )
+
+            if len(errors) > row_error_count:
+                continue
+
 
             # SUBTOTAL BAHAN
 
@@ -483,18 +655,33 @@ def tambah():
             )
 
             bahan_terpakai.append({
+
                 "bahan": bahan,
+
                 "jumlah_input": jumlah_input,
+
                 "satuan_input": satuan_input,
+
                 "faktor": faktor,
+
                 "jumlah_dasar": jumlah_dasar,
+
                 "harga_rata": harga_rata,
+
                 "subtotal": subtotal
+
             })
 
             total_biaya_bahan += subtotal
 
-        # TOTAL BIAYA DAN HPP
+
+        if errors:
+            db.session.rollback()
+            return render_form(
+                bahan_list,
+                form_data=request.form,
+                errors=errors
+            )
 
         total_biaya_bahan = round_money(
             total_biaya_bahan
@@ -515,11 +702,15 @@ def tambah():
         )
 
         # HPP per unit
+
         hpp_per_unit = round_money(
             total_biaya / jumlah_hasil
         )
 
-        # MENCARI PRODUK MILIK USER
+
+        # ==========================================
+        # 7. MENCARI PRODUK MILIK USER
+        # ==========================================
 
         produk = (
             Produk.query
@@ -535,9 +726,9 @@ def tambah():
 
             if produk.satuan_produk != satuan_produk:
 
-                raise ValueError(
-                    "Produk tersebut sudah terdaftar "
-                    "dengan satuan hasil yang berbeda."
+                raise FieldValidationError(
+                    "satuan_produk",
+                    "Produk tersebut sudah terdaftar dengan satuan hasil yang berbeda."
                 )
 
             if not produk.is_active:
@@ -547,6 +738,7 @@ def tambah():
         else:
 
             # Produk baru otomatis dimiliki akun login.
+
             produk = Produk(
                 user_id=current_user.id,
 
@@ -567,7 +759,10 @@ def tambah():
 
             db.session.flush()
 
-        # MEMBUAT NOMOR PRODUKSI
+
+        # ==========================================
+        # 8. MEMBUAT NOMOR PRODUKSI
+        # ==========================================
 
         nomor_produksi = (
             "PRD-"
@@ -576,11 +771,13 @@ def tambah():
             + uuid4().hex[:6].upper()
         )
 
-        # SIMPAN TRANSAKSI PRODUKSI
+
+        # ==========================================
+        # 9. SIMPAN TRANSAKSI PRODUKSI
+        # ==========================================
 
         produksi = Produksi(
 
-            # Pemilik transaksi
             user_id=current_user.id,
 
             nomor_produksi=nomor_produksi,
@@ -588,9 +785,6 @@ def tambah():
             produk_id=produk.id,
 
             tanggal=date.today(),
-
-            # Jumlah hasil tetap dalam satuan produk.
-            # 30 pcs tetap disimpan sebagai 30.
 
             jumlah_hasil=jumlah_hasil,
 
@@ -612,7 +806,10 @@ def tambah():
 
         db.session.flush()
 
-        # DETAIL BAHAN PRODUKSI
+
+        # ==========================================
+        # 10. DETAIL BAHAN PRODUKSI
+        # ==========================================
 
         for item in bahan_terpakai:
 
@@ -643,20 +840,27 @@ def tambah():
             db.session.add(detail)
 
             # Kurangi stok hanya dari bahan milik user.
+
             bahan.stok = (
                 Decimal(str(bahan.stok or 0))
                 - item["jumlah_dasar"]
             )
 
-        # DETAIL BIAYA PRODUKSI
+
+        # ==========================================
+        # 11. DETAIL BIAYA PRODUKSI
+        # ==========================================
 
         if biaya_tenaga > 0:
 
             db.session.add(
                 BiayaProduksi(
                     produksi_id=produksi.id,
+
                     jenis_biaya="tenaga_kerja",
+
                     keterangan="Biaya tenaga kerja",
+
                     nominal=biaya_tenaga
                 )
             )
@@ -666,13 +870,19 @@ def tambah():
             db.session.add(
                 BiayaProduksi(
                     produksi_id=produksi.id,
+
                     jenis_biaya="overhead",
+
                     keterangan="Biaya overhead produksi",
+
                     nominal=biaya_overhead
                 )
             )
 
-        # PERBARUI PERSEDIAAN PRODUK
+
+        # ==========================================
+        # 12. PERBARUI PERSEDIAAN PRODUK
+        # ==========================================
 
         stok_lama = Decimal(
             str(produk.stok or 0)
@@ -701,7 +911,10 @@ def tambah():
 
         produk.stok = stok_baru
 
-        # SIMPAN KE DATABASE
+
+        # ==========================================
+        # 13. SIMPAN KE DATABASE
+        # ==========================================
 
         db.session.commit()
 
@@ -717,35 +930,76 @@ def tambah():
             )
         )
 
-    except (ValueError, TypeError) as e:
+
+    # ==========================================
+    # PENANGANAN VALIDASI
+    # ==========================================
+
+    except FieldValidationError as e:
 
         db.session.rollback()
 
-        flash(
-            str(e),
-            "danger"
+        return render_form(
+            bahan_list,
+
+            form_data=request.form,
+
+            errors={
+                e.field: str(e)
+            }
         )
+
+
+    except ValueError as e:
+
+        db.session.rollback()
+
+        return render_form(
+            bahan_list,
+
+            form_data=request.form,
+
+            errors={
+                "_form": str(e)
+            }
+        )
+
+
+    except TypeError as e:
+
+        db.session.rollback()
+
+        return render_form(
+            bahan_list,
+
+            form_data=request.form,
+
+            errors={
+                "_form": "Format data produksi tidak valid. Periksa kembali data yang dimasukkan."
+            }
+        )
+
 
     except IntegrityError:
 
         db.session.rollback()
 
-        flash(
-            "Data produksi gagal disimpan. "
-            "Silakan periksa kembali data yang dimasukkan.",
-            "danger"
+        return render_form(
+            bahan_list,
+
+            form_data=request.form,
+
+            errors={
+                "_form": "Data produksi gagal disimpan. Silakan periksa kembali data yang dimasukkan."
+            }
         )
+
 
     except Exception:
 
         db.session.rollback()
 
         raise
-
-    return render_template(
-        "produksi/form.html",
-        bahan_list=bahan_list
-    )
 
 
 # DETAIL HASIL HPP
@@ -755,6 +1009,7 @@ def tambah():
 def detail(id):
 
     # Hanya pemilik transaksi yang dapat melihat detail.
+
     produksi = get_produksi_milik_user(id)
 
     return render_template(

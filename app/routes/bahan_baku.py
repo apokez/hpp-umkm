@@ -1,4 +1,3 @@
-
 from decimal import (
     Decimal,
     InvalidOperation,
@@ -79,28 +78,42 @@ SATUAN_STOK = {
 }
 
 
+# HELPER: VALIDASI PER KOLOM
+
+class FieldValidationError(ValueError):
+
+    def __init__(self, field, message):
+        self.field = field
+        super().__init__(message)
+
+
 # HELPER: VALIDASI ANGKA
 
-def parse_decimal(value, nama_field):
+def parse_decimal(value, nama_field, field_name):
 
     try:
-
         hasil = Decimal(str(value).strip())
-
-        if not hasil.is_finite() or hasil < 0:
-            raise ValueError
-
-        return hasil
 
     except (
         InvalidOperation,
         ValueError,
-        AttributeError
+        AttributeError,
+        TypeError
     ):
 
-        raise ValueError(
+        raise FieldValidationError(
+            field_name,
             f"{nama_field} harus berupa angka nol atau lebih."
         )
+
+    if not hasil.is_finite() or hasil < 0:
+
+        raise FieldValidationError(
+            field_name,
+            f"{nama_field} harus berupa angka nol atau lebih."
+        )
+
+    return hasil
 
 
 # HELPER: GENERATE KODE BAHAN
@@ -164,14 +177,30 @@ def get_bahan_milik_user(id):
 
 # HELPER: RENDER FORM
 
-def render_form(bahan=None, can_change_unit=True):
+def render_form(
+    bahan=None,
+    can_change_unit=True,
+    form_data=None,
+    errors=None
+):
 
     return render_template(
         "bahan_baku/form.html",
+
         bahan=bahan,
+
         satuan_valid=SATUAN_VALID,
         satuan_stok=SATUAN_STOK,
-        can_change_unit=can_change_unit
+
+        can_change_unit=can_change_unit,
+
+        form_data=(
+            form_data
+            if form_data is not None
+            else request.form
+        ),
+
+        errors=errors or {}
     )
 
 
@@ -246,6 +275,7 @@ def index():
                 BahanBaku.nama.ilike(
                     f"%{keyword}%"
                 ),
+
                 BahanBaku.kode.ilike(
                     f"%{keyword}%"
                 )
@@ -253,6 +283,7 @@ def index():
         )
 
     # Bahan aktif dan nonaktif tetap ditampilkan
+
     bahan_baku = query.order_by(
         BahanBaku.is_active.desc(),
         BahanBaku.nama.asc()
@@ -274,8 +305,10 @@ def index():
 
     stok_menipis = base_query.filter(
         BahanBaku.is_active.is_(True),
+
         or_(
             BahanBaku.stok <= Decimal("0"),
+
             and_(
                 BahanBaku.stok_minimum > Decimal("0"),
                 BahanBaku.stok <= BahanBaku.stok_minimum
@@ -352,20 +385,23 @@ def tambah():
                     "stok_minimum",
                     "0"
                 ),
-                "Stok minimum"
+                "Stok minimum",
+                "stok_minimum"
             )
 
             # VALIDASI NAMA
 
             if not nama:
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "nama",
                     "Nama bahan baku wajib diisi."
                 )
 
             if len(nama) > 120:
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "nama",
                     "Nama bahan baku maksimal 120 karakter."
                 )
 
@@ -373,7 +409,8 @@ def tambah():
 
             if kode and len(kode) > 30:
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "kode",
                     "Kode bahan maksimal 30 karakter."
                 )
 
@@ -381,7 +418,8 @@ def tambah():
 
             if kategori and len(kategori) > 50:
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "kategori",
                     "Kategori maksimal 50 karakter."
                 )
 
@@ -389,7 +427,8 @@ def tambah():
 
             if satuan_dasar not in SATUAN_VALID:
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "satuan_dasar",
                     "Satuan bahan baku tidak valid."
                 )
 
@@ -404,7 +443,8 @@ def tambah():
 
                 if kode_duplikat:
 
-                    raise ValueError(
+                    raise FieldValidationError(
+                        "kode",
                         "Kode bahan baku sudah digunakan."
                     )
 
@@ -431,9 +471,11 @@ def tambah():
             db.session.add(bahan)
 
             # Simpan sementara untuk mendapatkan ID
+
             db.session.flush()
 
             # Buat kode otomatis jika belum diisi
+
             if not bahan.kode:
 
                 bahan.kode = buat_kode_bahan(
@@ -452,22 +494,37 @@ def tambah():
                 url_for("bahan_baku.index")
             )
 
+        except FieldValidationError as e:
+
+            db.session.rollback()
+
+            return render_form(
+                form_data=request.form,
+                errors={
+                    e.field: str(e)
+                }
+            )
+
         except ValueError as e:
 
             db.session.rollback()
 
-            flash(
-                str(e),
-                "danger"
+            return render_form(
+                form_data=request.form,
+                errors={
+                    "_form": str(e)
+                }
             )
 
         except IntegrityError:
 
             db.session.rollback()
 
-            flash(
-                "Data gagal disimpan. Periksa kembali kode bahan baku.",
-                "danger"
+            return render_form(
+                form_data=request.form,
+                errors={
+                    "kode": "Data gagal disimpan. Periksa kembali kode bahan baku."
+                }
             )
 
     return render_form()
@@ -544,13 +601,15 @@ def edit(id):
 
             if not nama:
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "nama",
                     "Nama bahan baku wajib diisi."
                 )
 
             if len(nama) > 120:
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "nama",
                     "Nama bahan baku maksimal 120 karakter."
                 )
 
@@ -558,7 +617,8 @@ def edit(id):
 
             if len(kode_input) > 30:
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "kode",
                     "Kode bahan maksimal 30 karakter."
                 )
 
@@ -566,7 +626,8 @@ def edit(id):
 
             if kategori and len(kategori) > 50:
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "kategori",
                     "Kategori maksimal 50 karakter."
                 )
 
@@ -577,7 +638,8 @@ def edit(id):
                     "stok_minimum",
                     str(bahan.stok_minimum or 0)
                 ),
-                "Stok minimum"
+                "Stok minimum",
+                "stok_minimum"
             )
 
             # 5. PENENTUAN SATUAN DASAR
@@ -588,7 +650,8 @@ def edit(id):
 
                     if satuan_dasar_input not in SATUAN_VALID:
 
-                        raise ValueError(
+                        raise FieldValidationError(
+                            "satuan_dasar",
                             "Satuan dasar tidak valid."
                         )
 
@@ -626,7 +689,8 @@ def edit(id):
 
             if kode_duplikat:
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "kode",
                     "Kode bahan baku sudah digunakan."
                 )
 
@@ -648,14 +712,16 @@ def edit(id):
 
                 jumlah_tambah = parse_decimal(
                     jumlah_tambah_input,
-                    "Jumlah stok tambahan"
+                    "Jumlah stok tambahan",
+                    "jumlah_tambah"
                 )
 
             if jumlah_tambah != jumlah_tambah.quantize(
                 Decimal("0.001")
             ):
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "jumlah_tambah",
                     "Jumlah stok maksimal menggunakan 3 angka desimal."
                 )
 
@@ -664,9 +730,11 @@ def edit(id):
             if jumlah_tambah > 0:
 
                 # Validasi satuan penambahan
+
                 if satuan_tambah not in SATUAN_STOK:
 
-                    raise ValueError(
+                    raise FieldValidationError(
+                        "satuan_tambah",
                         "Satuan penambahan stok tidak valid."
                     )
 
@@ -674,13 +742,15 @@ def edit(id):
 
                 if unit["base"] != bahan.satuan_dasar:
 
-                    raise ValueError(
+                    raise FieldValidationError(
+                        "satuan_tambah",
                         "Satuan penambahan stok tidak sesuai dengan satuan dasar bahan."
                     )
 
                 faktor_konversi = unit["factor"]
 
                 # Konversi ke satuan dasar
+
                 jumlah_dasar = (
                     jumlah_tambah * faktor_konversi
                 ).quantize(
@@ -690,7 +760,8 @@ def edit(id):
 
                 if jumlah_dasar <= 0:
 
-                    raise ValueError(
+                    raise FieldValidationError(
+                        "jumlah_tambah",
                         "Jumlah stok tambahan harus lebih dari nol."
                     )
 
@@ -698,18 +769,21 @@ def edit(id):
 
                 if not harga_total_input:
 
-                    raise ValueError(
+                    raise FieldValidationError(
+                        "harga_total_tambah",
                         "Total harga pembelian wajib diisi ketika menambah stok."
                     )
 
                 harga_total = parse_decimal(
                     harga_total_input,
-                    "Total harga pembelian"
+                    "Total harga pembelian",
+                    "harga_total_tambah"
                 )
 
                 if harga_total <= 0:
 
-                    raise ValueError(
+                    raise FieldValidationError(
+                        "harga_total_tambah",
                         "Total harga pembelian harus lebih dari nol."
                     )
 
@@ -720,7 +794,8 @@ def edit(id):
 
                 if harga_total != harga_total_bulat:
 
-                    raise ValueError(
+                    raise FieldValidationError(
+                        "harga_total_tambah",
                         "Total harga pembelian maksimal menggunakan 2 angka desimal."
                     )
 
@@ -730,7 +805,8 @@ def edit(id):
 
                 if stok_lama > 0 and harga_lama <= 0:
 
-                    raise ValueError(
+                    raise FieldValidationError(
+                        "harga_total_tambah",
                         "Harga rata-rata stok lama belum tersedia. Catat pembelian melalui menu Pembelian terlebih dahulu agar perhitungan HPP tetap akurat."
                     )
 
@@ -741,11 +817,13 @@ def edit(id):
                 )
 
                 # Nilai stok lama + nilai pembelian baru
+
                 total_nilai_persediaan = (
                     stok_lama * harga_lama
                 ) + harga_total
 
                 # Harga rata-rata per satuan dasar
+
                 harga_rata_rata_baru = (
                     total_nilai_persediaan / stok_baru
                 ).quantize(
@@ -754,6 +832,7 @@ def edit(id):
                 )
 
                 # Harga per satuan pembelian
+
                 harga_per_satuan = (
                     harga_total / jumlah_tambah
                 ).quantize(
@@ -793,6 +872,7 @@ def edit(id):
                 db.session.add(pembelian)
 
                 # Simpan sementara agar memperoleh ID transaksi
+
                 db.session.flush()
 
                 # 14. BUAT DETAIL PEMBELIAN
@@ -828,18 +908,21 @@ def edit(id):
                 )
 
                 # Bahan yang ditambahkan stoknya diaktifkan kembali
+
                 bahan.is_active = True
 
             elif harga_total_input:
 
                 harga_tanpa_stok = parse_decimal(
                     harga_total_input,
-                    "Total harga pembelian"
+                    "Total harga pembelian",
+                    "harga_total_tambah"
                 )
 
                 if harga_tanpa_stok > 0:
 
-                    raise ValueError(
+                    raise FieldValidationError(
+                        "jumlah_tambah",
                         "Masukkan jumlah stok apabila mengisi total harga pembelian."
                     )
 
@@ -877,22 +960,49 @@ def edit(id):
                 url_for("bahan_baku.index")
             )
 
+        except FieldValidationError as e:
+
+            db.session.rollback()
+
+            return render_form(
+                bahan,
+                can_change_unit,
+
+                form_data=request.form,
+
+                errors={
+                    e.field: str(e)
+                }
+            )
+
         except ValueError as e:
 
             db.session.rollback()
 
-            flash(
-                str(e),
-                "danger"
+            return render_form(
+                bahan,
+                can_change_unit,
+
+                form_data=request.form,
+
+                errors={
+                    "_form": str(e)
+                }
             )
 
         except IntegrityError:
 
             db.session.rollback()
 
-            flash(
-                "Data gagal disimpan. Periksa kembali kode bahan dan transaksi pembelian.",
-                "danger"
+            return render_form(
+                bahan,
+                can_change_unit,
+
+                form_data=request.form,
+
+                errors={
+                    "kode": "Data gagal disimpan. Periksa kembali kode bahan dan transaksi pembelian."
+                }
             )
 
         except Exception:

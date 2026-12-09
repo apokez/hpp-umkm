@@ -7,10 +7,15 @@ __pycache__/
 *.py[cod]
 *$py.class
 
+node_modules/
+python_modules/
 venv/
 .venv/
 env/
 ENV/
+
+.venv-workers/
+.wrangler/
 
 instance/
 flask_session/
@@ -41,3 +46,12 @@ desktop.ini
 *.swp
 *.swo
 *~
+
+package-lock.json
+yarn.lock
+package.json
+pylock.toml
+pyproject.toml
+uv.lock
+wrangler.jsonc
+worker.py

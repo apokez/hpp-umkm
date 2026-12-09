@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Tambah Pembelian{% endblock %}
@@ -7,17 +6,18 @@
 {% block extra_css %}
 <style>
 
-/* 
+/*
    PURCHASE FORM
    CLEAN & MINIMALIST DESIGN
- */
+*/
 
 .purchase-form-page {
     width: 100%;
     max-width: 100%;
 }
 
-/* Header */
+/* HEADER */
+
 .purchase-form-page .page-header {
     display: flex;
     align-items: center;
@@ -47,7 +47,8 @@
     margin: 7px 0 0;
 }
 
-/* Back Button */
+/* BACK BUTTON */
+
 .purchase-form-page .btn-back {
     display: inline-flex;
     align-items: center;
@@ -70,7 +71,8 @@
     border-color: #bfdbfe;
 }
 
-/* Main Card */
+/* MAIN CARD */
+
 .purchase-form-page .form-card {
     width: 100%;
     max-width: 900px;
@@ -81,7 +83,8 @@
     box-shadow: 0 4px 18px rgba(30, 55, 90, 0.04);
 }
 
-/* Section Heading */
+/* SECTION HEADING */
+
 .purchase-form-page .form-section-title {
     display: flex;
     align-items: flex-start;
@@ -118,7 +121,8 @@
     margin: 0;
 }
 
-/* Form Group */
+/* FORM GROUP */
+
 .purchase-form-page .form-group {
     min-width: 0;
 }
@@ -135,7 +139,8 @@
     margin-left: 2px;
 }
 
-/* Input */
+/* INPUT */
+
 .purchase-form-page .custom-input {
     width: 100%;
     min-height: 46px;
@@ -171,7 +176,41 @@
     cursor: pointer;
 }
 
-/* Input Help */
+/* VALIDASI PER KOLOM */
+
+.purchase-form-page .custom-input.is-invalid {
+    border-color: #dc3545;
+    background-image: none;
+}
+
+.purchase-form-page .custom-input.is-invalid:focus {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.10);
+}
+
+.purchase-form-page .field-error {
+    display: block;
+    color: #dc3545;
+    font-size: 0.76rem;
+    line-height: 1.5;
+    margin-top: 7px;
+}
+
+/* ERROR SUMMARY */
+
+.purchase-form-page .form-error-summary {
+    padding: 12px 14px;
+    margin-bottom: 18px;
+    color: #842029;
+    background: #f8d7da;
+    border: 1px solid #f5c2c7;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+/* INPUT HELP */
+
 .purchase-form-page .form-text {
     display: block;
     color: #929dad;
@@ -180,7 +219,8 @@
     margin-top: 7px;
 }
 
-/* Price Input */
+/* PRICE INPUT */
+
 .purchase-form-page .price-input-group {
     display: flex;
     align-items: stretch;
@@ -210,13 +250,26 @@
     border-color: #60a5fa;
 }
 
-/* Textarea */
+/* PRICE INPUT ERROR */
+
+.purchase-form-page .price-input-group .custom-input.is-invalid {
+    border-color: #dc3545;
+}
+
+.purchase-form-page .price-input-group .input-group-text.is-invalid-prefix {
+    color: #dc3545;
+    border-color: #dc3545;
+}
+
+/* TEXTAREA */
+
 .purchase-form-page textarea.custom-input {
     min-height: 105px;
     resize: vertical;
 }
 
-/* Information Note */
+/* INFORMATION NOTE */
+
 .purchase-form-page .form-information {
     display: flex;
     align-items: flex-start;
@@ -238,7 +291,8 @@
     margin-top: 2px;
 }
 
-/* Buttons */
+/* BUTTONS */
+
 .purchase-form-page .form-actions {
     display: flex;
     justify-content: flex-end;
@@ -280,6 +334,7 @@
     color: #ffffff;
     background: #2563eb;
     border: 1px solid #2563eb;
+    cursor: pointer;
 }
 
 .purchase-form-page .btn-add:hover {
@@ -289,7 +344,8 @@
     box-shadow: 0 4px 12px rgba(37, 99, 235, 0.18);
 }
 
-/* Responsive */
+/* RESPONSIVE */
+
 @media (max-width: 767.98px) {
 
     .purchase-form-page .page-header {
@@ -380,9 +436,11 @@
 <div class="purchase-form-page">
 
     <!-- PAGE HEADER -->
+
     <div class="page-header">
 
         <div>
+
             <div class="page-eyebrow">
                 TRANSAKSI PEMBELIAN
             </div>
@@ -392,10 +450,13 @@
             <p>
                 Catat bahan baku yang dibeli untuk kebutuhan produksi.
             </p>
+
         </div>
 
-        <a href="{{ url_for('pembelian.index') }}"
-           class="btn-back">
+        <a
+            href="{{ url_for('pembelian.index') }}"
+            class="btn-back"
+        >
 
             <i class="bi bi-arrow-left"></i>
             Kembali
@@ -406,9 +467,11 @@
 
 
     <!-- MAIN FORM CARD -->
+
     <div class="content-card form-card">
 
         <!-- FORM SECTION HEADER -->
+
         <div class="form-section-title">
 
             <div class="form-section-icon">
@@ -416,34 +479,57 @@
             </div>
 
             <div>
+
                 <h5>Informasi Pembelian</h5>
 
                 <p>
                     Masukkan nama bahan, jumlah, satuan, dan harga pembelian.
                 </p>
+
             </div>
 
         </div>
 
 
-        <form method="POST">
+        <form method="POST" novalidate>
+
+            {% if errors.get('_form') %}
+
+                <div
+                    class="form-error-summary"
+                    role="alert"
+                >
+
+                    <i class="bi bi-exclamation-circle me-1"></i>
+
+                    {{ errors.get('_form') }}
+
+                </div>
+
+            {% endif %}
+
 
             <div class="row g-3">
 
                 <!-- NAMA BARANG -->
+
                 <div class="col-12 form-group">
 
-                    <label class="form-label">
+                    <label
+                        for="nama_bahan"
+                        class="form-label"
+                    >
                         Nama Bahan Baku
                         <span class="text-danger">*</span>
                     </label>
 
                     <input
+                        id="nama_bahan"
                         type="text"
                         name="nama_bahan"
-                        class="form-control custom-input"
+                        class="form-control custom-input {% if errors.get('nama_bahan') %}is-invalid{% endif %}"
                         placeholder="Contoh: Tepung Terigu"
-                        value="{{ request.form.get('nama_bahan', '') }}"
+                        value="{{ form_data.get('nama_bahan', '') }}"
                         maxlength="120"
                         autocomplete="off"
                         required
@@ -454,23 +540,36 @@
                         Masukkan nama bahan baku yang dibeli.
                     </small>
 
+                    {% if errors.get('nama_bahan') %}
+
+                        <small class="field-error">
+                            {{ errors.get('nama_bahan') }}
+                        </small>
+
+                    {% endif %}
+
                 </div>
 
 
                 <!-- JUMLAH -->
+
                 <div class="col-md-6 form-group">
 
-                    <label class="form-label">
+                    <label
+                        for="jumlah"
+                        class="form-label"
+                    >
                         Berat / Jumlah
                         <span class="text-danger">*</span>
                     </label>
 
                     <input
+                        id="jumlah"
                         type="number"
                         name="jumlah"
-                        class="form-control custom-input"
+                        class="form-control custom-input {% if errors.get('jumlah') %}is-invalid{% endif %}"
                         placeholder="Contoh: 1"
-                        value="{{ request.form.get('jumlah', '') }}"
+                        value="{{ form_data.get('jumlah', '') }}"
                         min="0.001"
                         step="0.001"
                         required
@@ -480,24 +579,37 @@
                         Masukkan jumlah barang yang dibeli.
                     </small>
 
+                    {% if errors.get('jumlah') %}
+
+                        <small class="field-error">
+                            {{ errors.get('jumlah') }}
+                        </small>
+
+                    {% endif %}
+
                 </div>
 
 
                 <!-- SATUAN -->
+
                 <div class="col-md-6 form-group">
 
-                    <label class="form-label">
+                    <label
+                        for="satuan"
+                        class="form-label"
+                    >
                         Satuan Pembelian
                         <span class="text-danger">*</span>
                     </label>
 
+                    {% set satuan_selected = form_data.get('satuan', 'kg') %}
+
                     <select
+                        id="satuan"
                         name="satuan"
-                        class="form-select custom-input"
+                        class="form-select custom-input {% if errors.get('satuan') %}is-invalid{% endif %}"
                         required
                     >
-
-                        {% set satuan_selected = request.form.get('satuan', 'kg') %}
 
                         {% for kode, unit in unit_config.items() %}
 
@@ -516,29 +628,42 @@
                         Pilih satuan sesuai kemasan atau barang yang dibeli.
                     </small>
 
+                    {% if errors.get('satuan') %}
+
+                        <small class="field-error">
+                            {{ errors.get('satuan') }}
+                        </small>
+
+                    {% endif %}
+
                 </div>
 
 
                 <!-- HARGA TOTAL -->
+
                 <div class="col-12 form-group">
 
-                    <label class="form-label">
+                    <label
+                        for="harga_total"
+                        class="form-label"
+                    >
                         Harga Beli Total
                         <span class="text-danger">*</span>
                     </label>
 
                     <div class="price-input-group">
 
-                        <span class="input-group-text">
+                        <span class="input-group-text {% if errors.get('harga_total') %}is-invalid-prefix{% endif %}">
                             Rp
                         </span>
 
                         <input
+                            id="harga_total"
                             type="number"
                             name="harga_total"
-                            class="form-control custom-input"
+                            class="form-control custom-input {% if errors.get('harga_total') %}is-invalid{% endif %}"
                             placeholder="Contoh: 20000"
-                            value="{{ request.form.get('harga_total', '') }}"
+                            value="{{ form_data.get('harga_total', '') }}"
                             min="0.01"
                             step="0.01"
                             required
@@ -552,24 +677,45 @@
                         Gunakan angka tanpa pemisah ribuan.
                     </small>
 
+                    {% if errors.get('harga_total') %}
+
+                        <small class="field-error">
+                            {{ errors.get('harga_total') }}
+                        </small>
+
+                    {% endif %}
+
                 </div>
 
 
                 <!-- CATATAN -->
+
                 <div class="col-12 form-group">
 
-                    <label class="form-label">
+                    <label
+                        for="catatan"
+                        class="form-label"
+                    >
                         Catatan
                         <span class="text-muted fw-normal">(Opsional)</span>
                     </label>
 
                     <textarea
+                        id="catatan"
                         name="catatan"
-                        class="form-control custom-input"
+                        class="form-control custom-input {% if errors.get('catatan') %}is-invalid{% endif %}"
                         rows="3"
                         maxlength="500"
                         placeholder="Contoh: Pembelian dari toko bahan kue..."
-                    >{{ request.form.get('catatan', '') }}</textarea>
+                    >{{ form_data.get('catatan', '') }}</textarea>
+
+                    {% if errors.get('catatan') %}
+
+                        <small class="field-error">
+                            {{ errors.get('catatan') }}
+                        </small>
+
+                    {% endif %}
 
                 </div>
 
@@ -577,6 +723,7 @@
 
 
             <!-- INFORMATION NOTE -->
+
             <div class="form-information">
 
                 <i class="bi bi-info-circle-fill"></i>
@@ -591,16 +738,20 @@
 
 
             <!-- FORM ACTIONS -->
+
             <div class="form-actions">
 
-                <a href="{{ url_for('pembelian.index') }}"
-                   class="btn-cancel">
-
+                <a
+                    href="{{ url_for('pembelian.index') }}"
+                    class="btn-cancel"
+                >
                     Batal
-
                 </a>
 
-                <button type="submit" class="btn-add">
+                <button
+                    type="submit"
+                    class="btn-add"
+                >
 
                     <i class="bi bi-check-lg"></i>
                     Simpan Pembelian

@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Perhitungan HPP{% endblock %}
@@ -7,10 +6,10 @@
 {% block extra_css %}
 <style>
 
-/* 
+/*
    PRODUCTION FORM
    CLEAN & MINIMALIST DESIGN
- */
+*/
 
 .production-form-page {
     width: 100%;
@@ -18,6 +17,7 @@
 }
 
 /* PAGE HEADER */
+
 .production-form-page .page-header {
     display: flex;
     align-items: center;
@@ -48,6 +48,7 @@
 }
 
 /* BACK BUTTON */
+
 .production-form-page .btn-back {
     display: inline-flex;
     align-items: center;
@@ -71,6 +72,7 @@
 }
 
 /* MAIN FORM CARD */
+
 .production-form-page .form-card {
     width: 100%;
     max-width: 1000px;
@@ -82,6 +84,7 @@
 }
 
 /* SECTION HEADER */
+
 .production-form-page .form-section-title {
     display: flex;
     align-items: flex-start;
@@ -124,6 +127,7 @@
 }
 
 /* FORM LABEL */
+
 .production-form-page .form-label {
     display: block;
     color: #344054;
@@ -137,6 +141,7 @@
 }
 
 /* INPUT */
+
 .production-form-page .custom-input {
     width: 100%;
     min-height: 46px;
@@ -172,6 +177,41 @@
     cursor: pointer;
 }
 
+/* VALIDASI PER KOLOM */
+
+.production-form-page .custom-input.is-invalid {
+    border-color: #dc3545;
+    background-image: none;
+}
+
+.production-form-page .custom-input.is-invalid:focus {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.10);
+}
+
+.production-form-page .field-error {
+    display: block;
+    color: #dc3545;
+    font-size: 0.76rem;
+    line-height: 1.5;
+    margin-top: 7px;
+}
+
+/* ERROR SUMMARY */
+
+.production-form-page .form-error-summary {
+    padding: 12px 14px;
+    margin-bottom: 18px;
+    color: #842029;
+    background: #f8d7da;
+    border: 1px solid #f5c2c7;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+/* FORM TEXT */
+
 .production-form-page .form-text {
     display: block;
     color: #929dad;
@@ -181,6 +221,7 @@
 }
 
 /* MATERIAL ROWS */
+
 .production-form-page .material-list {
     display: flex;
     flex-direction: column;
@@ -247,6 +288,7 @@
 }
 
 /* AVERAGE PRICE PREVIEW */
+
 .production-form-page .material-cost-preview {
     display: flex;
     align-items: center;
@@ -271,6 +313,7 @@
 }
 
 /* ADD MATERIAL BUTTON */
+
 .production-form-page .btn-add-material {
     display: inline-flex;
     align-items: center;
@@ -294,6 +337,7 @@
 }
 
 /* EMPTY STATE */
+
 .production-form-page .empty-material {
     padding: 22px;
     color: #8792a3;
@@ -305,6 +349,7 @@
 }
 
 /* COST INPUT GROUP */
+
 .production-form-page .price-input-group {
     display: flex;
     align-items: stretch;
@@ -334,7 +379,12 @@
     border-color: #60a5fa;
 }
 
+.production-form-page .price-input-group .custom-input.is-invalid {
+    border-color: #dc3545;
+}
+
 /* INFORMATION NOTE */
+
 .production-form-page .form-information {
     display: flex;
     align-items: flex-start;
@@ -357,6 +407,7 @@
 }
 
 /* FORM ACTIONS */
+
 .production-form-page .form-actions {
     display: flex;
     justify-content: flex-end;
@@ -398,6 +449,7 @@
     color: #ffffff;
     background: #2563eb;
     border: 1px solid #2563eb;
+    cursor: pointer;
 }
 
 .production-form-page .btn-submit:hover {
@@ -408,6 +460,7 @@
 }
 
 /* EMPTY INVENTORY */
+
 .production-form-page .empty-inventory-card {
     max-width: 700px;
     margin: 0 auto;
@@ -462,6 +515,7 @@
 }
 
 /* RESPONSIVE */
+
 @media (max-width: 767.98px) {
 
     .production-form-page .page-header {
@@ -568,9 +622,11 @@
 <div class="production-form-page">
 
     <!-- PAGE HEADER -->
+
     <div class="page-header">
 
         <div>
+
             <div class="page-eyebrow">
                 PROSES PRODUKSI
             </div>
@@ -580,10 +636,13 @@
             <p>
                 Catat penggunaan bahan dan hitung biaya produksi.
             </p>
+
         </div>
 
-        <a href="{{ url_for('produksi.index') }}"
-           class="btn-back">
+        <a
+            href="{{ url_for('produksi.index') }}"
+            class="btn-back"
+        >
 
             <i class="bi bi-arrow-left"></i>
             Kembali
@@ -596,6 +655,7 @@
     {% if not bahan_list %}
 
         <!-- EMPTY INVENTORY -->
+
         <div class="empty-inventory-card">
 
             <div class="empty-inventory-icon">
@@ -610,8 +670,10 @@
                 sebelum melakukan proses produksi.
             </p>
 
-            <a href="{{ url_for('pembelian.tambah') }}"
-               class="btn-add">
+            <a
+                href="{{ url_for('pembelian.tambah') }}"
+                class="btn-add"
+            >
 
                 <i class="bi bi-plus-lg"></i>
                 Tambah Pembelian
@@ -624,13 +686,32 @@
 
 
         <!-- MAIN FORM -->
+
         <div class="content-card form-card">
 
-            <form method="POST" id="productionForm">
+            <form
+                method="POST"
+                id="productionForm"
+                novalidate
+            >
 
-                <!-- 
-                     INFORMASI PRODUKSI
-                 -->
+                {% if errors.get('_form') %}
+
+                    <div
+                        class="form-error-summary"
+                        role="alert"
+                    >
+
+                        <i class="bi bi-exclamation-circle me-1"></i>
+
+                        {{ errors.get('_form') }}
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- INFORMASI PRODUKSI -->
 
                 <div class="form-section-title">
 
@@ -639,11 +720,13 @@
                     </div>
 
                     <div>
+
                         <h5>Informasi Produksi</h5>
 
                         <p>
                             Masukkan identitas produk dan jumlah hasil produksi.
                         </p>
+
                     </div>
 
                 </div>
@@ -652,85 +735,159 @@
                 <div class="row g-3">
 
                     <!-- NAMA PRODUK -->
+
                     <div class="col-md-6">
 
-                        <label class="form-label">
+                        <label
+                            for="nama_produk"
+                            class="form-label"
+                        >
                             Nama Produk
                             <span class="text-danger">*</span>
                         </label>
 
                         <input
                             type="text"
+                            id="nama_produk"
                             name="nama_produk"
-                            class="form-control custom-input"
+                            class="form-control custom-input {% if errors.get('nama_produk') %}is-invalid{% endif %}"
                             placeholder="Contoh: Roti Cokelat"
+                            value="{{ form_data.get('nama_produk', '') }}"
                             maxlength="120"
                             required
                         >
 
-                        <small class="form-text">
-                            Masukkan nama produk yang sedang diproduksi.
-                        </small>
+                        {% if errors.get('nama_produk') %}
+
+                            <small class="field-error">
+                                {{ errors.get('nama_produk') }}
+                            </small>
+
+                        {% else %}
+
+                            <small class="form-text">
+                                Masukkan nama produk yang sedang diproduksi.
+                            </small>
+
+                        {% endif %}
 
                     </div>
 
 
                     <!-- JUMLAH HASIL -->
+
                     <div class="col-md-3">
 
-                        <label class="form-label">
+                        <label
+                            for="jumlah_hasil"
+                            class="form-label"
+                        >
                             Jumlah Hasil
                             <span class="text-danger">*</span>
                         </label>
 
                         <input
                             type="number"
+                            id="jumlah_hasil"
                             name="jumlah_hasil"
-                            class="form-control custom-input"
+                            class="form-control custom-input {% if errors.get('jumlah_hasil') %}is-invalid{% endif %}"
                             placeholder="Contoh: 30"
+                            value="{{ form_data.get('jumlah_hasil', '') }}"
                             min="1"
                             step="1"
                             inputmode="numeric"
                             required
                         >
 
-                        <small class="form-text">
-                            Jumlah produk utuh.
-                        </small>
+                        {% if errors.get('jumlah_hasil') %}
+
+                            <small class="field-error">
+                                {{ errors.get('jumlah_hasil') }}
+                            </small>
+
+                        {% else %}
+
+                            <small class="form-text">
+                                Jumlah produk utuh.
+                            </small>
+
+                        {% endif %}
 
                     </div>
 
 
                     <!-- SATUAN PRODUK -->
+
                     <div class="col-md-3">
 
-                        <label class="form-label">
+                        <label
+                            for="satuan_produk"
+                            class="form-label"
+                        >
                             Satuan Produk
                             <span class="text-danger">*</span>
                         </label>
 
+                        {% set satuan_produk_selected = form_data.get('satuan_produk', 'pcs') %}
+
                         <select
+                            id="satuan_produk"
                             name="satuan_produk"
-                            class="form-select custom-input"
+                            class="form-select custom-input {% if errors.get('satuan_produk') %}is-invalid{% endif %}"
                             required
                         >
 
-                            <option value="pcs">Pcs</option>
-                            <option value="bungkus">Bungkus</option>
-                            <option value="botol">Botol</option>
-                            <option value="box">Box</option>
-                            <option value="pack">Pack</option>
+                            <option
+                                value="pcs"
+                                {% if satuan_produk_selected == 'pcs' %}selected{% endif %}
+                            >
+                                Pcs
+                            </option>
+
+                            <option
+                                value="bungkus"
+                                {% if satuan_produk_selected == 'bungkus' %}selected{% endif %}
+                            >
+                                Bungkus
+                            </option>
+
+                            <option
+                                value="botol"
+                                {% if satuan_produk_selected == 'botol' %}selected{% endif %}
+                            >
+                                Botol
+                            </option>
+
+                            <option
+                                value="box"
+                                {% if satuan_produk_selected == 'box' %}selected{% endif %}
+                            >
+                                Box
+                            </option>
+
+                            <option
+                                value="pack"
+                                {% if satuan_produk_selected == 'pack' %}selected{% endif %}
+                            >
+                                Pack
+                            </option>
 
                         </select>
+
+                        {% if errors.get('satuan_produk') %}
+
+                            <small class="field-error">
+                                {{ errors.get('satuan_produk') }}
+                            </small>
+
+                        {% endif %}
 
                     </div>
 
                 </div>
 
 
-                <!-- 
-                     BAHAN YANG DIGUNAKAN
-                 -->
+                <!-- BAHAN YANG DIGUNAKAN -->
 
                 <div class="form-section-title">
 
@@ -739,21 +896,358 @@
                     </div>
 
                     <div>
+
                         <h5>Bahan yang Digunakan</h5>
 
                         <p>
                             Pilih bahan baku dan masukkan jumlah yang digunakan.
                         </p>
+
                     </div>
 
                 </div>
 
 
                 <!-- MATERIAL ROW CONTAINER -->
-                <div id="materialRows" class="material-list"></div>
+
+                <div
+                    id="materialRows"
+                    class="material-list"
+                >
+
+                    {#
+                        Mengambil kembali seluruh baris yang dikirim.
+                        Dengan demikian, semua baris tetap tampil
+                        saat validasi gagal.
+                    #}
+
+                    {% set bahan_values = form_data.getlist('bahan_id[]') %}
+                    {% set jumlah_values = form_data.getlist('jumlah[]') %}
+                    {% set satuan_values = form_data.getlist('satuan[]') %}
+
+                    {% set jumlah_baris = [
+                        bahan_values|length,
+                        jumlah_values|length,
+                        satuan_values|length
+                    ]|max %}
+
+                    {% if jumlah_baris == 0 %}
+                        {% set jumlah_baris = 1 %}
+                    {% endif %}
+
+
+                    {% for i in range(jumlah_baris) %}
+
+                        {% set selected_bahan = (
+                            bahan_values[i]
+                            if i < bahan_values|length
+                            else ''
+                        ) %}
+
+                        {% set selected_jumlah = (
+                            jumlah_values[i]
+                            if i < jumlah_values|length
+                            else ''
+                        ) %}
+
+                        {% set selected_satuan = (
+                            satuan_values[i]
+                            if i < satuan_values|length
+                            else ''
+                        ) %}
+
+
+                        {# Mencari satuan dasar bahan yang dipilih #}
+
+                        {% set material_info = namespace(
+                            found=false,
+                            base=''
+                        ) %}
+
+                        {% for bahan in bahan_list %}
+
+                            {% if bahan.id|string == selected_bahan|string %}
+
+                                {% set material_info.found = true %}
+                                {% set material_info.base = bahan.satuan_dasar %}
+
+                            {% endif %}
+
+                        {% endfor %}
+
+
+                        <div
+                            class="material-row"
+                            data-row-index="{{ i }}"
+                        >
+
+                            <div class="material-row-heading">
+
+                                <strong class="material-row-number">
+                                    Bahan {{ i + 1 }}
+                                </strong>
+
+                                <button
+                                    type="button"
+                                    class="remove-material"
+                                    title="Hapus bahan"
+                                    aria-label="Hapus bahan"
+                                >
+
+                                    <i class="bi bi-trash"></i>
+
+                                </button>
+
+                            </div>
+
+
+                            <div class="row g-3">
+
+                                <!-- NAMA BAHAN -->
+
+                                <div class="col-md-5">
+
+                                    <label
+                                        for="bahan_id_{{ i }}"
+                                        class="form-label"
+                                    >
+                                        Nama Bahan
+                                        <span class="text-danger">*</span>
+                                    </label>
+
+                                    <select
+                                        id="bahan_id_{{ i }}"
+                                        name="bahan_id[]"
+                                        class="form-select custom-input material-select {% if errors.get('bahan_id_' ~ i) %}is-invalid{% endif %}"
+                                        required
+                                    >
+
+                                        <option value="">
+                                            Pilih bahan baku
+                                        </option>
+
+                                        {% for bahan in bahan_list %}
+
+                                            <option
+                                                value="{{ bahan.id }}"
+                                                data-base="{{ bahan.satuan_dasar }}"
+                                                data-harga="{{ bahan.harga_rata_rata }}"
+                                                data-stok="{{ bahan.stok }}"
+                                                {% if selected_bahan|string == bahan.id|string %}selected{% endif %}
+                                            >
+
+                                                {{ bahan.nama }}
+                                                (stok: {{ bahan.stok | angka }}
+                                                {{ bahan.satuan_dasar }})
+
+                                            </option>
+
+                                        {% endfor %}
+
+
+                                        {% if selected_bahan and not material_info.found %}
+
+                                            <option
+                                                value="{{ selected_bahan }}"
+                                                selected
+                                            >
+                                                Bahan tidak tersedia ({{ selected_bahan }})
+                                            </option>
+
+                                        {% endif %}
+
+                                    </select>
+
+                                    {% if errors.get('bahan_id_' ~ i) %}
+
+                                        <small class="field-error">
+                                            {{ errors.get('bahan_id_' ~ i) }}
+                                        </small>
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                <!-- JUMLAH DIGUNAKAN -->
+
+                                <div class="col-md-3">
+
+                                    <label
+                                        for="jumlah_{{ i }}"
+                                        class="form-label"
+                                    >
+                                        Jumlah Digunakan
+                                        <span class="text-danger">*</span>
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        id="jumlah_{{ i }}"
+                                        name="jumlah[]"
+                                        class="form-control custom-input {% if errors.get('jumlah_' ~ i) %}is-invalid{% endif %}"
+                                        placeholder="Contoh: 500"
+                                        value="{{ selected_jumlah }}"
+                                        min="0.001"
+                                        step="0.001"
+                                        required
+                                    >
+
+                                    {% if errors.get('jumlah_' ~ i) %}
+
+                                        <small class="field-error">
+                                            {{ errors.get('jumlah_' ~ i) }}
+                                        </small>
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                <!-- SATUAN -->
+
+                                <div class="col-md-4">
+
+                                    <label
+                                        for="satuan_{{ i }}"
+                                        class="form-label"
+                                    >
+                                        Satuan Penggunaan
+                                        <span class="text-danger">*</span>
+                                    </label>
+
+                                    <select
+                                        id="satuan_{{ i }}"
+                                        name="satuan[]"
+                                        class="form-select custom-input unit-select {% if errors.get('satuan_' ~ i) %}is-invalid{% endif %}"
+                                        required
+                                    >
+
+                                        {% if material_info.base == 'g' %}
+
+                                            <option
+                                                value="g"
+                                                {% if selected_satuan == 'g' %}selected{% endif %}
+                                            >
+                                                Gram
+                                            </option>
+
+                                            <option
+                                                value="kg"
+                                                {% if selected_satuan == 'kg' %}selected{% endif %}
+                                            >
+                                                Kilogram
+                                            </option>
+
+                                        {% elif material_info.base == 'ml' %}
+
+                                            <option
+                                                value="ml"
+                                                {% if selected_satuan == 'ml' %}selected{% endif %}
+                                            >
+                                                Mililiter
+                                            </option>
+
+                                            <option
+                                                value="liter"
+                                                {% if selected_satuan == 'liter' %}selected{% endif %}
+                                            >
+                                                Liter
+                                            </option>
+
+                                        {% elif material_info.base == 'pcs' %}
+
+                                            <option
+                                                value="pcs"
+                                                selected
+                                            >
+                                                Pcs
+                                            </option>
+
+                                        {% else %}
+
+                                            <option value="">
+                                                Pilih bahan terlebih dahulu
+                                            </option>
+
+                                        {% endif %}
+
+
+                                        {% if selected_satuan and selected_satuan not in ['g', 'kg', 'ml', 'liter', 'pcs'] %}
+
+                                            <option
+                                                value="{{ selected_satuan }}"
+                                                selected
+                                            >
+                                                Satuan sebelumnya tidak valid
+                                            </option>
+
+                                        {% endif %}
+
+                                    </select>
+
+                                    {% if errors.get('satuan_' ~ i) %}
+
+                                        <small class="field-error">
+                                            {{ errors.get('satuan_' ~ i) }}
+                                        </small>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- AVERAGE PRICE -->
+
+                            <div class="material-cost-preview">
+
+                                <i class="bi bi-tag"></i>
+
+                                Harga rata-rata:
+
+                                <strong class="material-average">
+
+                                    {% if material_info.found %}
+
+                                        {% for bahan in bahan_list %}
+
+                                            {% if bahan.id|string == selected_bahan|string %}
+
+                                                {% if bahan.harga_rata_rata > 0 %}
+
+                                                    {{ bahan.harga_rata_rata | rupiah_satuan(bahan.satuan_dasar) }}
+
+                                                {% else %}
+
+                                                    Belum tersedia
+
+                                                {% endif %}
+
+                                            {% endif %}
+
+                                        {% endfor %}
+
+                                    {% else %}
+
+                                        -
+
+                                    {% endif %}
+
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
 
 
                 <!-- ADD MATERIAL -->
+
                 <button
                     type="button"
                     class="btn-add-material mt-3"
@@ -766,9 +1260,7 @@
                 </button>
 
 
-                <!-- 
-                     BIAYA TAMBAHAN
-                 -->
+                <!-- BIAYA TAMBAHAN -->
 
                 <div class="form-section-title">
 
@@ -777,11 +1269,13 @@
                     </div>
 
                     <div>
+
                         <h5>Biaya Produksi Tambahan</h5>
 
                         <p>
                             Masukkan biaya tenaga kerja dan biaya overhead.
                         </p>
+
                     </div>
 
                 </div>
@@ -790,21 +1284,28 @@
                 <div class="row g-3">
 
                     <!-- BIAYA TENAGA KERJA -->
+
                     <div class="col-md-6">
 
-                        <label class="form-label">
+                        <label
+                            for="biaya_tenaga"
+                            class="form-label"
+                        >
                             Biaya Tenaga Kerja
                         </label>
 
                         <div class="price-input-group">
 
-                            <span class="input-group-text">Rp</span>
+                            <span class="input-group-text">
+                                Rp
+                            </span>
 
                             <input
                                 type="number"
+                                id="biaya_tenaga"
                                 name="biaya_tenaga"
-                                class="form-control custom-input"
-                                value="0"
+                                class="form-control custom-input {% if errors.get('biaya_tenaga') %}is-invalid{% endif %}"
+                                value="{{ form_data.get('biaya_tenaga', '0') }}"
                                 min="0"
                                 step="0.01"
                                 inputmode="decimal"
@@ -813,29 +1314,46 @@
 
                         </div>
 
-                        <small class="form-text">
-                            Masukkan total biaya tenaga kerja untuk produksi ini.
-                        </small>
+                        {% if errors.get('biaya_tenaga') %}
+
+                            <small class="field-error">
+                                {{ errors.get('biaya_tenaga') }}
+                            </small>
+
+                        {% else %}
+
+                            <small class="form-text">
+                                Masukkan total biaya tenaga kerja untuk produksi ini.
+                            </small>
+
+                        {% endif %}
 
                     </div>
 
 
                     <!-- BIAYA OVERHEAD -->
+
                     <div class="col-md-6">
 
-                        <label class="form-label">
+                        <label
+                            for="biaya_overhead"
+                            class="form-label"
+                        >
                             Biaya Overhead
                         </label>
 
                         <div class="price-input-group">
 
-                            <span class="input-group-text">Rp</span>
+                            <span class="input-group-text">
+                                Rp
+                            </span>
 
                             <input
                                 type="number"
+                                id="biaya_overhead"
                                 name="biaya_overhead"
-                                class="form-control custom-input"
-                                value="0"
+                                class="form-control custom-input {% if errors.get('biaya_overhead') %}is-invalid{% endif %}"
+                                value="{{ form_data.get('biaya_overhead', '0') }}"
                                 min="0"
                                 step="0.01"
                                 inputmode="decimal"
@@ -844,48 +1362,59 @@
 
                         </div>
 
-                        <small class="form-text">
-                            Misalnya listrik, gas, atau biaya pendukung produksi.
-                        </small>
+                        {% if errors.get('biaya_overhead') %}
+
+                            <small class="field-error">
+                                {{ errors.get('biaya_overhead') }}
+                            </small>
+
+                        {% else %}
+
+                            <small class="form-text">
+                                Misalnya listrik, gas, atau biaya pendukung produksi.
+                            </small>
+
+                        {% endif %}
 
                     </div>
 
                 </div>
 
 
-                <!-- 
-                     INFORMATION NOTE
-                 -->
+                <!-- INFORMATION NOTE -->
 
                 <div class="form-information">
 
                     <i class="bi bi-info-circle-fill"></i>
 
                     <span>
+
                         Biaya bahan dihitung berdasarkan harga rata-rata
                         pembelian. Stok bahan yang digunakan akan berkurang
                         setelah produksi berhasil disimpan.
                         Jumlah hasil produk menggunakan satuan produk,
                         bukan gram atau mililiter.
+
                     </span>
 
                 </div>
 
 
-                <!-- 
-                     FORM ACTIONS
-                 -->
+                <!-- FORM ACTIONS -->
 
                 <div class="form-actions">
 
-                    <a href="{{ url_for('produksi.index') }}"
-                       class="btn-cancel">
-
+                    <a
+                        href="{{ url_for('produksi.index') }}"
+                        class="btn-cancel"
+                    >
                         Batal
-
                     </a>
 
-                    <button type="submit" class="btn-submit">
+                    <button
+                        type="submit"
+                        class="btn-submit"
+                    >
 
                         <i class="bi bi-calculator"></i>
                         Hitung dan Simpan HPP
@@ -899,9 +1428,7 @@
         </div>
 
 
-        <!-- 
-             TEMPLATE BARIS BAHAN
-         -->
+        <!-- TEMPLATE BARIS BAHAN UNTUK JAVASCRIPT -->
 
         <template id="materialTemplate">
 
@@ -910,7 +1437,7 @@
                 <div class="material-row-heading">
 
                     <strong class="material-row-number">
-                        Bahan 1
+                        Bahan
                     </strong>
 
                     <button
@@ -930,6 +1457,7 @@
                 <div class="row g-3">
 
                     <!-- NAMA BAHAN -->
+
                     <div class="col-md-5">
 
                         <label class="form-label">
@@ -943,7 +1471,9 @@
                             required
                         >
 
-                            <option value="">Pilih bahan baku</option>
+                            <option value="">
+                                Pilih bahan baku
+                            </option>
 
                             {% for bahan in bahan_list %}
 
@@ -968,6 +1498,7 @@
 
 
                     <!-- JUMLAH DIGUNAKAN -->
+
                     <div class="col-md-3">
 
                         <label class="form-label">
@@ -989,6 +1520,7 @@
 
 
                     <!-- SATUAN -->
+
                     <div class="col-md-4">
 
                         <label class="form-label">
@@ -1002,6 +1534,10 @@
                             required
                         >
 
+                            <option value="">
+                                Pilih bahan terlebih dahulu
+                            </option>
+
                         </select>
 
                     </div>
@@ -1010,6 +1546,7 @@
 
 
                 <!-- AVERAGE PRICE -->
+
                 <div class="material-cost-preview">
 
                     <i class="bi bi-tag"></i>
@@ -1043,6 +1580,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const template = document.getElementById("materialTemplate");
 
     // Berhenti jika form bahan baku tidak tersedia.
+
     if (!container || !addButton || !template) {
         return;
     }
@@ -1095,6 +1633,8 @@ document.addEventListener("DOMContentLoaded", function () {
         container.querySelectorAll(".material-row").forEach(
             (row, index) => {
 
+                row.dataset.rowIndex = index;
+
                 row.querySelector(".material-row-number").textContent =
                     "Bahan " + (index + 1);
 
@@ -1108,27 +1648,47 @@ document.addEventListener("DOMContentLoaded", function () {
     // UPDATE PILIHAN SATUAN
     // =========================================
 
-    function updateUnit(row) {
+    function updateUnit(row, preferredValue = null) {
 
         const selected = row.querySelector(".material-select");
         const unitSelect = row.querySelector(".unit-select");
 
         const option = selected.selectedOptions[0];
 
+        const currentValue = preferredValue !== null
+            ? preferredValue
+            : unitSelect.value;
+
         // Kosongkan pilihan sebelumnya.
+
         unitSelect.innerHTML = "";
 
         if (!option || !option.value) {
+
+            const emptyOption = document.createElement("option");
+
+            emptyOption.value = "";
+            emptyOption.textContent = "Pilih bahan terlebih dahulu";
+
+            unitSelect.appendChild(emptyOption);
+
             updateAverage(row);
+
             return;
+
         }
 
         const base = option.dataset.base;
 
         if (!units[base]) {
+
             updateAverage(row);
+
             return;
+
         }
+
+        let currentUnitValid = false;
 
         units[base].forEach(([value, label]) => {
 
@@ -1137,9 +1697,25 @@ document.addEventListener("DOMContentLoaded", function () {
             element.value = value;
             element.textContent = label;
 
+            if (value === currentValue) {
+
+                element.selected = true;
+                currentUnitValid = true;
+
+            }
+
             unitSelect.appendChild(element);
 
         });
+
+        // Apabila satuan lama tidak cocok dengan bahan yang baru,
+        // pilih satuan pertama yang sesuai.
+
+        if (!currentUnitValid && unitSelect.options.length > 0) {
+
+            unitSelect.selectedIndex = 0;
+
+        }
 
         updateAverage(row);
 
@@ -1168,7 +1744,120 @@ document.addEventListener("DOMContentLoaded", function () {
         const price = Number(option.dataset.harga || 0);
         const base = option.dataset.base || "";
 
-        average.textContent = formatRupiah(price) + " / " + base;
+        if (price <= 0) {
+
+            average.textContent = "Belum tersedia";
+
+            return;
+
+        }
+
+        average.textContent =
+            formatRupiah(price) + " / " + base;
+
+    }
+
+
+    // =========================================
+    // HAPUS PESAN ERROR PADA KOLOM
+    // =========================================
+
+    function clearFieldError(field) {
+
+        field.classList.remove("is-invalid");
+
+        const parent = field.parentElement;
+
+        if (!parent) {
+            return;
+        }
+
+        const error = parent.querySelector(".field-error");
+
+        if (error) {
+            error.remove();
+        }
+
+    }
+
+
+    // =========================================
+    // HUBUNGKAN EVENT SETIAP BARIS
+    // =========================================
+
+    function bindRow(row) {
+
+        const materialSelect = row.querySelector(".material-select");
+
+        const unitSelect = row.querySelector(".unit-select");
+
+        const removeButton = row.querySelector(".remove-material");
+
+        const jumlahInput = row.querySelector('input[name="jumlah[]"]');
+
+
+        // Ketika bahan dipilih atau diubah.
+
+        materialSelect.addEventListener("change", function () {
+
+            clearFieldError(materialSelect);
+
+            updateUnit(row);
+
+        });
+
+
+        // Ketika jumlah diubah.
+
+        jumlahInput.addEventListener("input", function () {
+
+            clearFieldError(jumlahInput);
+
+        });
+
+
+        // Ketika satuan diubah.
+
+        unitSelect.addEventListener("change", function () {
+
+            clearFieldError(unitSelect);
+
+        });
+
+
+        // Ketika tombol hapus ditekan.
+
+        removeButton.addEventListener("click", function () {
+
+            row.remove();
+
+            updateNumbering();
+
+            // Indeks bahan berubah ketika sebuah baris dihapus.
+            // Bersihkan pesan error lama agar tidak tertukar
+            // dengan baris yang baru.
+
+            container.querySelectorAll(".material-row").forEach(
+                function (remainingRow) {
+
+                    remainingRow.querySelectorAll(".is-invalid").forEach(
+                        function (field) {
+
+                            clearFieldError(field);
+
+                        }
+                    );
+
+                }
+            );
+
+        });
+
+
+        // Perbarui satuan dan harga.
+        // Nilai satuan yang masih valid tetap dipertahankan.
+
+        updateUnit(row, unitSelect.value);
 
     }
 
@@ -1183,28 +1872,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const row = fragment.querySelector(".material-row");
 
-
-        // Ketika pilihan bahan berubah.
-        row.querySelector(".material-select")
-            .addEventListener("change", function () {
-
-                updateUnit(row);
-
-            });
-
-
-        // Ketika tombol hapus ditekan.
-        row.querySelector(".remove-material")
-            .addEventListener("click", function () {
-
-                row.remove();
-
-                updateNumbering();
-
-            });
-
-
         container.appendChild(fragment);
+
+        bindRow(row);
 
         updateNumbering();
 
@@ -1212,14 +1882,29 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // =========================================
+    // HUBUNGKAN BARIS YANG SUDAH ADA
+    // =========================================
+
+    container.querySelectorAll(".material-row").forEach(
+        function (row) {
+
+            bindRow(row);
+
+        }
+    );
+
+    updateNumbering();
+
+
+    // =========================================
     // EVENT TOMBOL TAMBAH BAHAN
     // =========================================
 
-    addButton.addEventListener("click", addRow);
+    addButton.addEventListener("click", function () {
 
+        addRow();
 
-    // Tambahkan satu baris bahan saat halaman dibuka.
-    addRow();
+    });
 
 });
 
