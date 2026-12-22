@@ -1,4 +1,3 @@
-
 from flask import (
     Blueprint,
     render_template,
@@ -18,6 +17,8 @@ from decimal import (
     ROUND_HALF_UP
 )
 
+from sqlalchemy import or_
+
 from app.extensions import db
 from app.models import PengeluaranOperasional
 
@@ -29,7 +30,6 @@ pengeluaran_bp = Blueprint(
 )
 
 
-# KONFIGURASI KATEGORI
 
 KATEGORI = [
     "Transportasi",
@@ -51,7 +51,42 @@ METODE_PEMBAYARAN = [
 ]
 
 
-# VALIDASI NOMINAL
+
+class FieldValidationError(ValueError):
+
+    def __init__(self, field, message):
+        self.field = field
+        super().__init__(message)
+
+
+
+def render_form(
+    pengeluaran=None,
+    form_data=None,
+    errors=None
+):
+
+    return render_template(
+        "pengeluaran/form.html",
+
+        pengeluaran=pengeluaran,
+
+        kategori_list=KATEGORI,
+
+        metode_list=METODE_PEMBAYARAN,
+
+        today=date.today().isoformat(),
+
+        form_data=(
+            form_data
+            if form_data is not None
+            else request.form
+        ),
+
+        errors=errors or {}
+    )
+
+
 
 def parse_nominal(value):
 
@@ -61,107 +96,143 @@ def parse_nominal(value):
             str(value).strip()
         )
 
-        if not nominal.is_finite() or nominal <= 0:
+    except (
+        InvalidOperation,
+        ValueError,
+        AttributeError,
+        TypeError
+    ):
 
-            raise ValueError
+        raise FieldValidationError(
+            "nominal",
+            "Nominal pengeluaran harus berupa angka yang valid."
+        )
+
+    if not nominal.is_finite() or nominal <= 0:
+
+        raise FieldValidationError(
+            "nominal",
+            "Nominal pengeluaran harus lebih dari nol."
+        )
+
+    try:
 
         return nominal.quantize(
             Decimal("0.01"),
             rounding=ROUND_HALF_UP
         )
 
-    except (
-        InvalidOperation,
-        ValueError,
-        AttributeError
-    ):
+    except InvalidOperation:
 
-        raise ValueError(
-            "Nominal pengeluaran harus lebih dari nol."
+        raise FieldValidationError(
+            "nominal",
+            "Nominal pengeluaran tidak valid."
         )
 
 
-# VALIDASI TANGGAL
 
 def parse_tanggal(value):
 
     try:
 
-        return date.fromisoformat(value)
+        return date.fromisoformat(
+            str(value).strip()
+        )
 
     except (ValueError, TypeError):
 
-        raise ValueError(
+        raise FieldValidationError(
+            "tanggal",
             "Tanggal pengeluaran tidak valid."
         )
 
 
-# MENGAMBIL DATA FORM
 
 def ambil_form():
+
 
     tanggal_input = request.form.get(
         "tanggal",
         ""
     ).strip()
 
+    tanggal = parse_tanggal(
+        tanggal_input
+    )
+
+
+
     kategori = request.form.get(
         "kategori",
         ""
     ).strip()
+
+    if kategori not in KATEGORI:
+
+        raise FieldValidationError(
+            "kategori",
+            "Kategori pengeluaran tidak valid."
+        )
+
+
 
     keterangan = request.form.get(
         "keterangan",
         ""
     ).strip()
 
+    if not keterangan:
+
+        raise FieldValidationError(
+            "keterangan",
+            "Keterangan pengeluaran wajib diisi."
+        )
+
+    if len(keterangan) > 150:
+
+        raise FieldValidationError(
+            "keterangan",
+            "Keterangan maksimal 150 karakter."
+        )
+
+
+
     nominal = parse_nominal(
-        request.form.get("nominal", "")
+        request.form.get(
+            "nominal",
+            ""
+        )
     )
+
+
 
     metode = request.form.get(
         "metode_pembayaran",
         "tunai"
-    )
+    ).strip()
+
+    if metode not in METODE_PEMBAYARAN:
+
+        raise FieldValidationError(
+            "metode_pembayaran",
+            "Metode pembayaran tidak valid."
+        )
+
+
 
     catatan = request.form.get(
         "catatan",
         ""
     ).strip() or None
 
-    tanggal = parse_tanggal(
-        tanggal_input
-    )
-
-    if kategori not in KATEGORI:
-
-        raise ValueError(
-            "Kategori pengeluaran tidak valid."
-        )
-
-    if not keterangan:
-
-        raise ValueError(
-            "Keterangan pengeluaran wajib diisi."
-        )
-
-    if len(keterangan) > 150:
-
-        raise ValueError(
-            "Keterangan maksimal 150 karakter."
-        )
-
-    if metode not in METODE_PEMBAYARAN:
-
-        raise ValueError(
-            "Metode pembayaran tidak valid."
-        )
-
     if catatan and len(catatan) > 500:
 
-        raise ValueError(
+        raise FieldValidationError(
+            "catatan",
             "Catatan maksimal 500 karakter."
         )
+
+
 
     return {
         "tanggal": tanggal,
@@ -173,7 +244,6 @@ def ambil_form():
     }
 
 
-# HELPER: DATA PENGELUARAN MILIK USER
 
 def get_pengeluaran_milik_user(id):
 
@@ -187,7 +257,6 @@ def get_pengeluaran_milik_user(id):
     )
 
 
-# RIWAYAT PENGELUARAN
 
 @pengeluaran_bp.route("/")
 @login_required
@@ -198,19 +267,18 @@ def index():
         ""
     ).strip()
 
-    # Hanya mengambil pengeluaran milik akun login
+
     base_query = PengeluaranOperasional.query.filter(
         PengeluaranOperasional.user_id == current_user.id
     )
 
     query = base_query
 
-    # PENCARIAN PENGELUARAN
 
     if keyword:
 
         query = query.filter(
-            db.or_(
+            or_(
                 PengeluaranOperasional.kategori.ilike(
                     f"%{keyword}%"
                 ),
@@ -230,11 +298,9 @@ def index():
         .all()
     )
 
-    # JUMLAH TRANSAKSI MILIK USER
 
     jumlah_transaksi = base_query.count()
 
-    # TOTAL PENGELUARAN MILIK USER
 
     total_pengeluaran = sum(
         (
@@ -257,9 +323,11 @@ def index():
     )
 
 
-# TAMBAH PENGELUARAN
 
-@pengeluaran_bp.route("/tambah", methods=["GET", "POST"])
+@pengeluaran_bp.route(
+    "/tambah",
+    methods=["GET", "POST"]
+)
 @login_required
 def tambah():
 
@@ -267,9 +335,10 @@ def tambah():
 
         try:
 
+
             data = ambil_form()
 
-            # Pengeluaran otomatis dimiliki akun login
+
             pengeluaran = PengeluaranOperasional(
                 user_id=current_user.id,
                 **data
@@ -288,14 +357,56 @@ def tambah():
                 url_for("pengeluaran.index")
             )
 
+
+
+        except FieldValidationError as e:
+
+            db.session.rollback()
+
+            return render_form(
+                pengeluaran=None,
+
+                form_data=request.form,
+
+                errors={
+                    e.field: str(e)
+                }
+            )
+
+
+
         except ValueError as e:
 
             db.session.rollback()
 
-            flash(
-                str(e),
-                "danger"
+            return render_form(
+                pengeluaran=None,
+
+                form_data=request.form,
+
+                errors={
+                    "_form": str(e)
+                }
             )
+
+
+        except (
+            TypeError,
+            InvalidOperation
+        ):
+
+            db.session.rollback()
+
+            return render_form(
+                pengeluaran=None,
+
+                form_data=request.form,
+
+                errors={
+                    "_form": "Data pengeluaran tidak valid. Periksa kembali data yang dimasukkan."
+                }
+            )
+
 
         except Exception:
 
@@ -303,20 +414,13 @@ def tambah():
 
             raise
 
-    return render_template(
-        "pengeluaran/form.html",
 
-        pengeluaran=None,
 
-        kategori_list=KATEGORI,
-
-        metode_list=METODE_PEMBAYARAN,
-
-        today=date.today().isoformat()
+    return render_form(
+        pengeluaran=None
     )
 
 
-# EDIT PENGELUARAN
 
 @pengeluaran_bp.route(
     "/edit/<int:id>",
@@ -325,12 +429,13 @@ def tambah():
 @login_required
 def edit(id):
 
-    # Hanya pemilik data yang boleh mengedit
+
     pengeluaran = get_pengeluaran_milik_user(id)
 
     if request.method == "POST":
 
         try:
+
 
             data = ambil_form()
 
@@ -359,14 +464,56 @@ def edit(id):
                 url_for("pengeluaran.index")
             )
 
+
+
+        except FieldValidationError as e:
+
+            db.session.rollback()
+
+            return render_form(
+                pengeluaran=pengeluaran,
+
+                form_data=request.form,
+
+                errors={
+                    e.field: str(e)
+                }
+            )
+
+
+
         except ValueError as e:
 
             db.session.rollback()
 
-            flash(
-                str(e),
-                "danger"
+            return render_form(
+                pengeluaran=pengeluaran,
+
+                form_data=request.form,
+
+                errors={
+                    "_form": str(e)
+                }
             )
+
+
+        except (
+            TypeError,
+            InvalidOperation
+        ):
+
+            db.session.rollback()
+
+            return render_form(
+                pengeluaran=pengeluaran,
+
+                form_data=request.form,
+
+                errors={
+                    "_form": "Data pengeluaran tidak valid. Periksa kembali data yang dimasukkan."
+                }
+            )
+
 
         except Exception:
 
@@ -374,20 +521,13 @@ def edit(id):
 
             raise
 
-    return render_template(
-        "pengeluaran/form.html",
 
-        pengeluaran=pengeluaran,
 
-        kategori_list=KATEGORI,
-
-        metode_list=METODE_PEMBAYARAN,
-
-        today=date.today().isoformat()
+    return render_form(
+        pengeluaran=pengeluaran
     )
 
 
-# HAPUS PENGELUARAN
 
 @pengeluaran_bp.route(
     "/hapus/<int:id>",
@@ -396,7 +536,7 @@ def edit(id):
 @login_required
 def hapus(id):
 
-    # Tidak bisa menghapus data pengguna lain
+
     pengeluaran = get_pengeluaran_milik_user(id)
 
     db.session.delete(pengeluaran)

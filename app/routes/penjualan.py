@@ -1,4 +1,3 @@
-
 from flask import (
     Blueprint,
     render_template,
@@ -38,28 +37,64 @@ penjualan_bp = Blueprint(
 )
 
 
-# HELPER VALIDASI
 
-def parse_decimal(value, field_name):
+class FieldValidationError(ValueError):
+
+    def __init__(self, field, message):
+        self.field = field
+        super().__init__(message)
+
+
+
+def render_form(
+    produk_list,
+    form_data=None,
+    errors=None
+):
+
+    return render_template(
+        "penjualan/form.html",
+
+        produk_list=produk_list,
+
+        form_data=(
+            form_data
+            if form_data is not None
+            else request.form
+        ),
+
+        errors=errors or {}
+    )
+
+
+
+def parse_decimal(value, field_name, input_name):
 
     try:
 
         number = Decimal(str(value).strip())
 
-        if not number.is_finite():
-            raise ValueError
-
-        return number
-
     except (
         InvalidOperation,
         ValueError,
-        AttributeError
+        AttributeError,
+        TypeError
     ):
 
-        raise ValueError(
+        raise FieldValidationError(
+            input_name,
             f"{field_name} harus berupa angka yang valid."
         )
+
+    if not number.is_finite():
+
+        raise FieldValidationError(
+            input_name,
+            f"{field_name} harus berupa angka yang valid."
+        )
+
+    return number
+
 
 
 def round_money(value):
@@ -70,7 +105,15 @@ def round_money(value):
     )
 
 
-# HELPER: MENGAMBIL PRODUK MILIK USER
+
+def format_angka(value):
+
+    return format(
+        Decimal(str(value)).normalize(),
+        "f"
+    )
+
+
 
 def get_produk_milik_user(produk_id):
 
@@ -84,7 +127,6 @@ def get_produk_milik_user(produk_id):
     )
 
 
-# HELPER: MENGAMBIL PENJUALAN MILIK USER
 
 def get_penjualan_milik_user(penjualan_id):
 
@@ -98,7 +140,6 @@ def get_penjualan_milik_user(penjualan_id):
     )
 
 
-# RIWAYAT PENJUALAN
 
 @penjualan_bp.route("/")
 @login_required
@@ -108,7 +149,7 @@ def index():
         "q", ""
     ).strip()
 
-    # Hanya mengambil transaksi akun login
+
     base_query = Penjualan.query.filter(
         Penjualan.user_id == current_user.id
     )
@@ -117,7 +158,6 @@ def index():
         Penjualan.details
     )
 
-    # PENCARIAN TRANSAKSI
 
     if keyword:
 
@@ -147,11 +187,9 @@ def index():
         .all()
     )
 
-    # JUMLAH TRANSAKSI MILIK USER
 
     jumlah_transaksi = base_query.count()
 
-    # TOTAL PENJUALAN MILIK USER
 
     total_penjualan = (
         db.session.query(
@@ -166,7 +204,6 @@ def index():
         .scalar()
     )
 
-    # TOTAL LABA KOTOR MILIK USER
 
     total_laba = (
         db.session.query(
@@ -196,13 +233,15 @@ def index():
     )
 
 
-# TAMBAH PENJUALAN
 
-@penjualan_bp.route("/tambah", methods=["GET", "POST"])
+@penjualan_bp.route(
+    "/tambah",
+    methods=["GET", "POST"]
+)
 @login_required
 def tambah():
 
-    # Hanya menampilkan produk milik akun login
+
     produk_list = (
         Produk.query
         .filter(
@@ -221,7 +260,6 @@ def tambah():
 
         try:
 
-            # DATA PRODUK
 
             produk_id_input = request.form.get(
                 "produk_id", ""
@@ -229,7 +267,8 @@ def tambah():
 
             if not produk_id_input:
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "produk_id",
                     "Silakan pilih produk yang dijual."
                 )
 
@@ -239,21 +278,20 @@ def tambah():
 
             except (ValueError, TypeError):
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "produk_id",
                     "ID produk tidak valid."
                 )
 
             if produk_id <= 0:
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "produk_id",
                     "Produk tidak valid."
                 )
 
-            # VALIDASI KEPEMILIKAN PRODUK
 
-            # Produk harus dimiliki akun login.
-            # Penguncian membantu mencegah dua transaksi
-            # bersamaan mengurangi stok yang sama.
+
 
             produk = (
                 Produk.query
@@ -267,26 +305,30 @@ def tambah():
 
             if not produk:
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "produk_id",
                     "Produk tidak ditemukan pada akun kamu."
                 )
 
             if not produk.is_active:
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "produk_id",
                     "Produk sudah tidak aktif."
                 )
 
-            # JUMLAH TERJUAL
+
 
             jumlah = parse_decimal(
                 request.form.get("jumlah"),
-                "Jumlah penjualan"
+                "Jumlah penjualan",
+                "jumlah"
             )
 
             if jumlah <= 0:
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "jumlah",
                     "Jumlah penjualan harus lebih dari 0."
                 )
 
@@ -294,7 +336,8 @@ def tambah():
                 Decimal("0.001")
             ):
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "jumlah",
                     "Jumlah maksimal menggunakan 3 angka desimal."
                 )
 
@@ -304,28 +347,36 @@ def tambah():
 
             if jumlah > stok_sekarang:
 
-                raise ValueError(
+                stok_tampil = format_angka(
+                    stok_sekarang
+                )
+
+                raise FieldValidationError(
+                    "jumlah",
                     f"Stok tidak mencukupi. "
-                    f"Stok tersedia: {stok_sekarang} "
+                    f"Stok tersedia: {stok_tampil} "
                     f"{produk.satuan_produk}."
                 )
 
-            # HARGA JUAL
+
 
             harga_jual = parse_decimal(
                 request.form.get("harga_jual"),
-                "Harga jual"
+                "Harga jual",
+                "harga_jual"
             )
 
             if harga_jual <= 0:
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "harga_jual",
                     "Harga jual harus lebih dari 0."
                 )
 
             if harga_jual != round_money(harga_jual):
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "harga_jual",
                     "Harga jual maksimal dua angka desimal."
                 )
 
@@ -333,28 +384,32 @@ def tambah():
                 jumlah * harga_jual
             )
 
-            # DISKON
+
 
             diskon = parse_decimal(
                 request.form.get("diskon", "0"),
-                "Diskon"
+                "Diskon",
+                "diskon"
             )
 
             if diskon < 0:
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "diskon",
                     "Diskon tidak boleh negatif."
                 )
 
             if diskon != round_money(diskon):
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "diskon",
                     "Diskon maksimal dua angka desimal."
                 )
 
             if diskon > total_bruto:
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "diskon",
                     "Diskon tidak boleh melebihi total penjualan."
                 )
 
@@ -362,7 +417,7 @@ def tambah():
                 total_bruto - diskon
             )
 
-            # HPP DAN KEUNTUNGAN
+
 
             hpp_per_unit = round_money(
                 produk.hpp_rata_rata or 0
@@ -370,7 +425,8 @@ def tambah():
 
             if hpp_per_unit <= 0:
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "produk_id",
                     "HPP produk belum tersedia."
                 )
 
@@ -382,7 +438,7 @@ def tambah():
                 total_bersih - total_hpp
             )
 
-            # DATA PELANGGAN
+
 
             nama_pelanggan = request.form.get(
                 "nama_pelanggan",
@@ -394,16 +450,17 @@ def tambah():
                 and len(nama_pelanggan) > 120
             ):
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "nama_pelanggan",
                     "Nama pelanggan maksimal 120 karakter."
                 )
 
-            # METODE PEMBAYARAN
+
 
             metode = request.form.get(
                 "metode_pembayaran",
                 "tunai"
-            )
+            ).strip()
 
             metode_valid = [
                 "tunai",
@@ -414,11 +471,12 @@ def tambah():
 
             if metode not in metode_valid:
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "metode_pembayaran",
                     "Metode pembayaran tidak valid."
                 )
 
-            # CATATAN
+
 
             catatan = request.form.get(
                 "catatan",
@@ -427,11 +485,12 @@ def tambah():
 
             if catatan and len(catatan) > 500:
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "catatan",
                     "Catatan maksimal 500 karakter."
                 )
 
-            # NOMOR TRANSAKSI
+
 
             nomor_penjualan = (
                 "PJ-"
@@ -440,11 +499,11 @@ def tambah():
                 + uuid4().hex[:6].upper()
             )
 
-            # SIMPAN HEADER PENJUALAN
+
 
             penjualan = Penjualan(
 
-                # Pemilik transaksi
+
                 user_id=current_user.id,
 
                 nomor_penjualan=nomor_penjualan,
@@ -475,7 +534,7 @@ def tambah():
 
             db.session.flush()
 
-            # SIMPAN DETAIL PENJUALAN
+
 
             detail = DetailPenjualan(
 
@@ -493,7 +552,7 @@ def tambah():
 
                 subtotal=total_bersih,
 
-                # Snapshot HPP saat penjualan
+
                 hpp_per_unit=hpp_per_unit,
 
                 total_hpp=total_hpp,
@@ -504,16 +563,16 @@ def tambah():
 
             db.session.add(detail)
 
-            # KURANGI STOK PRODUK
+
 
             produk.stok = (
                 stok_sekarang - jumlah
             )
 
-            # Simpan harga jual terakhir
+
             produk.harga_jual = harga_jual
 
-            # SIMPAN TRANSAKSI
+
 
             db.session.commit()
 
@@ -526,14 +585,38 @@ def tambah():
                 url_for("penjualan.index")
             )
 
+
+
+        except FieldValidationError as e:
+
+            db.session.rollback()
+
+            return render_form(
+                produk_list,
+
+                form_data=request.form,
+
+                errors={
+                    e.field: str(e)
+                }
+            )
+
+
+
         except ValueError as e:
 
             db.session.rollback()
 
-            flash(
-                str(e),
-                "danger"
+            return render_form(
+                produk_list,
+
+                form_data=request.form,
+
+                errors={
+                    "_form": str(e)
+                }
             )
+
 
         except (
             TypeError,
@@ -542,21 +625,39 @@ def tambah():
 
             db.session.rollback()
 
-            flash(
-                "Data penjualan tidak valid.",
-                "danger"
+            return render_form(
+                produk_list,
+
+                form_data=request.form,
+
+                errors={
+                    "_form": "Data penjualan tidak valid."
+                }
             )
+
+
 
         except IntegrityError:
 
             db.session.rollback()
 
-            flash(
-                "Transaksi gagal disimpan. Silakan periksa data.",
-                "danger"
+            return render_form(
+                produk_list,
+
+                form_data=request.form,
+
+                errors={
+                    "_form": "Transaksi gagal disimpan. Silakan periksa data."
+                }
             )
 
-    return render_template(
-        "penjualan/form.html",
-        produk_list=produk_list
-    )
+
+        except Exception:
+
+            db.session.rollback()
+
+            raise
+
+
+
+    return render_form(produk_list)

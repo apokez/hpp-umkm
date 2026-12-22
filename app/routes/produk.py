@@ -19,7 +19,6 @@ produk_bp = Blueprint(
 )
 
 
-# MENAMPILKAN DAFTAR PRODUK
 
 @produk_bp.route("/")
 @login_required
@@ -29,14 +28,12 @@ def index():
         "q", ""
     ).strip()
 
-    # Hanya mengambil produk milik akun login
     base_query = Produk.query.filter(
         Produk.user_id == current_user.id
     )
 
     query = base_query
 
-    # PENCARIAN PRODUK
 
     if keyword:
 
@@ -47,7 +44,6 @@ def index():
             )
         )
 
-    # DAFTAR PRODUK
 
     produk_list = (
         query
@@ -55,11 +51,9 @@ def index():
         .all()
     )
 
-    # TOTAL PRODUK MILIK USER
 
     total_produk = base_query.count()
 
-    # PRODUK AKTIF
 
     total_aktif = (
         base_query
@@ -67,7 +61,6 @@ def index():
         .count()
     )
 
-    # PRODUK NONAKTIF
 
     total_nonaktif = (
         base_query
@@ -75,7 +68,6 @@ def index():
         .count()
     )
 
-    # TAMPILKAN HALAMAN
 
     return render_template(
         "produk/index.html",

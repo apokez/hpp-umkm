@@ -38,7 +38,6 @@ pembelian_bp = Blueprint(
 )
 
 
-# KONFIGURASI SATUAN
 
 UNIT_CONFIG = {
     "g": {
@@ -73,7 +72,6 @@ UNIT_CONFIG = {
 }
 
 
-# VALIDASI PER KOLOM
 
 class FieldValidationError(ValueError):
 
@@ -82,7 +80,6 @@ class FieldValidationError(ValueError):
         super().__init__(message)
 
 
-# HELPER: RENDER FORM
 
 def render_form(form_data=None, errors=None):
 
@@ -101,7 +98,6 @@ def render_form(form_data=None, errors=None):
     )
 
 
-# VALIDASI ANGKA
 
 def parse_decimal(value, field_name, input_name):
 
@@ -131,7 +127,6 @@ def parse_decimal(value, field_name, input_name):
     return number
 
 
-# GENERATE KODE BAHAN BAKU
 
 def buat_kode_bahan(user_id, bahan_id):
 
@@ -139,7 +134,6 @@ def buat_kode_bahan(user_id, bahan_id):
     kode = dasar
     nomor = 1
 
-    # Kode bahan unik untuk setiap user
 
     while BahanBaku.query.filter(
         BahanBaku.user_id == user_id,
@@ -153,7 +147,6 @@ def buat_kode_bahan(user_id, bahan_id):
     return kode
 
 
-# HELPER: MELENGKAPI KODE BAHAN
 
 def pastikan_kode_bahan(bahan):
 
@@ -165,7 +158,6 @@ def pastikan_kode_bahan(bahan):
         )
 
 
-# HELPER: MENGAMBIL PEMBELIAN MILIK USER
 
 def get_pembelian_milik_user(id):
 
@@ -175,7 +167,6 @@ def get_pembelian_milik_user(id):
     ).first_or_404()
 
 
-# HELPER: MENGAMBIL BAHAN MILIK USER
 
 def get_bahan_milik_user(id):
 
@@ -185,7 +176,6 @@ def get_bahan_milik_user(id):
     ).first_or_404()
 
 
-# HALAMAN RIWAYAT PEMBELIAN
 
 @pembelian_bp.route("/")
 @login_required
@@ -196,7 +186,6 @@ def index():
         ""
     ).strip()
 
-    # Hanya transaksi milik user login
 
     base_query = Pembelian.query.filter(
         Pembelian.user_id == current_user.id
@@ -258,7 +247,6 @@ def index():
     )
 
 
-# FORM TAMBAH PEMBELIAN
 
 @pembelian_bp.route(
     "/tambah",
@@ -286,7 +274,6 @@ def tambah():
 
         try:
 
-            # 1. VALIDASI NAMA BAHAN
 
             if not nama_bahan:
 
@@ -302,7 +289,6 @@ def tambah():
                     "Nama bahan maksimal 120 karakter."
                 )
 
-            # 2. VALIDASI SATUAN
 
             if satuan_input not in UNIT_CONFIG:
 
@@ -311,7 +297,6 @@ def tambah():
                     "Satuan pembelian tidak valid."
                 )
 
-            # 3. VALIDASI JUMLAH
 
             jumlah_input = parse_decimal(
                 request.form.get("jumlah"),
@@ -335,7 +320,6 @@ def tambah():
                     "Jumlah maksimal menggunakan 3 angka desimal."
                 )
 
-            # 4. VALIDASI HARGA
 
             harga_total = parse_decimal(
                 request.form.get("harga_total"),
@@ -359,7 +343,6 @@ def tambah():
                     "Harga pembelian maksimal 2 angka desimal."
                 )
 
-            # 5. VALIDASI CATATAN
 
             if catatan and len(catatan) > 500:
 
@@ -368,7 +351,6 @@ def tambah():
                     "Catatan maksimal 500 karakter."
                 )
 
-            # 6. KONVERSI SATUAN
 
             unit = UNIT_CONFIG[satuan_input]
 
@@ -383,7 +365,6 @@ def tambah():
                 rounding=ROUND_HALF_UP
             )
 
-            # 7. CARI BAHAN MILIK USER
 
             bahan = (
                 BahanBaku.query
@@ -396,7 +377,6 @@ def tambah():
                 .first()
             )
 
-            # 8. JIKA BAHAN SUDAH ADA
 
             if bahan:
 
@@ -407,17 +387,14 @@ def tambah():
                         "Bahan dengan nama tersebut sudah terdaftar menggunakan satuan dasar yang berbeda."
                     )
 
-                # Lengkapi kode bahan lama apabila kosong
 
                 pastikan_kode_bahan(bahan)
 
-                # Pembelian baru mengaktifkan kembali bahan
 
                 if not bahan.is_active:
 
                     bahan.is_active = True
 
-            # 9. JIKA BAHAN BELUM ADA
 
             else:
 
@@ -443,18 +420,15 @@ def tambah():
 
                 db.session.add(bahan)
 
-                # Membuat ID terlebih dahulu
 
                 db.session.flush()
 
-                # Kode bahan dibuat setelah ID tersedia
 
                 bahan.kode = buat_kode_bahan(
                     current_user.id,
                     bahan.id
                 )
 
-            # 10. HITUNG STOK DAN HARGA RATA-RATA
 
             stok_lama = Decimal(
                 str(bahan.stok or 0)
@@ -495,7 +469,6 @@ def tambah():
 
             bahan.harga_rata_rata = harga_rata_rata_baru
 
-            # 11. BUAT NOMOR TRANSAKSI PEMBELIAN
 
             nomor_pembelian = (
                 "PB-"
@@ -504,7 +477,6 @@ def tambah():
                 + uuid4().hex[:6].upper()
             )
 
-            # 12. SIMPAN TRANSAKSI PEMBELIAN
 
             pembelian = Pembelian(
                 user_id=current_user.id,
@@ -526,7 +498,6 @@ def tambah():
 
             db.session.flush()
 
-            # 13. SIMPAN DETAIL PEMBELIAN
 
             detail = DetailPembelian(
                 pembelian_id=pembelian.id,
@@ -550,7 +521,6 @@ def tambah():
 
             db.session.add(detail)
 
-            # 14. SIMPAN SEMUA PERUBAHAN
 
             db.session.commit()
 
@@ -608,7 +578,6 @@ def tambah():
     return render_form()
 
 
-# HAPUS TRANSAKSI PEMBELIAN
 
 @pembelian_bp.route(
     "/hapus/<int:id>",
@@ -632,7 +601,6 @@ def hapus(id):
             url_for("pembelian.index")
         )
 
-    # KELOMPOKKAN JUMLAH BAHAN
 
     bahan_cache = {}
 
@@ -659,7 +627,6 @@ def hapus(id):
             ) + jumlah
         )
 
-    # VALIDASI PENGHAPUSAN
 
     for bahan_id, jumlah_dihapus in jumlah_per_bahan.items():
 
@@ -699,7 +666,6 @@ def hapus(id):
                 url_for("pembelian.index")
             )
 
-    # KOREKSI STOK DAN HARGA RATA-RATA
 
     for bahan_id, jumlah_dihapus in jumlah_per_bahan.items():
 
@@ -758,7 +724,6 @@ def hapus(id):
 
             bahan.harga_rata_rata = Decimal("0")
 
-    # HAPUS TRANSAKSI
 
     db.session.delete(pembelian)
 

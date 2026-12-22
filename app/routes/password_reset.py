@@ -32,7 +32,6 @@ from app.services.otp_service import (
 from app.services.email_service import send_otp_email
 
 
-# BLUEPRINT
 
 password_reset_bp = Blueprint(
     "password_reset",
@@ -41,7 +40,6 @@ password_reset_bp = Blueprint(
 )
 
 
-# KONSTANTA SESSION
 
 SESSION_OTP_ID = "password_reset_otp_id"
 SESSION_EMAIL = "password_reset_email"
@@ -52,7 +50,6 @@ SESSION_VERIFIED_UNTIL = "password_reset_verified_until"
 RESET_AUTHORIZATION_SECONDS = 600
 
 
-# HELPER: HAPUS SESSION RESET PASSWORD
 
 def clear_password_reset_session():
 
@@ -62,7 +59,6 @@ def clear_password_reset_session():
     session.pop(SESSION_VERIFIED_UNTIL, None)
 
 
-# HELPER: AMBIL OTP RESET PASSWORD
 
 def get_reset_verification():
 
@@ -79,7 +75,6 @@ def get_reset_verification():
     ).first()
 
 
-# HELPER: OTP RESET PASSWORD TERBARU
 
 def get_latest_reset_verification(user_id):
 
@@ -96,7 +91,6 @@ def get_latest_reset_verification(user_id):
     )
 
 
-# HELPER: RENDER HALAMAN VERIFIKASI OTP
 
 def render_reset_verification(email):
 
@@ -129,7 +123,6 @@ def render_reset_verification(email):
     )
 
 
-# 1. LUPA PASSWORD
 
 @password_reset_bp.route(
     "/lupa-password",
@@ -144,7 +137,6 @@ def forgot_password():
             ""
         ).strip().lower()
 
-        # VALIDASI EMAIL
 
         if not email:
 
@@ -176,13 +168,11 @@ def forgot_password():
 
         now = datetime.utcnow()
 
-        # Bersihkan proses reset sebelumnya di browser ini.
 
         clear_password_reset_session()
 
         session[SESSION_EMAIL] = email
 
-        # CARI AKUN BERDASARKAN EMAIL
 
         user = (
             User.query
@@ -194,7 +184,6 @@ def forgot_password():
             .first()
         )
 
-        # JIKA EMAIL TERDAFTAR
 
         if user:
 
@@ -202,7 +191,6 @@ def forgot_password():
                 user.id
             )
 
-            # CEK JEDA PENGIRIMAN OTP
 
             if (
                 latest
@@ -228,7 +216,6 @@ def forgot_password():
                     )
                 )
 
-            # NONAKTIFKAN OTP RESET SEBELUMNYA
 
             EmailVerification.query.filter(
                 EmailVerification.user_id == user.id,
@@ -241,7 +228,6 @@ def forgot_password():
                 synchronize_session=False
             )
 
-            # BUAT OTP BARU
 
             code = generate_otp()
 
@@ -282,7 +268,6 @@ def forgot_password():
 
             session[SESSION_OTP_ID] = verification.id
 
-            # KIRIM OTP MELALUI GMAIL
 
             try:
 
@@ -313,10 +298,7 @@ def forgot_password():
                     )
                 )
 
-        # EMAIL TIDAK TERDAFTAR
 
-        # Pesan yang ditampilkan tetap umum agar
-        # keberadaan akun tidak mudah ditebak.
 
         flash(
             "Jika alamat email tersebut terdaftar, kode verifikasi akan dikirimkan.",
@@ -334,7 +316,6 @@ def forgot_password():
     )
 
 
-# 2. VERIFIKASI OTP RESET PASSWORD
 
 @password_reset_bp.route(
     "/verifikasi",
@@ -359,7 +340,6 @@ def verify_password_reset():
 
     verification = get_reset_verification()
 
-    # PROSES FORM OTP
 
     if request.method == "POST":
 
@@ -374,7 +354,6 @@ def verify_password_reset():
 
         now = datetime.utcnow()
 
-        # CEK OTP SUDAH DIGUNAKAN
 
         if verification.consumed_at is not None:
 
@@ -385,7 +364,6 @@ def verify_password_reset():
 
             return render_reset_verification(email)
 
-        # CEK MASA BERLAKU
 
         if verification.expires_at <= now:
 
@@ -400,7 +378,6 @@ def verify_password_reset():
 
             return render_reset_verification(email)
 
-        # CEK JUMLAH PERCOBAAN
 
         max_attempts = int(
             current_app.config["OTP_MAX_ATTEMPTS"]
@@ -419,7 +396,6 @@ def verify_password_reset():
 
             return render_reset_verification(email)
 
-        # AMBIL KODE OTP
 
         code = request.form.get(
             "code",
@@ -428,7 +404,6 @@ def verify_password_reset():
 
         verification.attempts += 1
 
-        # PERIKSA KODE
 
         valid = verify_otp(
             code,
@@ -463,14 +438,11 @@ def verify_password_reset():
 
             return render_reset_verification(email)
 
-        # OTP BERHASIL DIVERIFIKASI
 
         verification.consumed_at = now
 
         db.session.commit()
 
-        # Simpan izin sementara untuk membuat password baru.
-        # Izin hanya berlaku 10 menit.
 
         session[SESSION_VERIFIED_ID] = verification.id
 
@@ -492,7 +464,6 @@ def verify_password_reset():
     return render_reset_verification(email)
 
 
-# 3. KIRIM ULANG OTP RESET PASSWORD
 
 @password_reset_bp.route(
     "/kirim-ulang",
@@ -519,7 +490,6 @@ def resend_password_reset():
 
     now = datetime.utcnow()
 
-    # CARI AKUN
 
     user = db.session.get(
         User,
@@ -780,8 +750,6 @@ def set_new_password():
 
             user.set_password(password)
 
-            # Nonaktifkan permintaan reset password
-            # lain yang belum digunakan.
 
             EmailVerification.query.filter(
                 EmailVerification.user_id == user.id,

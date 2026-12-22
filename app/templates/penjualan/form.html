@@ -1,31 +1,81 @@
-
 {% extends "base.html" %}
 
 {% block title %}Tambah Penjualan{% endblock %}
 
+
+{% block extra_css %}
+<style>
+
+/* VALIDASI PER KOLOM */
+
+.field-error {
+    display: block;
+    color: #dc3545;
+    font-size: .76rem;
+    line-height: 1.5;
+    margin-top: 7px;
+}
+
+.custom-input.is-invalid {
+    border-color: #dc3545 !important;
+    background-image: none !important;
+}
+
+.custom-input.is-invalid:focus {
+    border-color: #dc3545 !important;
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, .10) !important;
+}
+
+.form-error-summary {
+    padding: 12px 14px;
+    margin-bottom: 18px;
+    color: #842029;
+    background: #f8d7da;
+    border: 1px solid #f5c2c7;
+    border-radius: 10px;
+    font-size: .82rem;
+    line-height: 1.5;
+}
+
+</style>
+{% endblock %}
+
+
 {% block content %}
 
 <!-- PAGE HEADER -->
+
 <div class="page-header">
 
     <div>
-        <div class="page-eyebrow">TRANSAKSI</div>
+
+        <div class="page-eyebrow">
+            TRANSAKSI
+        </div>
+
         <h2>Tambah Penjualan</h2>
+
         <p>Catat produk yang berhasil dijual.</p>
+
     </div>
 
-    <a href="{{ url_for('penjualan.index') }}"
-       class="btn btn-back">
+    <a
+        href="{{ url_for('penjualan.index') }}"
+        class="btn btn-back"
+    >
+
         <i class="bi bi-arrow-left"></i>
         Kembali
+
     </a>
 
 </div>
 
 
-{% if not produk_list %}
+{% if not produk_list and not form_data.get('produk_id') %}
 
 <!-- EMPTY STATE -->
+
 <div class="content-card">
 
     <div class="empty-state">
@@ -39,10 +89,14 @@
             agar produk memiliki stok dan HPP.
         </p>
 
-        <a href="{{ url_for('produksi.tambah') }}"
-           class="btn btn-add mt-3">
+        <a
+            href="{{ url_for('produksi.tambah') }}"
+            class="btn btn-add mt-3"
+        >
+
             <i class="bi bi-plus-lg"></i>
             Buat Produksi
+
         </a>
 
     </div>
@@ -51,9 +105,11 @@
 
 {% else %}
 
+
 <div class="content-card form-card">
 
     <!-- INFORMASI PENJUALAN -->
+
     <div class="form-section-title">
 
         <div class="form-section-icon">
@@ -61,58 +117,135 @@
         </div>
 
         <div>
+
             <h5>Informasi Penjualan</h5>
-            <p>Masukkan informasi transaksi penjualan.</p>
+
+            <p>
+                Masukkan informasi transaksi penjualan.
+            </p>
+
         </div>
 
     </div>
 
 
-    <form method="POST" id="salesForm">
+    <form
+        method="POST"
+        id="salesForm"
+        novalidate
+    >
+
+        {% if errors.get('_form') %}
+
+            <div
+                class="form-error-summary"
+                role="alert"
+            >
+
+                <i class="bi bi-exclamation-circle me-1"></i>
+
+                {{ errors.get('_form') }}
+
+            </div>
+
+        {% endif %}
+
 
         <div class="row g-3">
 
+
+            <!-- ================================= -->
             <!-- PRODUK -->
+            <!-- ================================= -->
+
             <div class="col-12">
 
-                <label class="form-label">
+                <label
+                    for="productSelect"
+                    class="form-label"
+                >
+
                     Pilih Produk
+
                     <span class="text-danger">*</span>
+
                 </label>
+
+
+                {% set selected_produk = form_data.get('produk_id', '') %}
+
+                {% set produk_info = namespace(found=false) %}
+
 
                 <select
                     name="produk_id"
                     id="productSelect"
-                    class="form-select custom-input"
+                    class="form-select custom-input {% if errors.get('produk_id') %}is-invalid{% endif %}"
                     required
                 >
 
-                    <option value="">Pilih produk</option>
+                    <option value="">
+                        Pilih produk
+                    </option>
+
 
                     {% for produk in produk_list %}
 
-                    <option
-                        value="{{ produk.id }}"
-                        data-stok="{{ produk.stok }}"
-                        data-hpp="{{ produk.hpp_rata_rata }}"
-                        data-harga="{{ produk.harga_jual }}"
-                        data-satuan="{{ produk.satuan_produk }}"
-                    >
+                        {% if produk.id|string == selected_produk|string %}
 
-                        {{ produk.nama }}
-                        - Stok: {{ produk.stok | angka }}
-                        {{ produk.satuan_produk }}
+                            {% set produk_info.found = true %}
 
-                    </option>
+                        {% endif %}
+
+                        <option
+                            value="{{ produk.id }}"
+                            data-stok="{{ produk.stok }}"
+                            data-hpp="{{ produk.hpp_rata_rata }}"
+                            data-harga="{{ produk.harga_jual }}"
+                            data-satuan="{{ produk.satuan_produk }}"
+                            {% if selected_produk|string == produk.id|string %}selected{% endif %}
+                        >
+
+                            {{ produk.nama }}
+                            - Stok: {{ produk.stok | angka }}
+                            {{ produk.satuan_produk }}
+
+                        </option>
 
                     {% endfor %}
 
+
+                    {% if selected_produk and not produk_info.found %}
+
+                        <option
+                            value="{{ selected_produk }}"
+                            selected
+                        >
+
+                            Produk tidak tersedia ({{ selected_produk }})
+
+                        </option>
+
+                    {% endif %}
+
                 </select>
+
+
+                {% if errors.get('produk_id') %}
+
+                    <small class="field-error">
+                        {{ errors.get('produk_id') }}
+                    </small>
+
+                {% endif %}
 
             </div>
 
 
+            <!-- ================================= -->
             <!-- INFORMASI STOK DAN HPP -->
+            <!-- ================================= -->
+
             <div class="col-12">
 
                 <div class="sales-stock-info">
@@ -134,51 +267,83 @@
             </div>
 
 
+            <!-- ================================= -->
             <!-- JUMLAH TERJUAL -->
+            <!-- ================================= -->
+
             <div class="col-md-6">
 
-                <label class="form-label">
+                <label
+                    for="salesQuantity"
+                    class="form-label"
+                >
+
                     Jumlah Terjual
+
                     <span class="text-danger">*</span>
+
                 </label>
 
                 <input
                     type="number"
                     name="jumlah"
                     id="salesQuantity"
-                    class="form-control custom-input"
+                    class="form-control custom-input {% if errors.get('jumlah') %}is-invalid{% endif %}"
                     placeholder="Contoh: 10"
+                    value="{{ form_data.get('jumlah', '') }}"
                     min="1"
                     step="1"
                     inputmode="numeric"
                     required
                 >
 
-                <small class="text-muted">
-                    Masukkan jumlah produk utuh, misalnya 10 pcs.
-                </small>
+                {% if errors.get('jumlah') %}
+
+                    <small class="field-error">
+                        {{ errors.get('jumlah') }}
+                    </small>
+
+                {% else %}
+
+                    <small class="text-muted">
+                        Masukkan jumlah produk utuh, misalnya 10 pcs.
+                    </small>
+
+                {% endif %}
 
             </div>
 
 
+            <!-- ================================= -->
             <!-- HARGA JUAL PER UNIT -->
+            <!-- ================================= -->
+
             <div class="col-md-6">
 
-                <label class="form-label">
+                <label
+                    for="salesPrice"
+                    class="form-label"
+                >
+
                     Harga Jual per Unit
+
                     <span class="text-danger">*</span>
+
                 </label>
 
                 <div class="input-group">
 
-                    <span class="input-group-text">Rp</span>
+                    <span class="input-group-text">
+                        Rp
+                    </span>
 
                     <input
                         type="text"
                         name="harga_jual"
                         id="salesPrice"
-                        class="form-control custom-input"
+                        class="form-control custom-input {% if errors.get('harga_jual') %}is-invalid{% endif %}"
                         placeholder="Contoh: 3.000"
+                        value="{{ form_data.get('harga_jual', '') }}"
                         inputmode="numeric"
                         autocomplete="off"
                         required
@@ -186,17 +351,34 @@
 
                 </div>
 
-                <small class="text-muted">
-                    Masukkan harga dalam Rupiah tanpa angka desimal.
-                </small>
+
+                {% if errors.get('harga_jual') %}
+
+                    <small class="field-error">
+                        {{ errors.get('harga_jual') }}
+                    </small>
+
+                {% else %}
+
+                    <small class="text-muted">
+                        Masukkan harga dalam Rupiah tanpa angka desimal.
+                    </small>
+
+                {% endif %}
 
             </div>
 
 
+            <!-- ================================= -->
             <!-- DISKON -->
+            <!-- ================================= -->
+
             <div class="col-md-6">
 
-                <label class="form-label">
+                <label
+                    for="salesDiscount"
+                    class="form-label"
+                >
                     Diskon Total (Rp)
                 </label>
 
@@ -204,136 +386,257 @@
                     type="number"
                     name="diskon"
                     id="salesDiscount"
-                    class="form-control custom-input"
-                    value="0"
+                    class="form-control custom-input {% if errors.get('diskon') %}is-invalid{% endif %}"
+                    value="{{ form_data.get('diskon', '0') }}"
                     min="0"
-                    step="1"
+                    step="0.01"
                 >
+
+                {% if errors.get('diskon') %}
+
+                    <small class="field-error">
+                        {{ errors.get('diskon') }}
+                    </small>
+
+                {% endif %}
 
             </div>
 
 
+            <!-- ================================= -->
             <!-- NAMA PEMBELI -->
+            <!-- ================================= -->
+
             <div class="col-md-6">
 
-                <label class="form-label">
+                <label
+                    for="nama_pelanggan"
+                    class="form-label"
+                >
                     Nama Pembeli
                 </label>
 
                 <input
                     type="text"
                     name="nama_pelanggan"
-                    class="form-control custom-input"
+                    id="nama_pelanggan"
+                    class="form-control custom-input {% if errors.get('nama_pelanggan') %}is-invalid{% endif %}"
                     placeholder="Contoh: Budi"
+                    value="{{ form_data.get('nama_pelanggan', '') }}"
                     maxlength="120"
                 >
 
+                {% if errors.get('nama_pelanggan') %}
+
+                    <small class="field-error">
+                        {{ errors.get('nama_pelanggan') }}
+                    </small>
+
+                {% endif %}
+
             </div>
 
 
+            <!-- ================================= -->
             <!-- METODE PEMBAYARAN -->
+            <!-- ================================= -->
+
             <div class="col-md-6">
 
-                <label class="form-label">
+                <label
+                    for="metode_pembayaran"
+                    class="form-label"
+                >
                     Metode Pembayaran
                 </label>
 
+
+                {% set metode_selected = form_data.get('metode_pembayaran', 'tunai') %}
+
+
                 <select
                     name="metode_pembayaran"
-                    class="form-select custom-input"
+                    id="metode_pembayaran"
+                    class="form-select custom-input {% if errors.get('metode_pembayaran') %}is-invalid{% endif %}"
                 >
 
-                    <option value="tunai">Tunai</option>
-                    <option value="transfer">Transfer</option>
-                    <option value="qris">QRIS</option>
-                    <option value="lainnya">Lainnya</option>
+                    <option
+                        value="tunai"
+                        {% if metode_selected == 'tunai' %}selected{% endif %}
+                    >
+                        Tunai
+                    </option>
+
+                    <option
+                        value="transfer"
+                        {% if metode_selected == 'transfer' %}selected{% endif %}
+                    >
+                        Transfer
+                    </option>
+
+                    <option
+                        value="qris"
+                        {% if metode_selected == 'qris' %}selected{% endif %}
+                    >
+                        QRIS
+                    </option>
+
+                    <option
+                        value="lainnya"
+                        {% if metode_selected == 'lainnya' %}selected{% endif %}
+                    >
+                        Lainnya
+                    </option>
 
                 </select>
+
+
+                {% if errors.get('metode_pembayaran') %}
+
+                    <small class="field-error">
+                        {{ errors.get('metode_pembayaran') }}
+                    </small>
+
+                {% endif %}
 
             </div>
 
 
+            <!-- ================================= -->
             <!-- CATATAN -->
+            <!-- ================================= -->
+
             <div class="col-12">
 
-                <label class="form-label">
+                <label
+                    for="catatan"
+                    class="form-label"
+                >
                     Catatan
                 </label>
 
                 <textarea
                     name="catatan"
-                    class="form-control custom-input"
+                    id="catatan"
+                    class="form-control custom-input {% if errors.get('catatan') %}is-invalid{% endif %}"
                     rows="3"
                     maxlength="500"
                     placeholder="Catatan tambahan jika diperlukan..."
-                ></textarea>
+                >{{ form_data.get('catatan', '') }}</textarea>
+
+
+                {% if errors.get('catatan') %}
+
+                    <small class="field-error">
+                        {{ errors.get('catatan') }}
+                    </small>
+
+                {% endif %}
 
             </div>
 
         </div>
 
 
+        <!-- ================================= -->
         <!-- RINGKASAN PENJUALAN -->
+        <!-- ================================= -->
+
         <div class="sales-preview mt-4">
 
             <h5>Ringkasan Penjualan</h5>
 
             <div class="sales-preview-row">
+
                 <span>Subtotal</span>
-                <strong id="previewSubtotal">Rp 0</strong>
+
+                <strong id="previewSubtotal">
+                    Rp 0
+                </strong>
+
             </div>
 
             <div class="sales-preview-row">
+
                 <span>Diskon</span>
-                <strong id="previewDiscount">Rp 0</strong>
+
+                <strong id="previewDiscount">
+                    Rp 0
+                </strong>
+
             </div>
 
             <div class="sales-preview-row">
+
                 <span>Total HPP</span>
-                <strong id="previewHpp">Rp 0</strong>
+
+                <strong id="previewHpp">
+                    Rp 0
+                </strong>
+
             </div>
 
             <div class="sales-preview-divider"></div>
 
             <div class="sales-preview-row">
+
                 <span>Total Penjualan</span>
-                <strong id="previewTotal">Rp 0</strong>
+
+                <strong id="previewTotal">
+                    Rp 0
+                </strong>
+
             </div>
 
             <div class="sales-profit-preview">
 
                 <span>Perkiraan Keuntungan Kotor</span>
 
-                <h3 id="previewProfit">Rp 0</h3>
+                <h3 id="previewProfit">
+                    Rp 0
+                </h3>
 
             </div>
 
         </div>
 
 
+        <!-- ================================= -->
         <!-- INFORMASI -->
+        <!-- ================================= -->
+
         <div class="form-information mt-4">
 
             <i class="bi bi-info-circle"></i>
 
             <span>
+
                 Setelah disimpan, stok produk akan berkurang
                 secara otomatis. HPP yang digunakan akan disimpan
                 sebagai riwayat transaksi.
+
             </span>
 
         </div>
 
 
+        <!-- ================================= -->
         <!-- TOMBOL AKSI -->
+        <!-- ================================= -->
+
         <div class="form-actions">
 
-            <a href="{{ url_for('penjualan.index') }}"
-               class="btn btn-cancel">
+            <a
+                href="{{ url_for('penjualan.index') }}"
+                class="btn btn-cancel"
+            >
                 Batal
             </a>
 
-            <button type="submit" class="btn btn-add">
+            <button
+                type="submit"
+                class="btn btn-add"
+            >
 
                 <i class="bi bi-check-lg"></i>
                 Simpan Penjualan
@@ -359,24 +662,35 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const productSelect = document.getElementById("productSelect");
 
-    if (!productSelect) return;
+    if (!productSelect) {
+        return;
+    }
 
     const salesForm = document.getElementById("salesForm");
 
     const quantity = document.getElementById("salesQuantity");
+
     const price = document.getElementById("salesPrice");
+
     const discount = document.getElementById("salesDiscount");
 
     const stockInfo = document.getElementById("stockInfo");
+
     const hppInfo = document.getElementById("hppInfo");
 
     const subtotalDisplay = document.getElementById("previewSubtotal");
+
     const discountDisplay = document.getElementById("previewDiscount");
+
     const hppDisplay = document.getElementById("previewHpp");
+
     const totalDisplay = document.getElementById("previewTotal");
+
     const profitDisplay = document.getElementById("previewProfit");
 
+
     let selectedHpp = 0;
+
     let selectedStock = 0;
 
 
@@ -387,9 +701,13 @@ document.addEventListener("DOMContentLoaded", function () {
     function money(value) {
 
         return new Intl.NumberFormat("id-ID", {
+
             style: "currency",
+
             currency: "IDR",
+
             maximumFractionDigits: 0
+
         }).format(value);
 
     }
@@ -416,10 +734,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const nominal = parseRupiahInput(value);
 
-        if (nominal <= 0) return "";
+        if (nominal <= 0) {
+            return "";
+        }
 
         return new Intl.NumberFormat("id-ID", {
+
             maximumFractionDigits: 0
+
         }).format(nominal);
 
     }
@@ -432,7 +754,9 @@ document.addEventListener("DOMContentLoaded", function () {
     function formatNumber(value) {
 
         return new Intl.NumberFormat("id-ID", {
+
             maximumFractionDigits: 3
+
         }).format(value);
 
     }
@@ -444,19 +768,31 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function calculate() {
 
-        const qty = Math.max(0, Number(quantity.value) || 0);
+        const qty = Math.max(
+            0,
+            Number(quantity.value) || 0
+        );
 
-        const unitPrice = parseRupiahInput(price.value);
+        const unitPrice = parseRupiahInput(
+            price.value
+        );
 
-        const disc = Math.max(0, Number(discount.value) || 0);
+        const disc = Math.max(
+            0,
+            Number(discount.value) || 0
+        );
 
         const subtotal = qty * unitPrice;
 
-        const total = Math.max(0, subtotal - disc);
+        const total = Math.max(
+            0,
+            subtotal - disc
+        );
 
         const totalHpp = qty * selectedHpp;
 
         const profit = total - totalHpp;
+
 
         subtotalDisplay.textContent = money(subtotal);
 
@@ -472,25 +808,95 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // ==================================
+    // HAPUS PESAN ERROR
+    // ==================================
+
+    function clearFieldError(field) {
+
+        field.classList.remove("is-invalid");
+
+        const parent = field.parentElement;
+
+        if (!parent) {
+            return;
+        }
+
+        const error = parent.querySelector(".field-error");
+
+        if (error) {
+            error.remove();
+        }
+
+    }
+
+
+    // ==================================
+    // TAMPILKAN ERROR DARI JAVASCRIPT
+    // ==================================
+
+    function showFieldError(field, message) {
+
+        clearFieldError(field);
+
+        field.classList.add("is-invalid");
+
+        const error = document.createElement("small");
+
+        error.className = "field-error";
+
+        error.textContent = message;
+
+
+        // Input harga berada di dalam input-group.
+        // Pesan error ditempatkan setelah input-group.
+
+        if (field === price) {
+
+            field.parentElement.insertAdjacentElement(
+                "afterend",
+                error
+            );
+
+        } else {
+
+            field.insertAdjacentElement(
+                "afterend",
+                error
+            );
+
+        }
+
+    }
+
+
+    // ==================================
     // UPDATE INFORMASI PRODUK
     // ==================================
 
-    function updateProduct() {
+    function updateProduct(resetInputs = false) {
 
         const option = productSelect.selectedOptions[0];
 
         if (!option || !option.value) {
 
             selectedHpp = 0;
+
             selectedStock = 0;
 
             stockInfo.textContent = "-";
+
             hppInfo.textContent = "-";
 
-            quantity.value = "";
-            quantity.removeAttribute("max");
 
-            price.value = "";
+            if (resetInputs) {
+
+                quantity.value = "";
+
+                quantity.removeAttribute("max");
+
+                price.value = "";
+
+            }
 
             calculate();
 
@@ -498,38 +904,83 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-        selectedHpp = Number(option.dataset.hpp || 0);
 
-        selectedStock = Number(option.dataset.stok || 0);
-
-
-        // Tampilkan stok tanpa desimal yang tidak diperlukan
-
-        stockInfo.textContent =
-            formatNumber(selectedStock) +
-            " " +
-            (option.dataset.satuan || "pcs");
-
-
-        hppInfo.textContent = money(selectedHpp);
-
-
-        // Ambil harga produk dan bulatkan ke Rupiah penuh
-
-        const hargaProduk = Math.round(
-            Number(option.dataset.harga || 0)
+        selectedHpp = Number(
+            option.dataset.hpp || 0
         );
 
-        price.value = hargaProduk > 0
-            ? formatRupiahInput(hargaProduk)
-            : "";
+        selectedStock = Number(
+            option.dataset.stok || 0
+        );
 
 
-        // Batasi jumlah sesuai stok tersedia
+        // Tampilkan stok tersedia.
 
-        quantity.max = selectedStock;
+        if (option.dataset.stok !== undefined) {
 
-        quantity.value = "";
+            stockInfo.textContent =
+                formatNumber(selectedStock) +
+                " " +
+                (option.dataset.satuan || "pcs");
+
+        } else {
+
+            stockInfo.textContent = "-";
+
+        }
+
+
+        hppInfo.textContent = selectedHpp > 0
+            ? money(selectedHpp)
+            : "-";
+
+
+        // Batasi jumlah sesuai stok tersedia.
+
+        if (option.dataset.stok !== undefined) {
+
+            quantity.max = selectedStock;
+
+        } else {
+
+            quantity.removeAttribute("max");
+
+        }
+
+
+        // Ketika pengguna mengganti produk:
+        // kosongkan jumlah dan isi harga jual dari produk.
+
+        if (resetInputs) {
+
+            quantity.value = "";
+
+            const hargaProduk = Math.round(
+                Number(option.dataset.harga || 0)
+            );
+
+            price.value = hargaProduk > 0
+                ? formatRupiahInput(hargaProduk)
+                : "";
+
+            clearFieldError(quantity);
+
+            clearFieldError(price);
+
+            clearFieldError(productSelect);
+
+        } else {
+
+            // Saat halaman dikembalikan oleh server karena validasi
+            // gagal, jangan menimpa nilai yang sudah dimasukkan.
+
+            if (price.value.trim() !== "") {
+
+                price.value = formatRupiahInput(price.value);
+
+            }
+
+        }
 
         calculate();
 
@@ -537,110 +988,182 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // ==================================
+    // EVENT SAAT INPUT DIUBAH
+    // ==================================
+
+    productSelect.addEventListener(
+        "change",
+        function () {
+
+            updateProduct(true);
+
+        }
+    );
+
+
+    quantity.addEventListener(
+        "input",
+        function () {
+
+            clearFieldError(quantity);
+
+            calculate();
+
+        }
+    );
+
+
+    price.addEventListener(
+        "input",
+        function () {
+
+            clearFieldError(price);
+
+            calculate();
+
+        }
+    );
+
+
+    discount.addEventListener(
+        "input",
+        function () {
+
+            clearFieldError(discount);
+
+            calculate();
+
+        }
+    );
+
+
+    // ==================================
     // SAAT INPUT HARGA DIFOKUS
     // ==================================
 
-    price.addEventListener("focus", function () {
+    price.addEventListener(
+        "focus",
+        function () {
 
-        // Hilangkan titik ribuan sementara
-        // agar pengguna mudah mengedit angka.
+            price.value = String(
+                parseRupiahInput(price.value)
+            );
 
-        price.value = String(parseRupiahInput(price.value));
-
-    });
+        }
+    );
 
 
     // ==================================
     // SAAT INPUT HARGA SELESAI DIEDIT
     // ==================================
 
-    price.addEventListener("blur", function () {
+    price.addEventListener(
+        "blur",
+        function () {
 
-        // Tampilkan kembali format Rupiah Indonesia.
+            price.value = formatRupiahInput(
+                price.value
+            );
 
-        price.value = formatRupiahInput(price.value);
+            calculate();
 
-        calculate();
-
-    });
-
-
-    // ==================================
-    // EVENT LISTENER
-    // ==================================
-
-    productSelect.addEventListener("change", updateProduct);
-
-    quantity.addEventListener("input", calculate);
-
-    price.addEventListener("input", calculate);
-
-    discount.addEventListener("input", calculate);
+        }
+    );
 
 
     // ==================================
     // VALIDASI SEBELUM SIMPAN
     // ==================================
 
-    salesForm.addEventListener("submit", function (event) {
+    salesForm.addEventListener(
+        "submit",
+        function (event) {
 
-        const qty = Number(quantity.value);
+            const qty = Number(quantity.value);
 
-        const hargaJual = parseRupiahInput(price.value);
+            const hargaJual = parseRupiahInput(
+                price.value
+            );
 
 
-        if (!Number.isInteger(qty) || qty <= 0) {
+            // VALIDASI JUMLAH BULAT
 
-            event.preventDefault();
+            if (
+                !Number.isInteger(qty) ||
+                qty <= 0
+            ) {
 
-            alert("Jumlah penjualan harus berupa bilangan bulat.");
+                event.preventDefault();
 
-            quantity.focus();
+                showFieldError(
+                    quantity,
+                    "Jumlah penjualan harus berupa bilangan bulat lebih dari nol."
+                );
 
-            return;
+                quantity.focus();
+
+                return;
+
+            }
+
+
+            // VALIDASI STOK
+
+            if (qty > selectedStock) {
+
+                event.preventDefault();
+
+                showFieldError(
+                    quantity,
+                    "Jumlah penjualan melebihi stok yang tersedia."
+                );
+
+                quantity.focus();
+
+                return;
+
+            }
+
+
+            // VALIDASI HARGA
+
+            if (
+                !Number.isInteger(hargaJual) ||
+                hargaJual <= 0
+            ) {
+
+                event.preventDefault();
+
+                showFieldError(
+                    price,
+                    "Harga jual harus berupa Rupiah yang valid."
+                );
+
+                price.focus();
+
+                return;
+
+            }
+
+
+            // Kirim angka murni ke Flask.
+            // Contoh: tampilan 3.000 dikirim sebagai 3000.
+
+            price.value = String(hargaJual);
 
         }
-
-
-        if (qty > selectedStock) {
-
-            event.preventDefault();
-
-            alert("Jumlah penjualan melebihi stok yang tersedia.");
-
-            quantity.focus();
-
-            return;
-
-        }
-
-
-        if (!Number.isInteger(hargaJual) || hargaJual <= 0) {
-
-            event.preventDefault();
-
-            alert("Harga jual harus berupa Rupiah yang valid.");
-
-            price.focus();
-
-            return;
-
-        }
-
-
-        // Kirim angka murni ke Flask.
-        // Contoh: tampilan 3.000 dikirim sebagai 3000.
-
-        price.value = String(hargaJual);
-
-    });
+    );
 
 
     // ==================================
     // JALANKAN SAAT HALAMAN DIBUKA
     // ==================================
 
-    updateProduct();
+    // Penting:
+    // Jangan kosongkan kembali jumlah dan harga saat halaman
+    // ditampilkan ulang oleh server setelah validasi gagal.
+
+    updateProduct(false);
 
 });
 

@@ -24,7 +24,6 @@ laporan_bp = Blueprint(
 )
 
 
-# FILTER PERIODE UTAMA
 
 def ambil_filter():
 
@@ -61,7 +60,6 @@ def ambil_filter():
     return periode, tanggal
 
 
-# FILTER RENTANG TANGGAL DETAIL
 
 def ambil_filter_detail(periode, tanggal):
 
@@ -104,7 +102,6 @@ def ambil_filter_detail(periode, tanggal):
 
         detail_selesai = akhir
 
-    # Tukar tanggal apabila terbalik.
 
     if detail_mulai > detail_selesai:
 
@@ -113,8 +110,6 @@ def ambil_filter_detail(periode, tanggal):
             detail_mulai
         )
 
-    # Jika seluruh rentang berada di luar periode utama,
-    # gunakan seluruh periode utama.
 
     if (
         detail_mulai > akhir
@@ -140,8 +135,6 @@ def ambil_filter_detail(periode, tanggal):
     return detail_mulai, detail_selesai
 
 
-# MENGAMBIL DATA LAPORAN
-# BERDASARKAN AKUN LOGIN
 
 def ambil_data_laporan():
 
@@ -154,8 +147,6 @@ def ambil_data_laporan():
         )
     )
 
-    # ID pemilik diambil dari akun yang sedang login.
-    # Service akan menggunakan ID ini pada seluruh query.
 
     data = buat_laporan(
         current_user.id,
@@ -174,7 +165,6 @@ def ambil_data_laporan():
     )
 
 
-# HALAMAN LAPORAN
 
 @laporan_bp.route("/")
 @login_required
@@ -203,7 +193,6 @@ def index():
     )
 
 
-# EKSPOR EXCEL
 
 @laporan_bp.route("/export/excel")
 @login_required
@@ -229,7 +218,6 @@ def export_excel():
 
     workbook = Workbook()
 
-    # SHEET RINGKASAN
 
     sheet = workbook.active
 
@@ -320,7 +308,6 @@ def export_excel():
 
     sheet.column_dimensions["B"].width = 30
 
-    # SHEET REKAP PERIODE
 
     rekap = workbook.create_sheet(
         "Rekap Periode"
@@ -362,7 +349,6 @@ def export_excel():
 
         ])
 
-    # SHEET DETAIL PEMBELIAN
 
     pembelian_sheet = workbook.create_sheet(
         "Pembelian"
@@ -404,7 +390,6 @@ def export_excel():
 
             ])
 
-    # SHEET DETAIL PENJUALAN
 
     penjualan_sheet = workbook.create_sheet(
         "Penjualan"
@@ -454,7 +439,6 @@ def export_excel():
 
             ])
 
-    # SHEET PENGELUARAN
 
     pengeluaran_sheet = workbook.create_sheet(
         "Pengeluaran"
@@ -490,7 +474,6 @@ def export_excel():
 
         ])
 
-    # FORMAT SELURUH SHEET
 
     for ws in workbook.worksheets:
 
@@ -557,7 +540,6 @@ def export_excel():
     )
 
 
-# EKSPOR PDF
 
 @laporan_bp.route("/export/pdf")
 @login_required
@@ -636,7 +618,6 @@ def export_pdf():
         Spacer(1, 20)
     )
 
-    # FORMAT RUPIAH
 
     def rupiah(value):
 
@@ -645,7 +626,6 @@ def export_pdf():
             + f"{value:,.0f}".replace(",", ".")
         )
 
-    # RINGKASAN
 
     summary_rows = [
 
@@ -748,7 +728,6 @@ def export_pdf():
         Spacer(1, 25)
     )
 
-    # REKAP DETAIL
 
     story.append(
         Paragraph(

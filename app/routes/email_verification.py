@@ -37,9 +37,6 @@ from app.services.otp_service import (
 from app.services.email_service import send_otp_email
 
 
-# ==========================================
-# BLUEPRINT
-# ==========================================
 
 email_verification_bp = Blueprint(
     "email_verification",
@@ -48,9 +45,6 @@ email_verification_bp = Blueprint(
 )
 
 
-# ==========================================
-# HELPER: REGISTRASI SEMENTARA
-# ==========================================
 
 def get_pending_registration():
 
@@ -66,9 +60,6 @@ def get_pending_registration():
     ).first()
 
 
-# ==========================================
-# HELPER: OTP REGISTRASI TERBARU
-# ==========================================
 
 def get_latest_registration_otp(pending_id):
 
@@ -85,9 +76,6 @@ def get_latest_registration_otp(pending_id):
     )
 
 
-# ==========================================
-# HELPER: OTP PERUBAHAN EMAIL TERBARU
-# ==========================================
 
 def get_latest_change_email_otp(user_id):
 
@@ -104,9 +92,6 @@ def get_latest_change_email_otp(user_id):
     )
 
 
-# ==========================================
-# HELPER: HALAMAN VERIFIKASI REGISTRASI
-# ==========================================
 
 def render_registration_verification(pending):
 
@@ -138,9 +123,6 @@ def render_registration_verification(pending):
     )
 
 
-# ==========================================
-# HELPER: HALAMAN VERIFIKASI EMAIL BARU
-# ==========================================
 
 def render_change_email_verification(verification):
 
@@ -173,9 +155,6 @@ def render_change_email_verification(verification):
     )
 
 
-# ==========================================
-# VERIFIKASI REGISTRASI
-# ==========================================
 
 @email_verification_bp.route(
     "/registrasi",
@@ -183,8 +162,6 @@ def render_change_email_verification(verification):
 )
 def verify_registration():
 
-    # Pengguna yang sudah login tidak perlu
-    # melanjutkan verifikasi pendaftaran.
 
     if current_user.is_authenticated:
 
@@ -212,9 +189,6 @@ def verify_registration():
 
     now = datetime.utcnow()
 
-    # ======================================
-    # CEK MASA BERLAKU PENDAFTARAN
-    # ======================================
 
     if pending.expires_at <= now:
 
@@ -259,9 +233,6 @@ def verify_registration():
                 pending
             )
 
-        # ==================================
-        # CEK OTP SUDAH DIGUNAKAN
-        # ==================================
 
         if verification.consumed_at is not None:
 
@@ -274,9 +245,6 @@ def verify_registration():
                 pending
             )
 
-        # ==================================
-        # CEK MASA BERLAKU OTP
-        # ==================================
 
         if verification.expires_at <= now:
 
@@ -293,9 +261,6 @@ def verify_registration():
                 pending
             )
 
-        # ==================================
-        # CEK JUMLAH PERCOBAAN
-        # ==================================
 
         max_attempts = int(
             current_app.config["OTP_MAX_ATTEMPTS"]
@@ -316,9 +281,6 @@ def verify_registration():
                 pending
             )
 
-        # ==================================
-        # AMBIL KODE DARI FORM
-        # ==================================
 
         code = request.form.get(
             "code",
@@ -327,9 +289,6 @@ def verify_registration():
 
         verification.attempts += 1
 
-        # ==================================
-        # PERIKSA KODE OTP
-        # ==================================
 
         valid = verify_otp(
             code,
@@ -366,9 +325,6 @@ def verify_registration():
                 pending
             )
 
-        # ==================================
-        # CEK ULANG USERNAME DAN EMAIL
-        # ==================================
 
         duplicate_user = User.query.filter(
             or_(
@@ -403,9 +359,6 @@ def verify_registration():
                 url_for("auth.register")
             )
 
-        # ==================================
-        # BUAT USER BARU
-        # ==================================
 
         user = User(
 
@@ -435,8 +388,6 @@ def verify_registration():
 
             verification.consumed_at = now
 
-            # Lepaskan relasi pending sebelum
-            # menghapus pendaftaran sementara.
 
             verification.pending_registration_id = None
 
@@ -461,9 +412,6 @@ def verify_registration():
                 url_for("auth.register")
             )
 
-        # ==================================
-        # LOGIN OTOMATIS
-        # ==================================
 
         session.pop(
             "pending_registration_id",
@@ -486,9 +434,6 @@ def verify_registration():
     )
 
 
-# ==========================================
-# KIRIM ULANG OTP REGISTRASI
-# ==========================================
 
 @email_verification_bp.route(
     "/registrasi/kirim-ulang",
@@ -522,9 +467,6 @@ def resend_registration():
 
     now = datetime.utcnow()
 
-    # ======================================
-    # CEK MASA BERLAKU PENDAFTARAN
-    # ======================================
 
     if pending.expires_at <= now:
 
@@ -556,9 +498,6 @@ def resend_registration():
         pending.id
     )
 
-    # ======================================
-    # CEK JEDA PENGIRIMAN ULANG
-    # ======================================
 
     if latest and now < latest.resend_available_at:
 
@@ -579,9 +518,6 @@ def resend_registration():
             )
         )
 
-    # ======================================
-    # NONAKTIFKAN OTP SEBELUMNYA
-    # ======================================
 
     EmailVerification.query.filter(
         EmailVerification.pending_registration_id == pending.id,
@@ -594,9 +530,6 @@ def resend_registration():
         synchronize_session=False
     )
 
-    # ======================================
-    # BUAT OTP BARU
-    # ======================================
 
     code = generate_otp()
 
@@ -634,9 +567,6 @@ def resend_registration():
 
     db.session.commit()
 
-    # ======================================
-    # KIRIM KODE KE EMAIL
-    # ======================================
 
     try:
 
@@ -679,9 +609,6 @@ def resend_registration():
     )
 
 
-# ==========================================
-# VERIFIKASI PERUBAHAN EMAIL
-# ==========================================
 
 @email_verification_bp.route(
     "/email-baru",
@@ -713,9 +640,6 @@ def verify_change_email():
 
     email_tujuan = verification.email.lower()
 
-    # ======================================
-    # CEK EMAIL SUDAH BERHASIL DIGANTI
-    # ======================================
 
     if (
         verification.consumed_at is not None
@@ -731,9 +655,6 @@ def verify_change_email():
             url_for("profile.index")
         )
 
-    # ======================================
-    # CEK KEDALUWARSA
-    # ======================================
 
     if (
         request.method == "GET"
@@ -750,15 +671,9 @@ def verify_change_email():
             "warning"
         )
 
-    # ======================================
-    # PROSES VERIFIKASI OTP
-    # ======================================
 
     if request.method == "POST":
 
-        # ==================================
-        # CEK OTP TIDAK AKTIF
-        # ==================================
 
         if verification.consumed_at is not None:
 
@@ -771,9 +686,6 @@ def verify_change_email():
                 verification
             )
 
-        # ==================================
-        # CEK KEDALUWARSA
-        # ==================================
 
         if verification.expires_at <= now:
 
@@ -790,9 +702,6 @@ def verify_change_email():
                 verification
             )
 
-        # ==================================
-        # CEK MAKSIMAL PERCOBAAN
-        # ==================================
 
         max_attempts = int(
             current_app.config["OTP_MAX_ATTEMPTS"]
@@ -813,9 +722,6 @@ def verify_change_email():
                 verification
             )
 
-        # ==================================
-        # AMBIL KODE DARI FORM
-        # ==================================
 
         code = request.form.get(
             "code",
@@ -824,9 +730,6 @@ def verify_change_email():
 
         verification.attempts += 1
 
-        # ==================================
-        # PERIKSA KODE OTP
-        # ==================================
 
         valid = verify_otp(
             code,
@@ -863,9 +766,6 @@ def verify_change_email():
                 verification
             )
 
-        # ==================================
-        # CEK EMAIL MASIH TERSEDIA
-        # ==================================
 
         email_duplikat = (
             User.query
@@ -891,9 +791,6 @@ def verify_change_email():
                 url_for("profile.index")
             )
 
-        # ==================================
-        # SIMPAN EMAIL BARU
-        # ==================================
 
         try:
 
@@ -903,8 +800,6 @@ def verify_change_email():
 
             verification.consumed_at = now
 
-            # Nonaktifkan permintaan perubahan email
-            # lain yang mungkin masih aktif.
 
             EmailVerification.query.filter(
                 EmailVerification.user_id == current_user.id,
@@ -937,9 +832,6 @@ def verify_change_email():
                 url_for("profile.index")
             )
 
-        # ==================================
-        # VERIFIKASI BERHASIL
-        # ==================================
 
         flash(
             "Selamat! Alamat email akun berhasil diperbarui dan diverifikasi.",
@@ -955,9 +847,6 @@ def verify_change_email():
     )
 
 
-# ==========================================
-# KIRIM ULANG OTP PERUBAHAN EMAIL
-# ==========================================
 
 @email_verification_bp.route(
     "/email-baru/kirim-ulang",
@@ -983,9 +872,6 @@ def resend_change_email():
 
     now = datetime.utcnow()
 
-    # ======================================
-    # CEK EMAIL SUDAH BERHASIL DIGANTI
-    # ======================================
 
     if (
         current_user.email
@@ -1001,9 +887,6 @@ def resend_change_email():
             url_for("profile.index")
         )
 
-    # ======================================
-    # CEK EMAIL SUDAH DIGUNAKAN AKUN LAIN
-    # ======================================
 
     email_duplikat = (
         User.query
@@ -1029,9 +912,6 @@ def resend_change_email():
             url_for("profile.index")
         )
 
-    # ======================================
-    # CEK JEDA PENGIRIMAN ULANG
-    # ======================================
 
     if now < latest.resend_available_at:
 
@@ -1052,9 +932,6 @@ def resend_change_email():
             )
         )
 
-    # ======================================
-    # NONAKTIFKAN OTP SEBELUMNYA
-    # ======================================
 
     EmailVerification.query.filter(
         EmailVerification.user_id == current_user.id,
@@ -1067,9 +944,6 @@ def resend_change_email():
         synchronize_session=False
     )
 
-    # ======================================
-    # BUAT OTP BARU
-    # ======================================
 
     code = generate_otp()
 
@@ -1109,9 +983,6 @@ def resend_change_email():
 
     db.session.commit()
 
-    # ======================================
-    # KIRIM OTP KE EMAIL BARU
-    # ======================================
 
     try:
 

@@ -40,7 +40,6 @@ produksi_bp = Blueprint(
 )
 
 
-# KONFIGURASI SATUAN BAHAN BAKU
 
 UNIT_CONFIG = {
     "g": {
@@ -75,7 +74,6 @@ UNIT_CONFIG = {
 }
 
 
-# SATUAN PRODUK
 
 SATUAN_PRODUK_VALID = {
     "pcs",
@@ -86,7 +84,6 @@ SATUAN_PRODUK_VALID = {
 }
 
 
-# VALIDASI PER KOLOM
 
 class FieldValidationError(ValueError):
 
@@ -95,7 +92,6 @@ class FieldValidationError(ValueError):
         super().__init__(message)
 
 
-# FUNGSI BANTU
 
 def parse_decimal(value, field_name, input_name):
 
@@ -162,7 +158,6 @@ def round_money(value):
     )
 
 
-# HELPER: RENDER FORM
 
 def render_form(
     bahan_list,
@@ -189,7 +184,6 @@ def render_form(
     )
 
 
-# HELPER: BAHAN MILIK USER
 
 def get_bahan_milik_user(bahan_id):
 
@@ -203,7 +197,6 @@ def get_bahan_milik_user(bahan_id):
     )
 
 
-# HELPER: PRODUK MILIK USER
 
 def get_produk_milik_user(produk_id):
 
@@ -217,7 +210,6 @@ def get_produk_milik_user(produk_id):
     )
 
 
-# HELPER: PRODUKSI MILIK USER
 
 def get_produksi_milik_user(produksi_id):
 
@@ -231,13 +223,11 @@ def get_produksi_milik_user(produksi_id):
     )
 
 
-# RIWAYAT PRODUKSI / HPP
 
 @produksi_bp.route("/")
 @login_required
 def index():
 
-    # Hanya mengambil riwayat produksi milik akun login
 
     base_query = Produksi.query.filter(
         Produksi.user_id == current_user.id
@@ -254,7 +244,6 @@ def index():
 
     jumlah_produksi = base_query.count()
 
-    # Total biaya produksi milik user
 
     total_biaya = (
         db.session.query(
@@ -280,7 +269,6 @@ def index():
     )
 
 
-# FORM PERHITUNGAN HPP
 
 @produksi_bp.route(
     "/tambah",
@@ -289,7 +277,6 @@ def index():
 @login_required
 def tambah():
 
-    # Hanya menampilkan bahan aktif milik user
 
     bahan_list = (
         BahanBaku.query
@@ -304,7 +291,6 @@ def tambah():
         .all()
     )
 
-    # TAMPILKAN FORM
 
     if request.method == "GET":
 
@@ -314,9 +300,6 @@ def tambah():
 
     try:
 
-        # ==========================================
-        # 1. DATA PRODUK
-        # ==========================================
 
         nama_produk = request.form.get(
             "nama_produk",
@@ -337,9 +320,6 @@ def tambah():
             errors["satuan_produk"] = "Satuan produk tidak valid."
 
 
-        # ==========================================
-        # 2. JUMLAH HASIL PRODUKSI
-        # ==========================================
 
         jumlah_hasil = parse_decimal_collecting_error(
             request.form.get("jumlah_hasil"),
@@ -354,7 +334,6 @@ def tambah():
                 "Jumlah produk harus lebih dari nol."
             )
 
-        # Jumlah hasil harus bilangan bulat
 
         if (
             jumlah_hasil > 0
@@ -370,9 +349,6 @@ def tambah():
             jumlah_hasil = jumlah_hasil.to_integral_value()
 
 
-        # ==========================================
-        # 3. BIAYA TENAGA KERJA DAN OVERHEAD
-        # ==========================================
 
         biaya_tenaga = parse_decimal_collecting_error(
             request.form.get("biaya_tenaga", "0"),
@@ -419,9 +395,6 @@ def tambah():
             )
 
 
-        # ==========================================
-        # 4. DATA BAHAN YANG DIGUNAKAN
-        # ==========================================
 
         bahan_ids = request.form.getlist("bahan_id[]")
 
@@ -449,9 +422,6 @@ def tambah():
         total_biaya_bahan = Decimal("0")
 
 
-        # ==========================================
-        # 5. VALIDASI DAN KALKULASI BAHAN
-        # ==========================================
 
         for index, (
             bahan_id,
@@ -465,8 +435,6 @@ def tambah():
             )
         ):
 
-            # Kunci error berdasarkan nomor baris.
-            # Contoh: jumlah_0, jumlah_1, dan seterusnya.
 
             field_bahan = f"bahan_id_{index}"
 
@@ -475,7 +443,6 @@ def tambah():
             field_satuan = f"satuan_{index}"
 
 
-            # VALIDASI ID BAHAN
 
             row_error_count = len(errors)
 
@@ -515,7 +482,6 @@ def tambah():
                     )
                 continue
 
-            # CEK BAHAN DUPLIKAT
 
             if bahan_id in bahan_dipilih:
                 errors.setdefault(
@@ -538,7 +504,6 @@ def tambah():
             bahan_dipilih.add(bahan_id)
 
 
-            # VALIDASI KEPEMILIKAN BAHAN
 
             bahan = (
                 BahanBaku.query
@@ -569,7 +534,6 @@ def tambah():
                 continue
 
 
-            # VALIDASI JUMLAH
 
             jumlah_input = parse_quantity_collecting_errors(
                 jumlah_input,
@@ -579,7 +543,6 @@ def tambah():
             )
 
 
-            # VALIDASI SATUAN
 
             if satuan_input not in UNIT_CONFIG:
                 errors.setdefault(
@@ -597,9 +560,7 @@ def tambah():
                 )
 
 
-            # KONVERSI SATUAN
 
-            # Contoh: 2 kg menjadi 2000 gram.
 
             faktor = unit["factor"]
 
@@ -611,7 +572,6 @@ def tambah():
             )
 
 
-            # CEK STOK
 
             stok_tersedia = Decimal(
                 str(bahan.stok or 0)
@@ -632,7 +592,6 @@ def tambah():
                 )
 
 
-            # HARGA RATA-RATA BAHAN
 
             harga_rata = Decimal(
                 str(bahan.harga_rata_rata or 0)
@@ -648,7 +607,6 @@ def tambah():
                 continue
 
 
-            # SUBTOTAL BAHAN
 
             subtotal = round_money(
                 jumlah_dasar * harga_rata
@@ -701,16 +659,12 @@ def tambah():
             + biaya_overhead
         )
 
-        # HPP per unit
 
         hpp_per_unit = round_money(
             total_biaya / jumlah_hasil
         )
 
 
-        # ==========================================
-        # 7. MENCARI PRODUK MILIK USER
-        # ==========================================
 
         produk = (
             Produk.query
@@ -737,7 +691,6 @@ def tambah():
 
         else:
 
-            # Produk baru otomatis dimiliki akun login.
 
             produk = Produk(
                 user_id=current_user.id,
@@ -760,9 +713,6 @@ def tambah():
             db.session.flush()
 
 
-        # ==========================================
-        # 8. MEMBUAT NOMOR PRODUKSI
-        # ==========================================
 
         nomor_produksi = (
             "PRD-"
@@ -772,9 +722,6 @@ def tambah():
         )
 
 
-        # ==========================================
-        # 9. SIMPAN TRANSAKSI PRODUKSI
-        # ==========================================
 
         produksi = Produksi(
 
@@ -807,9 +754,6 @@ def tambah():
         db.session.flush()
 
 
-        # ==========================================
-        # 10. DETAIL BAHAN PRODUKSI
-        # ==========================================
 
         for item in bahan_terpakai:
 
@@ -839,7 +783,6 @@ def tambah():
 
             db.session.add(detail)
 
-            # Kurangi stok hanya dari bahan milik user.
 
             bahan.stok = (
                 Decimal(str(bahan.stok or 0))
@@ -847,9 +790,6 @@ def tambah():
             )
 
 
-        # ==========================================
-        # 11. DETAIL BIAYA PRODUKSI
-        # ==========================================
 
         if biaya_tenaga > 0:
 
@@ -880,9 +820,6 @@ def tambah():
             )
 
 
-        # ==========================================
-        # 12. PERBARUI PERSEDIAAN PRODUK
-        # ==========================================
 
         stok_lama = Decimal(
             str(produk.stok or 0)
@@ -892,8 +829,6 @@ def tambah():
             str(produk.hpp_rata_rata or 0)
         )
 
-        # Tidak ada konversi satuan pada stok produk.
-        # 30 pcs akan menambah stok sebanyak 30 pcs.
 
         stok_baru = stok_lama + jumlah_hasil
 
@@ -912,9 +847,6 @@ def tambah():
         produk.stok = stok_baru
 
 
-        # ==========================================
-        # 13. SIMPAN KE DATABASE
-        # ==========================================
 
         db.session.commit()
 
@@ -931,9 +863,6 @@ def tambah():
         )
 
 
-    # ==========================================
-    # PENANGANAN VALIDASI
-    # ==========================================
 
     except FieldValidationError as e:
 
@@ -1002,13 +931,11 @@ def tambah():
         raise
 
 
-# DETAIL HASIL HPP
 
 @produksi_bp.route("/detail/<int:id>")
 @login_required
 def detail(id):
 
-    # Hanya pemilik transaksi yang dapat melihat detail.
 
     produksi = get_produksi_milik_user(id)
 

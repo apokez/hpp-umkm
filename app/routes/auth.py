@@ -37,9 +37,6 @@ from app.services.otp_service import (
 from app.services.email_service import send_otp_email
 
 
-# ==========================================
-# AUTH BLUEPRINT
-# ==========================================
 
 auth_bp = Blueprint(
     "auth",
@@ -48,9 +45,6 @@ auth_bp = Blueprint(
 )
 
 
-# ==========================================
-# VALIDASI URL REDIRECT
-# ==========================================
 
 def is_safe_url(target):
 
@@ -71,9 +65,6 @@ def is_safe_url(target):
     )
 
 
-# ==========================================
-# HELPER: HALAMAN LOGIN
-# ==========================================
 
 def render_login():
 
@@ -82,9 +73,6 @@ def render_login():
     )
 
 
-# ==========================================
-# HELPER: HALAMAN REGISTER
-# ==========================================
 
 def render_register():
 
@@ -93,9 +81,6 @@ def render_register():
     )
 
 
-# ==========================================
-# HELPER: MEMBERSIHKAN PENDAFTARAN KEDALUWARSA
-# ==========================================
 def cleanup_expired_registrations():
 
     now = datetime.utcnow()
@@ -118,9 +103,6 @@ def cleanup_expired_registrations():
         db.session.delete(pending)
 
     db.session.commit()
-# ==========================================
-# HALAMAN LOGIN
-# ==========================================
 
 @auth_bp.route(
     "/login",
@@ -159,9 +141,6 @@ def login():
 
             return render_login()
 
-        # ==================================
-        # CARI USERNAME ATAU EMAIL
-        # ==================================
 
         user = User.query.filter(
             or_(
@@ -170,9 +149,6 @@ def login():
             )
         ).first()
 
-        # ==================================
-        # VERIFIKASI PASSWORD
-        # ==================================
 
         if (
             user is None
@@ -186,9 +162,6 @@ def login():
 
             return render_login()
 
-        # ==================================
-        # STATUS AKUN
-        # ==================================
 
         if not user.is_active:
 
@@ -199,9 +172,6 @@ def login():
 
             return render_login()
 
-        # ==================================
-        # STATUS EMAIL
-        # ==================================
 
         if not user.email_verified:
 
@@ -212,9 +182,6 @@ def login():
 
             return render_login()
 
-        # ==================================
-        # LOGIN BERHASIL
-        # ==================================
 
         login_user(
             user,
@@ -242,9 +209,6 @@ def login():
     return render_login()
 
 
-# ==========================================
-# HALAMAN REGISTER
-# ==========================================
 
 @auth_bp.route(
     "/register",
@@ -260,9 +224,6 @@ def register():
 
     if request.method == "POST":
 
-        # ==================================
-        # AMBIL DATA FORM
-        # ==================================
 
         nama_lengkap = request.form.get(
             "nama_lengkap",
@@ -294,9 +255,6 @@ def register():
             ""
         )
 
-        # ==================================
-        # VALIDASI FIELD WAJIB
-        # ==================================
 
         if not all([
             nama_lengkap,
@@ -313,9 +271,6 @@ def register():
 
             return render_register()
 
-        # ==================================
-        # VALIDASI NAMA LENGKAP
-        # ==================================
 
         if len(nama_lengkap) > 100:
 
@@ -326,9 +281,6 @@ def register():
 
             return render_register()
 
-        # ==================================
-        # VALIDASI NAMA USAHA
-        # ==================================
 
         if len(nama_usaha) > 150:
 
@@ -339,9 +291,6 @@ def register():
 
             return render_register()
 
-        # ==================================
-        # VALIDASI USERNAME
-        # ==================================
 
         if not re.fullmatch(
             r"[a-zA-Z0-9_.-]{3,50}",
@@ -355,9 +304,6 @@ def register():
 
             return render_register()
 
-        # ==================================
-        # VALIDASI EMAIL
-        # ==================================
 
         if (
             len(email) > 120
@@ -374,9 +320,6 @@ def register():
 
             return render_register()
 
-        # ==================================
-        # VALIDASI PASSWORD
-        # ==================================
 
         if len(password) < 8:
 
@@ -407,15 +350,9 @@ def register():
 
         try:
 
-            # ==================================
-            # BERSIHKAN REGISTRASI KEDALUWARSA
-            # ==================================
 
             cleanup_expired_registrations()
 
-            # ==================================
-            # CEK USERNAME SUDAH DIGUNAKAN
-            # ==================================
 
             username_ada = User.query.filter(
                 func.lower(User.username) == username
@@ -427,9 +364,6 @@ def register():
                     "Username sudah digunakan. Silakan pilih username lain."
                 )
 
-            # ==================================
-            # CEK EMAIL SUDAH DIGUNAKAN
-            # ==================================
 
             email_ada = User.query.filter(
                 func.lower(User.email) == email
@@ -441,9 +375,6 @@ def register():
                     "Email sudah terdaftar. Silakan gunakan email lain."
                 )
 
-            # ==================================
-            # CEK PENDAFTARAN SEMENTARA
-            # ==================================
 
             pending_username = PendingRegistration.query.filter(
                 func.lower(PendingRegistration.username) == username
@@ -480,9 +411,6 @@ def register():
                     "Username atau email sedang digunakan oleh pendaftaran yang belum selesai."
                 )
 
-            # ==================================
-            # BUAT PENDAFTARAN SEMENTARA
-            # ==================================
 
             now = datetime.utcnow()
 
@@ -512,9 +440,6 @@ def register():
 
             db.session.flush()
 
-            # ==================================
-            # BUAT OTP
-            # ==================================
 
             code = generate_otp()
 
@@ -554,12 +479,8 @@ def register():
 
             db.session.commit()
 
-            # Simpan ID pendaftaran di sesi browser
             session["pending_registration_id"] = pending.id
 
-            # ==================================
-            # KIRIM EMAIL OTP
-            # ==================================
 
             try:
 
@@ -626,9 +547,6 @@ def register():
     return render_register()
 
 
-# ==========================================
-# LOGOUT
-# ==========================================
 
 @auth_bp.route(
     "/logout",

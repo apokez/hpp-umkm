@@ -25,7 +25,6 @@ dashboard_bp = Blueprint(
 )
 
 
-# HELPER
 
 def nilai_uang(value):
 
@@ -44,7 +43,6 @@ def filter_user(query, model):
     )
 
 
-# DASHBOARD UTAMA
 
 @dashboard_bp.route("/dashboard")
 @login_required
@@ -54,7 +52,6 @@ def index():
 
     awal_bulan = today.replace(day=1)
 
-    # DATA MASTER BAHAN BAKU
 
     total_bahan = (
         filter_user(
@@ -69,7 +66,6 @@ def index():
         .scalar() or 0
     )
 
-    # DATA MASTER PRODUK
 
     total_produk = (
         filter_user(
@@ -84,7 +80,6 @@ def index():
         .scalar() or 0
     )
 
-    # DATA PRODUKSI BULAN INI
 
     total_produksi = (
         filter_user(
@@ -100,7 +95,6 @@ def index():
         .scalar() or 0
     )
 
-    # TOTAL BIAYA PRODUKSI BULAN INI
 
     total_biaya_produksi = nilai_uang(
         filter_user(
@@ -121,7 +115,6 @@ def index():
         .scalar()
     )
 
-    # DATA PEMBELIAN BULAN INI
 
     total_pembelian = nilai_uang(
         filter_user(
@@ -140,7 +133,6 @@ def index():
         .scalar()
     )
 
-    # JUMLAH PEMBELIAN BULAN INI
 
     jumlah_pembelian = (
         filter_user(
@@ -156,7 +148,6 @@ def index():
         .scalar() or 0
     )
 
-    # PEMBELIAN TERBARU
 
     pembelian_terbaru = (
         filter_user(
@@ -171,7 +162,6 @@ def index():
         .all()
     )
 
-    # TOTAL PENJUALAN BULAN INI
 
     total_penjualan = nilai_uang(
         filter_user(
@@ -190,7 +180,6 @@ def index():
         .scalar()
     )
 
-    # TOTAL HPP PRODUK TERJUAL
 
     total_hpp = nilai_uang(
         filter_user(
@@ -209,7 +198,6 @@ def index():
         .scalar()
     )
 
-    # TOTAL LABA KOTOR
 
     total_laba = nilai_uang(
         filter_user(
@@ -228,7 +216,6 @@ def index():
         .scalar()
     )
 
-    # JUMLAH PENJUALAN BULAN INI
 
     jumlah_penjualan = (
         filter_user(
@@ -244,7 +231,6 @@ def index():
         .scalar() or 0
     )
 
-    # PENJUALAN TERBARU
 
     penjualan_terbaru = (
         filter_user(
@@ -259,7 +245,6 @@ def index():
         .all()
     )
 
-    # TOTAL PENGELUARAN OPERASIONAL
 
     total_pengeluaran = nilai_uang(
         filter_user(
@@ -280,13 +265,11 @@ def index():
         .scalar()
     )
 
-    # PERHITUNGAN LABA BERSIH
 
     laba_bersih = (
         total_laba - total_pengeluaran
     )
 
-    # PERIODE DASHBOARD
 
     nama_bulan = [
         "Januari",
@@ -308,7 +291,6 @@ def index():
         f"{today.year}"
     )
 
-    # TAMPILKAN DASHBOARD
 
     return render_template(
 
@@ -349,7 +331,6 @@ def index():
     )
 
 
-# PENGUJIAN KONEKSI DATABASE
 
 @dashboard_bp.route("/test-db")
 @login_required

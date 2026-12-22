@@ -31,7 +31,6 @@ from app.models import (
 )
 
 
-# BLUEPRINT
 
 bahan_baku_bp = Blueprint(
     "bahan_baku",
@@ -40,7 +39,6 @@ bahan_baku_bp = Blueprint(
 )
 
 
-# KONFIGURASI SATUAN DASAR
 
 SATUAN_VALID = {
     "g": "Gram (g)",
@@ -49,7 +47,6 @@ SATUAN_VALID = {
 }
 
 
-# Satuan yang bisa digunakan untuk menambahkan stok
 SATUAN_STOK = {
     "g": {
         "base": "g",
@@ -78,7 +75,6 @@ SATUAN_STOK = {
 }
 
 
-# HELPER: VALIDASI PER KOLOM
 
 class FieldValidationError(ValueError):
 
@@ -87,7 +83,6 @@ class FieldValidationError(ValueError):
         super().__init__(message)
 
 
-# HELPER: VALIDASI ANGKA
 
 def parse_decimal(value, nama_field, field_name):
 
@@ -116,7 +111,6 @@ def parse_decimal(value, nama_field, field_name):
     return hasil
 
 
-# HELPER: GENERATE KODE BAHAN
 
 def buat_kode_bahan(user_id, bahan_id):
 
@@ -138,7 +132,6 @@ def buat_kode_bahan(user_id, bahan_id):
     return kode
 
 
-# HELPER: MELENGKAPI KODE BAHAN LAMA
 
 def lengkapi_kode_bahan(user_id):
 
@@ -165,7 +158,6 @@ def lengkapi_kode_bahan(user_id):
     db.session.commit()
 
 
-# HELPER: MENGAMBIL BAHAN MILIK USER
 
 def get_bahan_milik_user(id):
 
@@ -175,7 +167,6 @@ def get_bahan_milik_user(id):
     ).first_or_404()
 
 
-# HELPER: RENDER FORM
 
 def render_form(
     bahan=None,
@@ -204,7 +195,6 @@ def render_form(
     )
 
 
-# HELPER: CEK RIWAYAT BAHAN
 
 def cek_riwayat_bahan(bahan_id):
 
@@ -232,7 +222,6 @@ def cek_riwayat_bahan(bahan_id):
     )
 
 
-# MENAMPILKAN DATA BAHAN BAKU
 
 @bahan_baku_bp.route("/")
 @login_required
@@ -243,7 +232,6 @@ def index():
         ""
     ).strip()
 
-    # LENGKAPI KODE DATA LAMA
 
     try:
 
@@ -260,7 +248,6 @@ def index():
             "warning"
         )
 
-    # QUERY BAHAN MILIK USER
 
     base_query = BahanBaku.query.filter(
         BahanBaku.user_id == current_user.id
@@ -282,26 +269,22 @@ def index():
             )
         )
 
-    # Bahan aktif dan nonaktif tetap ditampilkan
 
     bahan_baku = query.order_by(
         BahanBaku.is_active.desc(),
         BahanBaku.nama.asc()
     ).all()
 
-    # TOTAL BAHAN AKTIF
 
     total_bahan = base_query.filter(
         BahanBaku.is_active.is_(True)
     ).count()
 
-    # TOTAL BAHAN NONAKTIF
 
     total_nonaktif = base_query.filter(
         BahanBaku.is_active.is_(False)
     ).count()
 
-    # STOK MENIPIS ATAU HABIS
 
     stok_menipis = base_query.filter(
         BahanBaku.is_active.is_(True),
@@ -316,7 +299,6 @@ def index():
         )
     ).count()
 
-    # TOTAL STOK
 
     seluruh_bahan = base_query.all()
 
@@ -328,7 +310,6 @@ def index():
         Decimal("0")
     )
 
-    # RENDER HALAMAN
 
     return render_template(
         "bahan_baku/index.html",
@@ -345,7 +326,6 @@ def index():
     )
 
 
-# MENAMBAHKAN BAHAN BAKU
 
 @bahan_baku_bp.route(
     "/tambah",
@@ -378,7 +358,6 @@ def tambah():
 
         try:
 
-            # VALIDASI STOK MINIMUM
 
             stok_minimum = parse_decimal(
                 request.form.get(
@@ -389,7 +368,6 @@ def tambah():
                 "stok_minimum"
             )
 
-            # VALIDASI NAMA
 
             if not nama:
 
@@ -405,7 +383,6 @@ def tambah():
                     "Nama bahan baku maksimal 120 karakter."
                 )
 
-            # VALIDASI KODE
 
             if kode and len(kode) > 30:
 
@@ -414,7 +391,6 @@ def tambah():
                     "Kode bahan maksimal 30 karakter."
                 )
 
-            # VALIDASI KATEGORI
 
             if kategori and len(kategori) > 50:
 
@@ -423,7 +399,6 @@ def tambah():
                     "Kategori maksimal 50 karakter."
                 )
 
-            # VALIDASI SATUAN
 
             if satuan_dasar not in SATUAN_VALID:
 
@@ -432,7 +407,6 @@ def tambah():
                     "Satuan bahan baku tidak valid."
                 )
 
-            # CEK KODE DUPLIKAT
 
             if kode:
 
@@ -448,7 +422,6 @@ def tambah():
                         "Kode bahan baku sudah digunakan."
                     )
 
-            # BUAT BAHAN
 
             bahan = BahanBaku(
                 user_id=current_user.id,
@@ -470,11 +443,9 @@ def tambah():
 
             db.session.add(bahan)
 
-            # Simpan sementara untuk mendapatkan ID
 
             db.session.flush()
 
-            # Buat kode otomatis jika belum diisi
 
             if not bahan.kode:
 
@@ -530,7 +501,6 @@ def tambah():
     return render_form()
 
 
-# MENGEDIT BAHAN BAKU DAN MENAMBAH STOK
 
 @bahan_baku_bp.route(
     "/edit/<int:id>",
@@ -539,11 +509,9 @@ def tambah():
 @login_required
 def edit(id):
 
-    # AMBIL BAHAN MILIK USER
 
     bahan = get_bahan_milik_user(id)
 
-    # CEK RIWAYAT
 
     (
         ada_riwayat_pembelian,
@@ -556,7 +524,6 @@ def edit(id):
         and Decimal(str(bahan.stok or 0)) == 0
     )
 
-    # PROSES POST
 
     if request.method == "POST":
 
@@ -597,7 +564,6 @@ def edit(id):
 
         try:
 
-            # 1. VALIDASI NAMA
 
             if not nama:
 
@@ -613,7 +579,6 @@ def edit(id):
                     "Nama bahan baku maksimal 120 karakter."
                 )
 
-            # 2. VALIDASI KODE
 
             if len(kode_input) > 30:
 
@@ -622,7 +587,6 @@ def edit(id):
                     "Kode bahan maksimal 30 karakter."
                 )
 
-            # 3. VALIDASI KATEGORI
 
             if kategori and len(kategori) > 50:
 
@@ -631,7 +595,6 @@ def edit(id):
                     "Kategori maksimal 50 karakter."
                 )
 
-            # 4. VALIDASI STOK MINIMUM
 
             stok_minimum = parse_decimal(
                 request.form.get(
@@ -642,7 +605,6 @@ def edit(id):
                 "stok_minimum"
             )
 
-            # 5. PENENTUAN SATUAN DASAR
 
             if can_change_unit:
 
@@ -663,12 +625,9 @@ def edit(id):
 
             else:
 
-                # Satuan bahan yang sudah memiliki riwayat
-                # transaksi atau stok tidak boleh diubah.
 
                 satuan_dasar = bahan.satuan_dasar
 
-            # 6. MENENTUKAN KODE
 
             kode = kode_input or bahan.kode
 
@@ -679,7 +638,6 @@ def edit(id):
                     bahan.id
                 )
 
-            # 7. CEK KODE DUPLIKAT
 
             kode_duplikat = BahanBaku.query.filter(
                 BahanBaku.user_id == current_user.id,
@@ -694,7 +652,6 @@ def edit(id):
                     "Kode bahan baku sudah digunakan."
                 )
 
-            # 8. AMBIL STOK DAN HARGA LAMA
 
             stok_lama = Decimal(
                 str(bahan.stok or 0)
@@ -704,7 +661,6 @@ def edit(id):
                 str(bahan.harga_rata_rata or 0)
             )
 
-            # 9. VALIDASI JUMLAH TAMBAHAN
 
             jumlah_tambah = Decimal("0")
 
@@ -725,11 +681,9 @@ def edit(id):
                     "Jumlah stok maksimal menggunakan 3 angka desimal."
                 )
 
-            # 10. PROSES PENAMBAHAN STOK
 
             if jumlah_tambah > 0:
 
-                # Validasi satuan penambahan
 
                 if satuan_tambah not in SATUAN_STOK:
 
@@ -749,7 +703,6 @@ def edit(id):
 
                 faktor_konversi = unit["factor"]
 
-                # Konversi ke satuan dasar
 
                 jumlah_dasar = (
                     jumlah_tambah * faktor_konversi
@@ -765,7 +718,6 @@ def edit(id):
                         "Jumlah stok tambahan harus lebih dari nol."
                     )
 
-                # VALIDASI TOTAL HARGA
 
                 if not harga_total_input:
 
@@ -801,7 +753,6 @@ def edit(id):
 
                 harga_total = harga_total_bulat
 
-                # VALIDASI HARGA LAMA
 
                 if stok_lama > 0 and harga_lama <= 0:
 
@@ -810,19 +761,16 @@ def edit(id):
                         "Harga rata-rata stok lama belum tersedia. Catat pembelian melalui menu Pembelian terlebih dahulu agar perhitungan HPP tetap akurat."
                     )
 
-                # 11. HITUNG STOK BARU
 
                 stok_baru = (
                     stok_lama + jumlah_dasar
                 )
 
-                # Nilai stok lama + nilai pembelian baru
 
                 total_nilai_persediaan = (
                     stok_lama * harga_lama
                 ) + harga_total
 
-                # Harga rata-rata per satuan dasar
 
                 harga_rata_rata_baru = (
                     total_nilai_persediaan / stok_baru
@@ -831,7 +779,6 @@ def edit(id):
                     rounding=ROUND_HALF_UP
                 )
 
-                # Harga per satuan pembelian
 
                 harga_per_satuan = (
                     harga_total / jumlah_tambah
@@ -840,7 +787,6 @@ def edit(id):
                     rounding=ROUND_HALF_UP
                 )
 
-                # 12. BUAT NOMOR PEMBELIAN
 
                 nomor_pembelian = (
                     "PB-"
@@ -849,7 +795,6 @@ def edit(id):
                     + uuid4().hex[:6].upper()
                 )
 
-                # 13. BUAT TRANSAKSI PEMBELIAN
 
                 pembelian = Pembelian(
                     user_id=current_user.id,
@@ -871,11 +816,9 @@ def edit(id):
 
                 db.session.add(pembelian)
 
-                # Simpan sementara agar memperoleh ID transaksi
 
                 db.session.flush()
 
-                # 14. BUAT DETAIL PEMBELIAN
 
                 detail = DetailPembelian(
                     pembelian_id=pembelian.id,
@@ -899,7 +842,6 @@ def edit(id):
 
                 db.session.add(detail)
 
-                # 15. PERBARUI STOK DAN HARGA RATA-RATA
 
                 bahan.stok = stok_baru
 
@@ -907,7 +849,6 @@ def edit(id):
                     harga_rata_rata_baru
                 )
 
-                # Bahan yang ditambahkan stoknya diaktifkan kembali
 
                 bahan.is_active = True
 
@@ -926,7 +867,6 @@ def edit(id):
                         "Masukkan jumlah stok apabila mengisi total harga pembelian."
                     )
 
-            # 16. PERBARUI INFORMASI BAHAN
 
             bahan.nama = nama
 
@@ -938,7 +878,6 @@ def edit(id):
 
             bahan.satuan_dasar = satuan_dasar
 
-            # 17. SIMPAN SEMUA PERUBAHAN
 
             db.session.commit()
 
@@ -1011,7 +950,6 @@ def edit(id):
 
             raise
 
-    # TAMPILKAN FORM EDIT
 
     return render_form(
         bahan,
@@ -1019,7 +957,6 @@ def edit(id):
     )
 
 
-# MENGHAPUS BAHAN BAKU
 
 @bahan_baku_bp.route(
     "/hapus/<int:id>",
@@ -1030,7 +967,6 @@ def hapus(id):
 
     bahan = get_bahan_milik_user(id)
 
-    # CEK RIWAYAT PEMBELIAN
 
     pembelian = (
         db.session.query(DetailPembelian.id)
@@ -1040,7 +976,6 @@ def hapus(id):
         .first()
     )
 
-    # CEK RIWAYAT PRODUKSI
 
     produksi = (
         db.session.query(DetailProduksi.id)
@@ -1061,7 +996,6 @@ def hapus(id):
             url_for("bahan_baku.index")
         )
 
-    # CEK STOK
 
     if Decimal(str(bahan.stok or 0)) != 0:
 
@@ -1074,7 +1008,6 @@ def hapus(id):
             url_for("bahan_baku.index")
         )
 
-    # HAPUS DATA
 
     db.session.delete(bahan)
 
@@ -1090,7 +1023,6 @@ def hapus(id):
     )
 
 
-# MENGAKTIFKAN / MENONAKTIFKAN BAHAN
 
 @bahan_baku_bp.route(
     "/nonaktif/<int:id>",

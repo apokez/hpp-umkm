@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% if pengeluaran %}
@@ -9,20 +8,71 @@
 
 {% block title %}{{ judul }}{% endblock %}
 
+
+{% block extra_css %}
+<style>
+
+/* VALIDASI PER KOLOM */
+
+.field-error {
+    display: block;
+    color: #dc3545;
+    font-size: .76rem;
+    line-height: 1.5;
+    margin-top: 7px;
+}
+
+.custom-input.is-invalid {
+    border-color: #dc3545 !important;
+    background-image: none !important;
+}
+
+.custom-input.is-invalid:focus {
+    border-color: #dc3545 !important;
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, .10) !important;
+}
+
+.form-error-summary {
+    padding: 12px 14px;
+    margin-bottom: 18px;
+    color: #842029;
+    background: #f8d7da;
+    border: 1px solid #f5c2c7;
+    border-radius: 10px;
+    font-size: .82rem;
+    line-height: 1.5;
+}
+
+</style>
+{% endblock %}
+
+
 {% block content %}
 
 <div class="page-header">
 
     <div>
-        <div class="page-eyebrow">KEUANGAN</div>
+
+        <div class="page-eyebrow">
+            KEUANGAN
+        </div>
+
         <h2>{{ judul }}</h2>
-        <p>Masukkan informasi biaya operasional usaha.</p>
+
+        <p>
+            Masukkan informasi biaya operasional usaha.
+        </p>
+
     </div>
 
-    <a href="{{ url_for('pengeluaran.index') }}"
-       class="btn btn-back">
+    <a
+        href="{{ url_for('pengeluaran.index') }}"
+        class="btn btn-back"
+    >
+
         <i class="bi bi-arrow-left"></i>
         Kembali
+
     </a>
 
 </div>
@@ -37,99 +87,191 @@
         </div>
 
         <div>
+
             <h5>Informasi Pengeluaran</h5>
-            <p>Lengkapi data pengeluaran usaha.</p>
+
+            <p>
+                Lengkapi data pengeluaran usaha.
+            </p>
+
         </div>
 
     </div>
 
 
-    <form method="POST">
+    <form method="POST" novalidate>
+
+        {% if errors.get('_form') %}
+
+            <div
+                class="form-error-summary"
+                role="alert"
+            >
+
+                <i class="bi bi-exclamation-circle me-1"></i>
+
+                {{ errors.get('_form') }}
+
+            </div>
+
+        {% endif %}
+
 
         <div class="row g-3">
 
+
+            <!-- ================================= -->
+            <!-- TANGGAL -->
+            <!-- ================================= -->
+
             <div class="col-md-6">
 
-                <label class="form-label">
+                <label
+                    for="tanggal"
+                    class="form-label"
+                >
                     Tanggal
+                    <span class="text-danger">*</span>
                 </label>
 
                 <input
                     type="date"
+                    id="tanggal"
                     name="tanggal"
-                    class="form-control custom-input"
-                    value="{{ request.form.get('tanggal', pengeluaran.tanggal.isoformat() if pengeluaran else today) }}"
+                    class="form-control custom-input {% if errors.get('tanggal') %}is-invalid{% endif %}"
+                    value="{{ form_data.get('tanggal', pengeluaran.tanggal.isoformat() if pengeluaran else today) }}"
                     required
                 >
+
+                {% if errors.get('tanggal') %}
+
+                    <small class="field-error">
+                        {{ errors.get('tanggal') }}
+                    </small>
+
+                {% endif %}
 
             </div>
 
 
+            <!-- ================================= -->
+            <!-- KATEGORI -->
+            <!-- ================================= -->
+
             <div class="col-md-6">
 
-                <label class="form-label">
+                <label
+                    for="kategori"
+                    class="form-label"
+                >
                     Kategori
+                    <span class="text-danger">*</span>
                 </label>
 
-                {% set kategori_selected = request.form.get('kategori', pengeluaran.kategori if pengeluaran else '') %}
+                {% set kategori_selected = form_data.get(
+                    'kategori',
+                    pengeluaran.kategori if pengeluaran else ''
+                ) %}
 
-                <select name="kategori"
-                        class="form-select custom-input"
-                        required>
 
-                    <option value="">Pilih kategori</option>
+                <select
+                    id="kategori"
+                    name="kategori"
+                    class="form-select custom-input {% if errors.get('kategori') %}is-invalid{% endif %}"
+                    required
+                >
+
+                    <option value="">
+                        Pilih kategori
+                    </option>
 
                     {% for kategori in kategori_list %}
 
-                    <option
-                        value="{{ kategori }}"
-                        {% if kategori_selected == kategori %}selected{% endif %}
-                    >
-                        {{ kategori }}
-                    </option>
+                        <option
+                            value="{{ kategori }}"
+                            {% if kategori_selected == kategori %}selected{% endif %}
+                        >
+                            {{ kategori }}
+                        </option>
 
                     {% endfor %}
 
                 </select>
 
+                {% if errors.get('kategori') %}
+
+                    <small class="field-error">
+                        {{ errors.get('kategori') }}
+                    </small>
+
+                {% endif %}
+
             </div>
 
 
+            <!-- ================================= -->
+            <!-- KETERANGAN -->
+            <!-- ================================= -->
+
             <div class="col-12">
 
-                <label class="form-label">
+                <label
+                    for="keterangan"
+                    class="form-label"
+                >
                     Keterangan
+                    <span class="text-danger">*</span>
                 </label>
 
                 <input
                     type="text"
+                    id="keterangan"
                     name="keterangan"
-                    class="form-control custom-input"
+                    class="form-control custom-input {% if errors.get('keterangan') %}is-invalid{% endif %}"
                     placeholder="Contoh: Biaya transportasi"
-                    value="{{ request.form.get('keterangan', pengeluaran.keterangan if pengeluaran else '') }}"
+                    value="{{ form_data.get('keterangan', pengeluaran.keterangan if pengeluaran else '') }}"
                     maxlength="150"
                     required
                 >
 
+                {% if errors.get('keterangan') %}
+
+                    <small class="field-error">
+                        {{ errors.get('keterangan') }}
+                    </small>
+
+                {% endif %}
+
             </div>
 
 
+            <!-- ================================= -->
+            <!-- NOMINAL -->
+            <!-- ================================= -->
+
             <div class="col-md-6">
 
-                <label class="form-label">
+                <label
+                    for="nominal"
+                    class="form-label"
+                >
                     Nominal Pengeluaran (Rp)
+                    <span class="text-danger">*</span>
                 </label>
 
                 <div class="input-group">
 
-                    <span class="input-group-text">Rp</span>
+                    <span class="input-group-text">
+                        Rp
+                    </span>
 
                     <input
                         type="number"
+                        id="nominal"
                         name="nominal"
-                        class="form-control custom-input"
+                        class="form-control custom-input {% if errors.get('nominal') %}is-invalid{% endif %}"
                         placeholder="Contoh: 50000"
-                        value="{{ request.form.get('nominal', pengeluaran.nominal if pengeluaran else '') }}"
+                        value="{{ form_data.get('nominal', pengeluaran.nominal if pengeluaran else '') }}"
                         min="0.01"
                         step="0.01"
                         required
@@ -137,78 +279,137 @@
 
                 </div>
 
+                {% if errors.get('nominal') %}
+
+                    <small class="field-error">
+                        {{ errors.get('nominal') }}
+                    </small>
+
+                {% endif %}
+
             </div>
 
 
+            <!-- ================================= -->
+            <!-- METODE PEMBAYARAN -->
+            <!-- ================================= -->
+
             <div class="col-md-6">
 
-                <label class="form-label">
+                <label
+                    for="metode_pembayaran"
+                    class="form-label"
+                >
                     Metode Pembayaran
                 </label>
 
-                {% set metode_selected = request.form.get('metode_pembayaran', pengeluaran.metode_pembayaran if pengeluaran else 'tunai') %}
+                {% set metode_selected = form_data.get(
+                    'metode_pembayaran',
+                    pengeluaran.metode_pembayaran if pengeluaran else 'tunai'
+                ) %}
+
 
                 <select
+                    id="metode_pembayaran"
                     name="metode_pembayaran"
-                    class="form-select custom-input"
+                    class="form-select custom-input {% if errors.get('metode_pembayaran') %}is-invalid{% endif %}"
                 >
 
                     {% for metode in metode_list %}
 
-                    <option
-                        value="{{ metode }}"
-                        {% if metode_selected == metode %}selected{% endif %}
-                    >
-                        {{ metode | title }}
-                    </option>
+                        <option
+                            value="{{ metode }}"
+                            {% if metode_selected == metode %}selected{% endif %}
+                        >
+                            {{ metode | title }}
+                        </option>
 
                     {% endfor %}
 
                 </select>
 
+                {% if errors.get('metode_pembayaran') %}
+
+                    <small class="field-error">
+                        {{ errors.get('metode_pembayaran') }}
+                    </small>
+
+                {% endif %}
+
             </div>
 
 
+            <!-- ================================= -->
+            <!-- CATATAN -->
+            <!-- ================================= -->
+
             <div class="col-12">
 
-                <label class="form-label">
+                <label
+                    for="catatan"
+                    class="form-label"
+                >
                     Catatan (Opsional)
                 </label>
 
                 <textarea
+                    id="catatan"
                     name="catatan"
-                    class="form-control custom-input"
+                    class="form-control custom-input {% if errors.get('catatan') %}is-invalid{% endif %}"
                     rows="3"
                     maxlength="500"
                     placeholder="Tambahkan catatan..."
-                >{{ request.form.get('catatan', pengeluaran.catatan if pengeluaran else '') }}</textarea>
+                >{{ form_data.get('catatan', pengeluaran.catatan if pengeluaran else '') }}</textarea>
+
+                {% if errors.get('catatan') %}
+
+                    <small class="field-error">
+                        {{ errors.get('catatan') }}
+                    </small>
+
+                {% endif %}
 
             </div>
 
         </div>
 
+
+        <!-- ================================= -->
+        <!-- INFORMASI -->
+        <!-- ================================= -->
 
         <div class="form-information mt-4">
 
             <i class="bi bi-info-circle"></i>
 
             <span>
+
                 Masukkan hanya pengeluaran di luar biaya produksi
                 yang sudah diperhitungkan dalam HPP, agar laba tidak
                 dikurangi dengan biaya yang sama dua kali.
+
             </span>
 
         </div>
 
 
+        <!-- ================================= -->
+        <!-- TOMBOL AKSI -->
+        <!-- ================================= -->
+
         <div class="form-actions">
 
-            <a href="{{ url_for('pengeluaran.index') }}"
-               class="btn btn-cancel">
+            <a
+                href="{{ url_for('pengeluaran.index') }}"
+                class="btn btn-cancel"
+            >
                 Batal
             </a>
 
-            <button type="submit" class="btn btn-add">
+            <button
+                type="submit"
+                class="btn btn-add"
+            >
 
                 <i class="bi bi-check-lg"></i>
 

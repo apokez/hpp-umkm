@@ -1,4 +1,3 @@
-
 from datetime import datetime, timedelta
 import re
 
@@ -29,9 +28,6 @@ from app.services.otp_service import (
 from app.services.email_service import send_otp_email
 
 
-# ==========================================
-# PROFILE BLUEPRINT
-# ==========================================
 
 profile_bp = Blueprint(
     "profile",
@@ -40,9 +36,14 @@ profile_bp = Blueprint(
 )
 
 
-# ==========================================
-# HELPER: OTP PERUBAHAN EMAIL TERBARU
-# ==========================================
+
+class FieldValidationError(ValueError):
+
+    def __init__(self, field, message):
+        self.field = field
+        super().__init__(message)
+
+
 
 def get_latest_change_email_verification(user_id):
 
@@ -59,9 +60,40 @@ def get_latest_change_email_verification(user_id):
     )
 
 
-# ==========================================
-# HALAMAN PROFIL
-# ==========================================
+
+def render_profile(form_data=None, errors=None):
+
+    latest = get_latest_change_email_verification(
+        current_user.id
+    )
+
+    pending_email = None
+
+    if latest:
+
+        email_lama = (
+            current_user.email or ""
+        ).strip().lower()
+
+        if latest.email.lower() != email_lama:
+
+            pending_email = latest.email
+
+    return render_template(
+        "profile/index.html",
+
+        pending_email=pending_email,
+
+        form_data=(
+            form_data
+            if form_data is not None
+            else request.form
+        ),
+
+        errors=errors or {}
+    )
+
+
 
 @profile_bp.route("/", methods=["GET", "POST"])
 @login_required
@@ -86,41 +118,36 @@ def index():
 
         try:
 
-            # ==================================
-            # 1. VALIDASI NAMA LENGKAP
-            # ==================================
 
             if not nama_lengkap:
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "nama_lengkap",
                     "Nama lengkap wajib diisi."
                 )
 
             if len(nama_lengkap) > 100:
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "nama_lengkap",
                     "Nama lengkap maksimal 100 karakter."
                 )
 
 
-            # ==================================
-            # 2. VALIDASI NAMA USAHA
-            # ==================================
 
             if len(nama_usaha) > 150:
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "nama_usaha",
                     "Nama usaha maksimal 150 karakter."
                 )
 
 
-            # ==================================
-            # 3. VALIDASI EMAIL
-            # ==================================
 
             if not email:
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "email",
                     "Alamat email wajib diisi karena digunakan untuk login."
                 )
 
@@ -132,14 +159,12 @@ def index():
                 )
             ):
 
-                raise ValueError(
+                raise FieldValidationError(
+                    "email",
                     "Format email tidak valid."
                 )
 
 
-            # ==================================
-            # 4. CEK APAKAH EMAIL BERUBAH
-            # ==================================
 
             email_lama = (
                 current_user.email or ""
@@ -150,13 +175,9 @@ def index():
             now = datetime.utcnow()
 
 
-            # ==================================
-            # 5. CEK EMAIL JIKA ADA PERUBAHAN
-            # ==================================
 
             if email_berubah:
 
-                # Periksa email yang sudah digunakan akun lain.
 
                 email_duplikat = (
                     User.query
@@ -169,13 +190,12 @@ def index():
 
                 if email_duplikat:
 
-                    raise ValueError(
+                    raise FieldValidationError(
+                        "email",
                         "Email sudah digunakan oleh akun lain."
                     )
 
 
-                # Periksa apakah email sedang menunggu
-                # verifikasi oleh akun pengguna lain.
 
                 email_sedang_diproses = (
                     EmailVerification.query
@@ -191,14 +211,12 @@ def index():
 
                 if email_sedang_diproses:
 
-                    raise ValueError(
+                    raise FieldValidationError(
+                        "email",
                         "Email tersebut sedang dalam proses verifikasi oleh akun lain."
                     )
 
 
-            # ==================================
-            # 6. PERBARUI NAMA DAN NAMA USAHA
-            # ==================================
 
             current_user.nama_lengkap = nama_lengkap
 
@@ -207,9 +225,6 @@ def index():
             )
 
 
-            # ==================================
-            # 7. JIKA EMAIL TIDAK BERUBAH
-            # ==================================
 
             if not email_berubah:
 
@@ -225,16 +240,11 @@ def index():
                 )
 
 
-            # ==================================
-            # 8. CEK PERMINTAAN OTP SEBELUMNYA
-            # ==================================
 
             latest = get_latest_change_email_verification(
                 current_user.id
             )
 
-            # Jika pengguna sedang memverifikasi
-            # email yang sama, lanjutkan proses sebelumnya.
 
             if (
                 latest
@@ -255,9 +265,6 @@ def index():
                 )
 
 
-            # ==================================
-            # 9. NONAKTIFKAN OTP SEBELUMNYA
-            # ==================================
 
             EmailVerification.query.filter(
                 EmailVerification.user_id == current_user.id,
@@ -271,9 +278,6 @@ def index():
             )
 
 
-            # ==================================
-            # 10. BUAT OTP BARU
-            # ==================================
 
             code = generate_otp()
 
@@ -311,15 +315,10 @@ def index():
 
             db.session.add(verification)
 
-            # Simpan nama, nama usaha, serta permintaan OTP.
-            # Email utama akun BELUM diubah.
 
             db.session.commit()
 
 
-            # ==================================
-            # 11. KIRIM OTP KE EMAIL BARU
-            # ==================================
 
             try:
 
@@ -351,9 +350,6 @@ def index():
                 )
 
 
-            # ==================================
-            # 12. BERHASIL MEMINTA VERIFIKASI
-            # ==================================
 
             flash(
                 "Informasi profil berhasil diperbarui. Kode OTP telah dikirim ke email baru.",
@@ -367,24 +363,47 @@ def index():
             )
 
 
+
+        except FieldValidationError as e:
+
+            db.session.rollback()
+
+            return render_profile(
+                form_data=request.form,
+
+                errors={
+                    e.field: str(e)
+                }
+            )
+
+
+
         except ValueError as e:
 
             db.session.rollback()
 
-            flash(
-                str(e),
-                "danger"
+            return render_profile(
+                form_data=request.form,
+
+                errors={
+                    "_form": str(e)
+                }
             )
+
 
 
         except IntegrityError:
 
             db.session.rollback()
 
-            flash(
-                "Email sudah digunakan oleh akun lain atau terjadi konflik data.",
-                "danger"
+            return render_profile(
+                form_data=request.form,
+
+                errors={
+                    "email": "Email sudah digunakan oleh akun lain atau terjadi konflik data."
+                }
             )
+
 
 
         except Exception:
@@ -395,34 +414,14 @@ def index():
                 "Terjadi kesalahan ketika memperbarui profil."
             )
 
-            flash(
-                "Terjadi kesalahan saat memperbarui profil. Silakan coba kembali.",
-                "danger"
+            return render_profile(
+                form_data=request.form,
+
+                errors={
+                    "_form": "Terjadi kesalahan saat memperbarui profil. Silakan coba kembali."
+                }
             )
 
 
-    # ==========================================
-    # AMBIL EMAIL YANG MENUNGGU VERIFIKASI
-    # ==========================================
 
-    latest = get_latest_change_email_verification(
-        current_user.id
-    )
-
-    pending_email = None
-
-    if latest:
-
-        email_lama = (
-            current_user.email or ""
-        ).strip().lower()
-
-        if latest.email.lower() != email_lama:
-
-            pending_email = latest.email
-
-
-    return render_template(
-        "profile/index.html",
-        pending_email=pending_email
-    )
+    return render_profile()
