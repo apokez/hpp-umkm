@@ -236,6 +236,17 @@ body.auth-body:not(.auth-login-page) .auth-submit-button:hover {
     transform: translateY(1px);
 }
 
+@media (min-width: 992px) {
+    body.auth-body:not(.auth-login-page) .auth-form-container:has(#konfirmasi_password) .auth-form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body.auth-body:not(.auth-login-page) .auth-form-container:has(#konfirmasi_password) .auth-submit-button {
+        grid-column: 1 / -1;
+    }
+}
+
 body.auth-body:not(.auth-login-page) .auth-verification-icon {
     border-radius: 14px;
     background: var(--minimal-blue-soft);
