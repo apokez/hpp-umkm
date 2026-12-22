@@ -6,17 +6,17 @@
 {% block extra_css %}
 <style>
 
-/*
-   PRODUCTION FORM
-   CLEAN & MINIMALIST DESIGN
-*/
+
+
+
+
 
 .production-form-page {
     width: 100%;
     max-width: 100%;
 }
 
-/* PAGE HEADER */
+
 
 .production-form-page .page-header {
     display: flex;
@@ -47,7 +47,7 @@
     margin: 7px 0 0;
 }
 
-/* BACK BUTTON */
+
 
 .production-form-page .btn-back {
     display: inline-flex;
@@ -71,7 +71,7 @@
     border-color: #bfdbfe;
 }
 
-/* MAIN FORM CARD */
+
 
 .production-form-page .form-card {
     width: 100%;
@@ -83,7 +83,7 @@
     box-shadow: 0 4px 18px rgba(30, 55, 90, 0.04);
 }
 
-/* SECTION HEADER */
+
 
 .production-form-page .form-section-title {
     display: flex;
@@ -126,7 +126,7 @@
     margin: 0;
 }
 
-/* FORM LABEL */
+
 
 .production-form-page .form-label {
     display: block;
@@ -140,7 +140,7 @@
     margin-left: 2px;
 }
 
-/* INPUT */
+
 
 .production-form-page .custom-input {
     width: 100%;
@@ -177,7 +177,7 @@
     cursor: pointer;
 }
 
-/* VALIDASI PER KOLOM */
+
 
 .production-form-page .custom-input.is-invalid {
     border-color: #dc3545;
@@ -197,7 +197,7 @@
     margin-top: 7px;
 }
 
-/* ERROR SUMMARY */
+
 
 .production-form-page .form-error-summary {
     padding: 12px 14px;
@@ -210,7 +210,7 @@
     line-height: 1.5;
 }
 
-/* FORM TEXT */
+
 
 .production-form-page .form-text {
     display: block;
@@ -220,7 +220,7 @@
     margin-top: 7px;
 }
 
-/* MATERIAL ROWS */
+
 
 .production-form-page .material-list {
     display: flex;
@@ -287,7 +287,7 @@
     border-color: #dc2626;
 }
 
-/* AVERAGE PRICE PREVIEW */
+
 
 .production-form-page .material-cost-preview {
     display: flex;
@@ -312,7 +312,7 @@
     font-weight: 750;
 }
 
-/* ADD MATERIAL BUTTON */
+
 
 .production-form-page .btn-add-material {
     display: inline-flex;
@@ -336,7 +336,7 @@
     border-color: #2563eb;
 }
 
-/* EMPTY STATE */
+
 
 .production-form-page .empty-material {
     padding: 22px;
@@ -348,7 +348,7 @@
     font-size: 0.82rem;
 }
 
-/* COST INPUT GROUP */
+
 
 .production-form-page .price-input-group {
     display: flex;
@@ -383,7 +383,7 @@
     border-color: #dc3545;
 }
 
-/* INFORMATION NOTE */
+
 
 .production-form-page .form-information {
     display: flex;
@@ -406,7 +406,7 @@
     margin-top: 2px;
 }
 
-/* FORM ACTIONS */
+
 
 .production-form-page .form-actions {
     display: flex;
@@ -459,7 +459,7 @@
     box-shadow: 0 4px 12px rgba(37, 99, 235, 0.18);
 }
 
-/* EMPTY INVENTORY */
+
 
 .production-form-page .empty-inventory-card {
     max-width: 700px;
@@ -514,7 +514,7 @@
     text-decoration: none;
 }
 
-/* RESPONSIVE */
+
 
 @media (max-width: 767.98px) {
 
@@ -621,7 +621,7 @@
 
 <div class="production-form-page">
 
-    <!-- PAGE HEADER -->
+
 
     <div class="page-header">
 
@@ -654,7 +654,7 @@
 
     {% if not bahan_list %}
 
-        <!-- EMPTY INVENTORY -->
+
 
         <div class="empty-inventory-card">
 
@@ -685,7 +685,7 @@
     {% else %}
 
 
-        <!-- MAIN FORM -->
+
 
         <div class="content-card form-card">
 
@@ -711,7 +711,7 @@
                 {% endif %}
 
 
-                <!-- INFORMASI PRODUKSI -->
+
 
                 <div class="form-section-title">
 
@@ -734,7 +734,7 @@
 
                 <div class="row g-3">
 
-                    <!-- NAMA PRODUK -->
+
 
                     <div class="col-md-6">
 
@@ -774,7 +774,7 @@
                     </div>
 
 
-                    <!-- JUMLAH HASIL -->
+
 
                     <div class="col-md-3">
 
@@ -816,7 +816,7 @@
                     </div>
 
 
-                    <!-- SATUAN PRODUK -->
+
 
                     <div class="col-md-3">
 
@@ -887,7 +887,7 @@
                 </div>
 
 
-                <!-- BAHAN YANG DIGUNAKAN -->
+
 
                 <div class="form-section-title">
 
@@ -908,18 +908,18 @@
                 </div>
 
 
-                <!-- MATERIAL ROW CONTAINER -->
+
 
                 <div
                     id="materialRows"
                     class="material-list"
                 >
 
-                    {#
-                        Mengambil kembali seluruh baris yang dikirim.
-                        Dengan demikian, semua baris tetap tampil
-                        saat validasi gagal.
-                    #}
+
+
+
+
+
 
                     {% set bahan_values = form_data.getlist('bahan_id[]') %}
                     {% set jumlah_values = form_data.getlist('jumlah[]') %}
@@ -957,7 +957,7 @@
                         ) %}
 
 
-                        {# Mencari satuan dasar bahan yang dipilih #}
+
 
                         {% set material_info = namespace(
                             found=false,
@@ -1003,7 +1003,7 @@
 
                             <div class="row g-3">
 
-                                <!-- NAMA BAHAN -->
+
 
                                 <div class="col-md-5">
 
@@ -1069,7 +1069,7 @@
                                 </div>
 
 
-                                <!-- JUMLAH DIGUNAKAN -->
+
 
                                 <div class="col-md-3">
 
@@ -1104,7 +1104,7 @@
                                 </div>
 
 
-                                <!-- SATUAN -->
+
 
                                 <div class="col-md-4">
 
@@ -1199,7 +1199,7 @@
                             </div>
 
 
-                            <!-- AVERAGE PRICE -->
+
 
                             <div class="material-cost-preview">
 
@@ -1246,7 +1246,7 @@
                 </div>
 
 
-                <!-- ADD MATERIAL -->
+
 
                 <button
                     type="button"
@@ -1260,7 +1260,7 @@
                 </button>
 
 
-                <!-- BIAYA TAMBAHAN -->
+
 
                 <div class="form-section-title">
 
@@ -1283,7 +1283,7 @@
 
                 <div class="row g-3">
 
-                    <!-- BIAYA TENAGA KERJA -->
+
 
                     <div class="col-md-6">
 
@@ -1331,7 +1331,7 @@
                     </div>
 
 
-                    <!-- BIAYA OVERHEAD -->
+
 
                     <div class="col-md-6">
 
@@ -1381,7 +1381,7 @@
                 </div>
 
 
-                <!-- INFORMATION NOTE -->
+
 
                 <div class="form-information">
 
@@ -1400,7 +1400,7 @@
                 </div>
 
 
-                <!-- FORM ACTIONS -->
+
 
                 <div class="form-actions">
 
@@ -1428,7 +1428,7 @@
         </div>
 
 
-        <!-- TEMPLATE BARIS BAHAN UNTUK JAVASCRIPT -->
+
 
         <template id="materialTemplate">
 
@@ -1456,7 +1456,7 @@
 
                 <div class="row g-3">
 
-                    <!-- NAMA BAHAN -->
+
 
                     <div class="col-md-5">
 
@@ -1497,7 +1497,7 @@
                     </div>
 
 
-                    <!-- JUMLAH DIGUNAKAN -->
+
 
                     <div class="col-md-3">
 
@@ -1519,7 +1519,7 @@
                     </div>
 
 
-                    <!-- SATUAN -->
+
 
                     <div class="col-md-4">
 
@@ -1545,7 +1545,7 @@
                 </div>
 
 
-                <!-- AVERAGE PRICE -->
+
 
                 <div class="material-cost-preview">
 
@@ -1579,16 +1579,16 @@ document.addEventListener("DOMContentLoaded", function () {
     const addButton = document.getElementById("addMaterial");
     const template = document.getElementById("materialTemplate");
 
-    // Berhenti jika form bahan baku tidak tersedia.
+
 
     if (!container || !addButton || !template) {
         return;
     }
 
 
-    // =========================================
-    // PILIHAN SATUAN BAHAN BAKU
-    // =========================================
+
+
+
 
     const units = {
 
@@ -1609,9 +1609,9 @@ document.addEventListener("DOMContentLoaded", function () {
     };
 
 
-    // =========================================
-    // FORMAT RUPIAH
-    // =========================================
+
+
+
 
     function formatRupiah(value) {
 
@@ -1624,9 +1624,9 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    // =========================================
-    // UPDATE NOMOR BARIS BAHAN
-    // =========================================
+
+
+
 
     function updateNumbering() {
 
@@ -1644,9 +1644,9 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    // =========================================
-    // UPDATE PILIHAN SATUAN
-    // =========================================
+
+
+
 
     function updateUnit(row, preferredValue = null) {
 
@@ -1659,7 +1659,7 @@ document.addEventListener("DOMContentLoaded", function () {
             ? preferredValue
             : unitSelect.value;
 
-        // Kosongkan pilihan sebelumnya.
+
 
         unitSelect.innerHTML = "";
 
@@ -1708,8 +1708,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         });
 
-        // Apabila satuan lama tidak cocok dengan bahan yang baru,
-        // pilih satuan pertama yang sesuai.
+
+
 
         if (!currentUnitValid && unitSelect.options.length > 0) {
 
@@ -1722,9 +1722,9 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    // =========================================
-    // UPDATE HARGA RATA-RATA
-    // =========================================
+
+
+
 
     function updateAverage(row) {
 
@@ -1758,9 +1758,9 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    // =========================================
-    // HAPUS PESAN ERROR PADA KOLOM
-    // =========================================
+
+
+
 
     function clearFieldError(field) {
 
@@ -1781,9 +1781,9 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    // =========================================
-    // HUBUNGKAN EVENT SETIAP BARIS
-    // =========================================
+
+
+
 
     function bindRow(row) {
 
@@ -1796,7 +1796,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const jumlahInput = row.querySelector('input[name="jumlah[]"]');
 
 
-        // Ketika bahan dipilih atau diubah.
+
 
         materialSelect.addEventListener("change", function () {
 
@@ -1807,7 +1807,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
 
-        // Ketika jumlah diubah.
+
 
         jumlahInput.addEventListener("input", function () {
 
@@ -1816,7 +1816,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
 
-        // Ketika satuan diubah.
+
 
         unitSelect.addEventListener("change", function () {
 
@@ -1825,7 +1825,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
 
-        // Ketika tombol hapus ditekan.
+
 
         removeButton.addEventListener("click", function () {
 
@@ -1833,9 +1833,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
             updateNumbering();
 
-            // Indeks bahan berubah ketika sebuah baris dihapus.
-            // Bersihkan pesan error lama agar tidak tertukar
-            // dengan baris yang baru.
+
+
+
 
             container.querySelectorAll(".material-row").forEach(
                 function (remainingRow) {
@@ -1854,17 +1854,17 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
 
-        // Perbarui satuan dan harga.
-        // Nilai satuan yang masih valid tetap dipertahankan.
+
+
 
         updateUnit(row, unitSelect.value);
 
     }
 
 
-    // =========================================
-    // TAMBAH BARIS BAHAN
-    // =========================================
+
+
+
 
     function addRow() {
 
@@ -1881,9 +1881,9 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    // =========================================
-    // HUBUNGKAN BARIS YANG SUDAH ADA
-    // =========================================
+
+
+
 
     container.querySelectorAll(".material-row").forEach(
         function (row) {
@@ -1896,9 +1896,9 @@ document.addEventListener("DOMContentLoaded", function () {
     updateNumbering();
 
 
-    // =========================================
-    // EVENT TOMBOL TAMBAH BAHAN
-    // =========================================
+
+
+
 
     addButton.addEventListener("click", function () {
 

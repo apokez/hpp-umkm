@@ -6,16 +6,16 @@
 {% block content %}
 
 <style>
-/* 
-   PENGELUARAN - RESPONSIVE INDEX
- */
+
+
+
 
 .expense-index-page {
     width: 100%;
     min-width: 0;
 }
 
-/* HEADER */
+
 
 .expense-index-page .page-header {
     display: flex;
@@ -43,7 +43,7 @@
     white-space: nowrap;
 }
 
-/* SUMMARY */
+
 
 .expense-index-page .expense-stats {
     display: grid;
@@ -60,7 +60,7 @@
     overflow-wrap: anywhere;
 }
 
-/* TOOLBAR */
+
 
 .expense-index-page .expense-toolbar {
     display: flex;
@@ -80,7 +80,7 @@
     color: #718096;
 }
 
-/* SEARCH */
+
 
 .expense-index-page .search-form {
     display: flex;
@@ -116,7 +116,7 @@
     justify-content: center;
 }
 
-/* DESKTOP TABLE */
+
 
 .expense-index-page .desktop-expense-table {
     display: block;
@@ -126,7 +126,7 @@
     min-width: 850px;
 }
 
-/* MOBILE CARD */
+
 
 .expense-index-page .mobile-expense-list {
     display: none;
@@ -141,7 +141,7 @@
     box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
 }
 
-/* CARD HEADER */
+
 
 .expense-index-page .expense-card-header {
     display: flex;
@@ -173,7 +173,7 @@
     white-space: nowrap;
 }
 
-/* KETERANGAN */
+
 
 .expense-index-page .expense-description {
     color: #1e293b;
@@ -184,7 +184,7 @@
     margin-bottom: 14px;
 }
 
-/* DETAIL */
+
 
 .expense-index-page .expense-details {
     display: grid;
@@ -214,7 +214,7 @@
     overflow-wrap: anywhere;
 }
 
-/* TOTAL DAN AKSI */
+
 
 .expense-index-page .expense-card-footer {
     display: flex;
@@ -260,7 +260,7 @@
     font-size: 15px;
 }
 
-/* EMPTY STATE */
+
 
 .expense-index-page .mobile-empty-state {
     text-align: center;
@@ -288,9 +288,9 @@
     margin-bottom: 0;
 }
 
-/* 
-   MOBILE RESPONSIVE
- */
+
+
+
 
 @media (max-width: 767.98px) {
 
@@ -426,9 +426,9 @@
 
 <div class="expense-index-page">
 
-    <!-- 
-         HEADER
-     -->
+
+
+
 
     <div class="page-header">
 
@@ -453,13 +453,13 @@
     </div>
 
 
-    <!-- 
-         RINGKASAN
-     -->
+
+
+
 
     <div class="expense-stats">
 
-        <!-- JUMLAH TRANSAKSI -->
+
 
         <div class="stat-card">
 
@@ -482,7 +482,7 @@
         </div>
 
 
-        <!-- TOTAL PENGELUARAN -->
+
 
         <div class="stat-card">
 
@@ -509,14 +509,14 @@
     </div>
 
 
-    <!-- 
-         DAFTAR PENGELUARAN
-     -->
+
+
+
 
     <div class="content-card material-card">
 
 
-        <!-- TOOLBAR -->
+
 
         <div class="expense-toolbar">
 
@@ -529,7 +529,7 @@
             </div>
 
 
-            <!-- PENCARIAN -->
+
 
             <form method="GET"
                   action="{{ url_for('pengeluaran.index') }}"
@@ -574,9 +574,9 @@
         </div>
 
 
-        <!-- 
-             DESKTOP VIEW - TABLE
-         -->
+
+
+
 
         <div class="desktop-expense-table">
 
@@ -641,7 +641,7 @@
                             </td>
 
 
-                            <!-- AKSI -->
+
 
                             <td>
 
@@ -716,9 +716,9 @@
         </div>
 
 
-        <!-- 
-             MOBILE VIEW - CARD LIST
-         -->
+
+
+
 
         <div class="mobile-expense-list">
 
@@ -727,7 +727,7 @@
             <div class="expense-mobile-card">
 
 
-                <!-- KATEGORI DAN TANGGAL -->
+
 
                 <div class="expense-card-header">
 
@@ -751,14 +751,14 @@
                 </div>
 
 
-                <!-- KETERANGAN -->
+
 
                 <div class="expense-description">
                     {{ item.keterangan }}
                 </div>
 
 
-                <!-- DETAIL PENGELUARAN -->
+
 
                 <div class="expense-details">
 
@@ -792,7 +792,7 @@
                 </div>
 
 
-                <!-- TOTAL DAN AKSI -->
+
 
                 <div class="expense-card-footer">
 
@@ -811,7 +811,7 @@
 
                     <div class="expense-card-actions">
 
-                        <!-- EDIT -->
+
 
                         <a
                             href="{{ url_for('pengeluaran.edit', id=item.id) }}"
@@ -825,7 +825,7 @@
                         </a>
 
 
-                        <!-- HAPUS -->
+
 
                         <form
                             method="POST"
@@ -855,7 +855,7 @@
 
             {% else %}
 
-            <!-- EMPTY STATE MOBILE -->
+
 
             <div class="mobile-empty-state">
 

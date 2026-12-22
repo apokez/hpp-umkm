@@ -9,13 +9,13 @@
     or endpoint.startswith('profile.')
 %}
 
-<!-- 
-     MOBILE BOTTOM NAVIGATION
- -->
+
+
+
 
 <nav class="mobile-bottom-nav" aria-label="Navigasi utama">
 
-    <!-- DASHBOARD -->
+
     <a
         href="{{ url_for('dashboard.index') }}"
         class="mobile-nav-item {% if endpoint == 'dashboard.index' %}active{% endif %}"
@@ -29,7 +29,7 @@
     </a>
 
 
-    <!-- BAHAN BAKU -->
+
     <a
         href="{{ url_for('bahan_baku.index') }}"
         class="mobile-nav-item {% if endpoint.startswith('bahan_baku.') %}active{% endif %}"
@@ -43,7 +43,7 @@
     </a>
 
 
-    <!-- PEMBELIAN -->
+
     <a
         href="{{ url_for('pembelian.index') }}"
         class="mobile-nav-item {% if endpoint.startswith('pembelian.') %}active{% endif %}"
@@ -57,7 +57,7 @@
     </a>
 
 
-    <!-- PRODUKSI -->
+
     <a
         href="{{ url_for('produksi.index') }}"
         class="mobile-nav-item {% if endpoint.startswith('produksi.') %}active{% endif %}"
@@ -71,7 +71,7 @@
     </a>
 
 
-    <!-- LAINNYA -->
+
     <button
         type="button"
         class="mobile-nav-item mobile-more-toggle {% if is_more_active %}active{% endif %}"
@@ -89,9 +89,9 @@
 </nav>
 
 
-<!-- 
-     BACKDROP MENU LAINNYA
- -->
+
+
+
 
 <div
     class="mobile-more-backdrop"
@@ -100,9 +100,9 @@
 ></div>
 
 
-<!-- 
-     PANEL MENU LAINNYA
- -->
+
+
+
 
 <div
     class="mobile-more-panel"
@@ -110,7 +110,7 @@
     aria-hidden="true"
 >
 
-    <!-- PANEL HEADER -->
+
 
     <div class="mobile-more-header">
 
@@ -140,11 +140,11 @@
     </div>
 
 
-    <!-- PANEL MENU GRID -->
+
 
     <div class="mobile-more-grid">
 
-        <!-- PRODUK -->
+
 
         <a
             href="{{ url_for('produk.index') }}"
@@ -163,7 +163,7 @@
         </a>
 
 
-        <!-- PENJUALAN -->
+
 
         <a
             href="{{ url_for('penjualan.index') }}"
@@ -182,7 +182,7 @@
         </a>
 
 
-        <!-- PENGELUARAN -->
+
 
         <a
             href="{{ url_for('pengeluaran.index') }}"
@@ -201,7 +201,7 @@
         </a>
 
 
-        <!-- LAPORAN -->
+
 
         <a
             href="{{ url_for('laporan.index') }}"
@@ -220,7 +220,7 @@
         </a>
 
 
-        <!-- PROFIL -->
+
 
         <a
             href="{{ url_for('profile.index') }}"
@@ -241,7 +241,7 @@
     </div>
 
 
-    <!-- PANEL FOOTER -->
+
 
     <div class="mobile-more-footer">
 
@@ -259,7 +259,7 @@
         </div>
 
 
-        <!-- LOGOUT -->
+
 
         <form
             action="{{ url_for('auth.logout') }}"

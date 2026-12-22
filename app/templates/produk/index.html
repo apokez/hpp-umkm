@@ -7,9 +7,9 @@
 
 <div class="product-index-page">
 
-    <!-- 
-         PAGE HEADER
-     -->
+
+
+
 
     <div class="page-header">
 
@@ -34,13 +34,13 @@
     </div>
 
 
-    <!-- 
-         RINGKASAN PRODUK
-     -->
+
+
+
 
     <div class="stats-grid product-stats">
 
-        <!-- TOTAL PRODUK -->
+
 
         <div class="stat-card">
 
@@ -63,7 +63,7 @@
         </div>
 
 
-        <!-- PRODUK AKTIF -->
+
 
         <div class="stat-card">
 
@@ -86,7 +86,7 @@
         </div>
 
 
-        <!-- PRODUK NONAKTIF -->
+
 
         <div class="stat-card">
 
@@ -111,13 +111,13 @@
     </div>
 
 
-    <!-- 
-         DAFTAR PRODUK
-     -->
+
+
+
 
     <div class="content-card material-card">
 
-        <!-- TOOLBAR -->
+
 
         <div class="product-toolbar">
 
@@ -130,7 +130,7 @@
             </div>
 
 
-            <!-- PENCARIAN -->
+
 
             <form
                 method="GET"
@@ -177,9 +177,9 @@
         {% if produk_list %}
 
 
-        <!-- 
-             DESKTOP VIEW - TABLE
-         -->
+
+
+
 
         <div class="product-desktop-view">
 
@@ -208,14 +208,14 @@
 
                         <tr>
 
-                            <!-- NOMOR -->
+
 
                             <td>
                                 {{ loop.index }}
                             </td>
 
 
-                            <!-- KODE -->
+
 
                             <td>
 
@@ -226,7 +226,7 @@
                             </td>
 
 
-                            <!-- NAMA -->
+
 
                             <td>
 
@@ -237,7 +237,7 @@
                             </td>
 
 
-                            <!-- STOK -->
+
 
                             <td>
 
@@ -252,7 +252,7 @@
                             </td>
 
 
-                            <!-- HPP -->
+
 
                             <td>
 
@@ -263,7 +263,7 @@
                             </td>
 
 
-                            <!-- HARGA JUAL -->
+
 
                             <td>
 
@@ -284,7 +284,7 @@
                             </td>
 
 
-                            <!-- STATUS -->
+
 
                             <td>
 
@@ -323,9 +323,9 @@
         </div>
 
 
-        <!-- 
-             MOBILE VIEW - PRODUCT CARDS
-         -->
+
+
+
 
         <div class="product-mobile-view">
 
@@ -333,7 +333,7 @@
 
             <div class="product-mobile-card">
 
-                <!-- HEADER KARTU -->
+
 
                 <div class="product-mobile-header">
 
@@ -355,7 +355,7 @@
                     </div>
 
 
-                    <!-- STATUS -->
+
 
                     {% if not item.is_active %}
 
@@ -380,7 +380,7 @@
                 </div>
 
 
-                <!-- STOK -->
+
 
                 <div class="product-mobile-stock">
 
@@ -400,7 +400,7 @@
                 </div>
 
 
-                <!-- HARGA -->
+
 
                 <div class="product-mobile-prices">
 
@@ -447,9 +447,9 @@
         {% else %}
 
 
-        <!-- 
-             EMPTY STATE
-         -->
+
+
+
 
         <div class="empty-state product-empty">
 
@@ -502,7 +502,7 @@
         {% endif %}
 
 
-        <!-- FOOTER -->
+
 
         <div class="table-footer">
 
@@ -521,9 +521,9 @@
 
 <style>
 
-/* 
-   PRODUCT INDEX
- */
+
+
+
 
 .product-index-page {
     width: 100%;
@@ -531,9 +531,9 @@
 }
 
 
-/* 
-   PAGE HEADER
- */
+
+
+
 
 .product-index-page .page-header {
     display: flex;
@@ -562,9 +562,9 @@
 }
 
 
-/* 
-   SUMMARY
- */
+
+
+
 
 .product-index-page .product-stats {
     display: grid;
@@ -582,9 +582,9 @@
 }
 
 
-/* 
-   TOOLBAR
- */
+
+
+
 
 .product-index-page .product-toolbar {
     display: flex;
@@ -606,9 +606,9 @@
 }
 
 
-/* 
-   SEARCH
- */
+
+
+
 
 .product-index-page .search-form {
     display: flex;
@@ -645,9 +645,9 @@
 }
 
 
-/* 
-   DESKTOP TABLE
- */
+
+
+
 
 .product-index-page .product-desktop-view {
     display: block;
@@ -662,9 +662,9 @@
 }
 
 
-/* 
-   MOBILE PRODUCT CARD
- */
+
+
+
 
 .product-index-page .product-mobile-card {
     background: #ffffff;
@@ -676,7 +676,7 @@
 }
 
 
-/* HEADER KARTU */
+
 
 .product-index-page .product-mobile-header {
     display: flex;
@@ -726,9 +726,9 @@
 }
 
 
-/* 
-   STOK PRODUK
- */
+
+
+
 
 .product-index-page .product-mobile-stock {
     display: flex;
@@ -760,9 +760,9 @@
 }
 
 
-/* 
-   HARGA PRODUK
- */
+
+
+
 
 .product-index-page .product-mobile-prices {
     display: grid;
@@ -791,9 +791,9 @@
 }
 
 
-/* 
-   EMPTY STATE
- */
+
+
+
 
 .product-index-page .product-empty {
     padding: 45px 15px;
@@ -807,9 +807,9 @@
 }
 
 
-/* 
-   FOOTER
- */
+
+
+
 
 .product-index-page .table-footer {
     margin-top: 16px;
@@ -820,9 +820,9 @@
 }
 
 
-/* 
-   TABLET
- */
+
+
+
 
 @media (max-width: 991.98px) {
 
@@ -837,13 +837,13 @@
 }
 
 
-/* 
-   MOBILE
- */
+
+
+
 
 @media (max-width: 767.98px) {
 
-    /* HEADER */
+
 
     .product-index-page .page-header {
         flex-direction: column;
@@ -858,7 +858,7 @@
     }
 
 
-    /* SUMMARY */
+
 
     .product-index-page .product-stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -887,7 +887,7 @@
     }
 
 
-    /* TOOLBAR */
+
 
     .product-index-page .product-toolbar {
         flex-direction: column;
@@ -897,7 +897,7 @@
     }
 
 
-    /* SEARCH */
+
 
     .product-index-page .search-form {
         display: grid;
@@ -927,7 +927,7 @@
     }
 
 
-    /* DESKTOP TO MOBILE */
+
 
     .product-index-page .product-desktop-view {
         display: none;
@@ -938,7 +938,7 @@
     }
 
 
-    /* CARD */
+
 
     .product-index-page .product-mobile-card {
         padding: 14px;
@@ -950,7 +950,7 @@
     }
 
 
-    /* FOOTER */
+
 
     .product-index-page .table-footer {
         font-size: 11px;
@@ -959,9 +959,9 @@
 }
 
 
-/* 
-   SMALL MOBILE
- */
+
+
+
 
 @media (max-width: 380px) {
 

@@ -6,16 +6,16 @@
 {% block content %}
 
 <style>
-/* 
-   PENJUALAN - RESPONSIVE INDEX
- */
+
+
+
 
 .sales-index-page {
     width: 100%;
     min-width: 0;
 }
 
-/* HEADER */
+
 
 .sales-index-page .page-header {
     display: flex;
@@ -43,7 +43,7 @@
     white-space: nowrap;
 }
 
-/* SUMMARY */
+
 
 .sales-index-page .sales-stats {
     display: grid;
@@ -64,7 +64,7 @@
     overflow-wrap: anywhere;
 }
 
-/* TOOLBAR */
+
 
 .sales-index-page .sales-toolbar {
     display: flex;
@@ -84,7 +84,7 @@
     color: #718096;
 }
 
-/* SEARCH */
+
 
 .sales-index-page .search-form {
     display: flex;
@@ -120,7 +120,7 @@
     justify-content: center;
 }
 
-/* DESKTOP TABLE */
+
 
 .sales-index-page .desktop-sales-table {
     display: block;
@@ -138,7 +138,7 @@
     min-width: 120px;
 }
 
-/* MOBILE CARD */
+
 
 .sales-index-page .mobile-sales-list {
     display: none;
@@ -153,7 +153,7 @@
     box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
 }
 
-/* CARD HEADER */
+
 
 .sales-index-page .sales-card-header {
     display: flex;
@@ -186,7 +186,7 @@
     white-space: nowrap;
 }
 
-/* PRODUCT SECTION */
+
 
 .sales-index-page .sales-items {
     background: #f8fafc;
@@ -203,7 +203,7 @@
     margin-bottom: 10px;
 }
 
-/* INDIVIDUAL PRODUCT */
+
 
 .sales-index-page .sales-item {
     padding: 11px 0;
@@ -246,7 +246,7 @@
     font-weight: 700;
 }
 
-/* HPP AND PROFIT DETAILS */
+
 
 .sales-index-page .sales-item-details {
     display: grid;
@@ -273,7 +273,7 @@
     overflow-wrap: anywhere;
 }
 
-/* PROFIT COLOR */
+
 
 .sales-index-page .profit-positive {
     color: #16a34a !important;
@@ -283,7 +283,7 @@
     color: #dc2626 !important;
 }
 
-/* TRANSACTION FOOTER */
+
 
 .sales-index-page .sales-card-footer {
     display: flex;
@@ -307,7 +307,7 @@
     overflow-wrap: anywhere;
 }
 
-/* EMPTY STATE */
+
 
 .sales-index-page .mobile-empty-state {
     text-align: center;
@@ -335,7 +335,7 @@
     margin-bottom: 0;
 }
 
-/* FOOTER */
+
 
 .sales-index-page .table-footer {
     margin-top: 16px;
@@ -345,9 +345,9 @@
     font-size: 12px;
 }
 
-/* 
-   MOBILE RESPONSIVE
- */
+
+
+
 
 @media (max-width: 767.98px) {
 
@@ -486,9 +486,9 @@
 
 <div class="sales-index-page">
 
-    <!-- 
-         PAGE HEADER
-     -->
+
+
+
 
     <div class="page-header">
 
@@ -514,13 +514,13 @@
     </div>
 
 
-    <!-- 
-         RINGKASAN PENJUALAN
-     -->
+
+
+
 
     <div class="sales-stats">
 
-        <!-- JUMLAH TRANSAKSI -->
+
 
         <div class="stat-card">
 
@@ -543,7 +543,7 @@
         </div>
 
 
-        <!-- TOTAL PENJUALAN -->
+
 
         <div class="stat-card">
 
@@ -568,7 +568,7 @@
         </div>
 
 
-        <!-- LABA KOTOR -->
+
 
         <div class="stat-card">
 
@@ -595,14 +595,14 @@
     </div>
 
 
-    <!-- 
-         DAFTAR TRANSAKSI
-     -->
+
+
+
 
     <div class="content-card material-card">
 
 
-        <!-- TOOLBAR -->
+
 
         <div class="sales-toolbar">
 
@@ -617,7 +617,7 @@
             </div>
 
 
-            <!-- PENCARIAN -->
+
 
             <form
                 method="GET"
@@ -661,9 +661,9 @@
         </div>
 
 
-        <!-- 
-             DESKTOP VIEW - TABLE
-         -->
+
+
+
 
         <div class="desktop-sales-table">
 
@@ -699,14 +699,14 @@
 
                                 <tr>
 
-                                    <!-- NOMOR -->
+
 
                                     <td>
                                         {{ nomor.value }}
                                     </td>
 
 
-                                    <!-- NOMOR TRANSAKSI -->
+
 
                                     <td>
 
@@ -717,14 +717,14 @@
                                     </td>
 
 
-                                    <!-- TANGGAL -->
+
 
                                     <td>
                                         {{ item.tanggal.strftime('%d/%m/%Y') }}
                                     </td>
 
 
-                                    <!-- PRODUK -->
+
 
                                     <td>
 
@@ -735,7 +735,7 @@
                                     </td>
 
 
-                                    <!-- JUMLAH TERJUAL -->
+
 
                                     <td>
 
@@ -746,7 +746,7 @@
                                     </td>
 
 
-                                    <!-- TOTAL PENJUALAN -->
+
 
                                     <td>
 
@@ -757,14 +757,14 @@
                                     </td>
 
 
-                                    <!-- HPP TERJUAL -->
+
 
                                     <td>
                                         {{ detail.total_hpp | rupiah }}
                                     </td>
 
 
-                                    <!-- LABA KOTOR -->
+
 
                                     <td>
 
@@ -814,9 +814,9 @@
         </div>
 
 
-        <!-- 
-             MOBILE VIEW - CARD LIST
-         -->
+
+
+
 
         <div class="mobile-sales-list">
 
@@ -825,7 +825,7 @@
             <div class="sales-mobile-card">
 
 
-                <!-- NOMOR TRANSAKSI DAN TANGGAL -->
+
 
                 <div class="sales-card-header">
 
@@ -849,7 +849,7 @@
                 </div>
 
 
-                <!-- DAFTAR PRODUK -->
+
 
                 <div class="sales-items">
 
@@ -863,7 +863,7 @@
                     <div class="sales-item">
 
 
-                        <!-- NAMA DAN JUMLAH PRODUK -->
+
 
                         <div class="sales-item-top">
 
@@ -878,7 +878,7 @@
                         </div>
 
 
-                        <!-- HPP DAN LABA KOTOR -->
+
 
                         <div class="sales-item-details">
 
@@ -925,7 +925,7 @@
                 </div>
 
 
-                <!-- TOTAL PENJUALAN TRANSAKSI -->
+
 
                 <div class="sales-card-footer">
 
@@ -948,7 +948,7 @@
 
             {% else %}
 
-            <!-- EMPTY STATE MOBILE -->
+
 
             <div class="mobile-empty-state">
 
@@ -968,7 +968,7 @@
         </div>
 
 
-        <!-- FOOTER -->
+
 
         <div class="table-footer">
 

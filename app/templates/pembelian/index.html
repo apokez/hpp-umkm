@@ -6,16 +6,16 @@
 {% block content %}
 
 <style>
-/* 
-   RIWAYAT PEMBELIAN - RESPONSIVE
- */
+
+
+
 
 .purchase-index-page {
     width: 100%;
     min-width: 0;
 }
 
-/* HEADER */
+
 
 .purchase-index-page .page-header {
     display: flex;
@@ -43,7 +43,7 @@
     white-space: nowrap;
 }
 
-/* RINGKASAN */
+
 
 .purchase-index-page .purchase-stats {
     display: grid;
@@ -60,7 +60,7 @@
     overflow-wrap: anywhere;
 }
 
-/* TOOLBAR */
+
 
 .purchase-index-page .purchase-toolbar {
     display: flex;
@@ -114,7 +114,7 @@
     align-items: center;
 }
 
-/* DESKTOP TABLE */
+
 
 .purchase-index-page .desktop-purchase-table {
     display: block;
@@ -145,7 +145,7 @@
     margin-bottom: 0;
 }
 
-/* MOBILE CARD */
+
 
 .purchase-index-page .mobile-purchase-list {
     display: none;
@@ -160,7 +160,7 @@
     box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
 }
 
-/* CARD HEADER */
+
 
 .purchase-index-page .purchase-card-header {
     display: flex;
@@ -193,7 +193,7 @@
     white-space: nowrap;
 }
 
-/* DETAIL BARANG */
+
 
 .purchase-index-page .purchase-items {
     background: #f8fafc;
@@ -246,7 +246,7 @@
     text-align: right;
 }
 
-/* TOTAL DAN AKSI */
+
 
 .purchase-index-page .purchase-card-footer {
     display: flex;
@@ -294,7 +294,7 @@
     color: #b91c1c;
 }
 
-/* EMPTY STATE */
+
 
 .purchase-index-page .mobile-empty-state {
     text-align: center;
@@ -322,7 +322,7 @@
     margin-bottom: 0;
 }
 
-/* FOOTER */
+
 
 .purchase-index-page .table-footer {
     margin-top: 16px;
@@ -332,9 +332,9 @@
     font-size: 12px;
 }
 
-/* 
-   MOBILE RESPONSIVE
- */
+
+
+
 
 @media (max-width: 767.98px) {
 
@@ -466,9 +466,9 @@
 
 <div class="purchase-index-page">
 
-    <!-- 
-         HEADER
-     -->
+
+
+
 
     <div class="page-header">
 
@@ -493,13 +493,13 @@
     </div>
 
 
-    <!-- 
-         RINGKASAN PEMBELIAN
-     -->
+
+
+
 
     <div class="purchase-stats">
 
-        <!-- TOTAL TRANSAKSI -->
+
 
         <div class="stat-card">
 
@@ -522,7 +522,7 @@
         </div>
 
 
-        <!-- TOTAL PEMBELIAN -->
+
 
         <div class="stat-card">
 
@@ -549,14 +549,14 @@
     </div>
 
 
-    <!-- 
-         DAFTAR PEMBELIAN
-     -->
+
+
+
 
     <div class="content-card material-card">
 
 
-        <!-- TOOLBAR -->
+
 
         <div class="purchase-toolbar">
 
@@ -569,7 +569,7 @@
             </div>
 
 
-            <!-- PENCARIAN -->
+
 
             <form method="GET"
                   action="{{ url_for('pembelian.index') }}"
@@ -614,9 +614,9 @@
         </div>
 
 
-        <!-- 
-             DESKTOP VIEW - TABLE
-         -->
+
+
+
 
         <div class="desktop-purchase-table">
 
@@ -662,7 +662,7 @@
                             </td>
 
 
-                            <!-- NAMA BARANG -->
+
 
                             <td>
 
@@ -677,7 +677,7 @@
                             </td>
 
 
-                            <!-- JUMLAH -->
+
 
                             <td>
 
@@ -698,7 +698,7 @@
                             </td>
 
 
-                            <!-- TOTAL -->
+
 
                             <td>
 
@@ -709,7 +709,7 @@
                             </td>
 
 
-                            <!-- AKSI -->
+
 
                             <td>
 
@@ -769,9 +769,9 @@
         </div>
 
 
-        <!-- 
-             MOBILE VIEW - CARD LIST
-         -->
+
+
+
 
         <div class="mobile-purchase-list">
 
@@ -780,7 +780,7 @@
             <div class="purchase-mobile-card">
 
 
-                <!-- NOMOR TRANSAKSI DAN TANGGAL -->
+
 
                 <div class="purchase-card-header">
 
@@ -804,7 +804,7 @@
                 </div>
 
 
-                <!-- DETAIL BARANG -->
+
 
                 <div class="purchase-items">
 
@@ -843,7 +843,7 @@
                 </div>
 
 
-                <!-- TOTAL DAN HAPUS -->
+
 
                 <div class="purchase-card-footer">
 
@@ -887,7 +887,7 @@
 
             {% else %}
 
-            <!-- EMPTY STATE MOBILE -->
+
 
             <div class="mobile-empty-state">
 
@@ -906,7 +906,7 @@
         </div>
 
 
-        <!-- FOOTER -->
+
 
         <div class="table-footer">
 

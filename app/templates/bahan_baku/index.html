@@ -6,16 +6,16 @@
 {% block content %}
 
 <style>
-/* 
-   BAHAN BAKU - RESPONSIVE INDEX
- */
+
+
+
 
 .material-index-page {
     width: 100%;
     min-width: 0;
 }
 
-/* Header */
+
 .material-index-page .page-header {
     display: flex;
     justify-content: space-between;
@@ -42,12 +42,12 @@
     white-space: nowrap;
 }
 
-/* Summary */
+
 .material-index-page .material-stats {
     margin-bottom: 24px;
 }
 
-/* Toolbar */
+
 .material-index-page .material-toolbar {
     display: flex;
     justify-content: space-between;
@@ -100,7 +100,7 @@
     justify-content: center;
 }
 
-/* Desktop table */
+
 .material-index-page .desktop-material-table {
     display: block;
 }
@@ -109,7 +109,7 @@
     min-width: 900px;
 }
 
-/* Mobile cards */
+
 .material-index-page .mobile-material-list {
     display: none;
 }
@@ -214,7 +214,7 @@
     margin-left: auto;
 }
 
-/* Empty state */
+
 .material-index-page .mobile-empty-state {
     text-align: center;
     padding: 35px 16px;
@@ -241,9 +241,9 @@
     margin-bottom: 0;
 }
 
-/* 
-   RESPONSIVE MOBILE
- */
+
+
+
 
 @media (max-width: 767.98px) {
 
@@ -346,7 +346,7 @@
 
 <div class="material-index-page">
 
-    <!-- PAGE HEADER -->
+
     <div class="page-header">
 
         <div>
@@ -371,7 +371,7 @@
     </div>
 
 
-    <!-- SUMMARY -->
+
     <div class="stats-grid material-stats">
 
         <div class="stat-card">
@@ -421,10 +421,10 @@
     </div>
 
 
-    <!-- DATA CONTAINER -->
+
     <div class="content-card material-card">
 
-        <!-- TOOLBAR -->
+
         <div class="material-toolbar">
 
             <div>
@@ -437,7 +437,7 @@
             </div>
 
 
-            <!-- SEARCH -->
+
             <form method="GET"
                   action="{{ url_for('bahan_baku.index') }}"
                   class="search-form">
@@ -472,9 +472,9 @@
         </div>
 
 
-        <!-- 
-             DESKTOP VIEW - TABLE
-         -->
+
+
+
         <div class="desktop-material-table">
 
             <div class="table-responsive">
@@ -504,7 +504,7 @@
                             <td>{{ loop.index }}</td>
 
 
-                            <!-- KODE -->
+
                             <td>
                                 <span class="material-code">
                                     {{ item.kode or '-' }}
@@ -512,7 +512,7 @@
                             </td>
 
 
-                            <!-- NAMA -->
+
                             <td>
                                 <strong class="material-name">
                                     {{ item.nama }}
@@ -520,13 +520,13 @@
                             </td>
 
 
-                            <!-- KATEGORI -->
+
                             <td>
                                 {{ item.kategori or '-' }}
                             </td>
 
 
-                            <!-- STOK -->
+
                             <td>
 
                                 {% if item.satuan_dasar == 'g' %}
@@ -571,7 +571,7 @@
                             </td>
 
 
-                            <!-- HARGA RATA-RATA -->
+
                             <td>
 
                                 {% if item.harga_rata_rata > 0 %}
@@ -591,7 +591,7 @@
                             </td>
 
 
-                            <!-- STATUS -->
+
                             <td>
 
                                 {% if not item.is_active %}
@@ -623,7 +623,7 @@
                             </td>
 
 
-                            <!-- AKSI -->
+
                             <td class="text-center">
 
                                 <div class="action-buttons">
@@ -726,16 +726,16 @@
         </div>
 
 
-        <!-- 
-             MOBILE VIEW - CARD LIST
-         -->
+
+
+
         <div class="mobile-material-list">
 
             {% for item in bahan_baku %}
 
             <div class="material-mobile-card">
 
-                <!-- CARD HEADER -->
+
                 <div class="mobile-card-top">
 
                     <span class="mobile-material-code">
@@ -743,7 +743,7 @@
                     </span>
 
 
-                    <!-- STATUS -->
+
                     {% if not item.is_active %}
 
                         <span class="status-badge status-inactive">
@@ -773,7 +773,7 @@
                 </div>
 
 
-                <!-- NAMA DAN KATEGORI -->
+
                 <div class="mobile-material-name">
                     {{ item.nama }}
                 </div>
@@ -783,7 +783,7 @@
                 </div>
 
 
-                <!-- DETAIL STOK DAN HARGA -->
+
                 <div class="mobile-material-details">
 
                     <div class="mobile-detail-item">
@@ -844,7 +844,7 @@
                 </div>
 
 
-                <!-- CARD ACTIONS -->
+
                 <div class="mobile-card-actions">
 
                     <a
@@ -910,7 +910,7 @@
 
             {% else %}
 
-            <!-- EMPTY STATE MOBILE -->
+
             <div class="mobile-empty-state">
 
                 <i class="bi bi-box-seam"></i>
@@ -938,7 +938,7 @@
         </div>
 
 
-        <!-- TABLE FOOTER -->
+
         <div class="table-footer">
 
             Menampilkan {{ bahan_baku|length }} data bahan baku

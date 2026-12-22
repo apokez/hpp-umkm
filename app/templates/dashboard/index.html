@@ -5,9 +5,9 @@
 
 {% block extra_css %}
 <style>
-/* 
-   DASHBOARD - CLEAN & MINIMALIST
- */
+
+
+
 
 .dashboard-page {
     display: flex;
@@ -15,7 +15,7 @@
     gap: 24px;
 }
 
-/* Page Header */
+
 .dashboard-page .page-header {
     display: flex;
     align-items: center;
@@ -59,7 +59,7 @@
     white-space: nowrap;
 }
 
-/* Summary Cards */
+
 .dashboard-page .stats-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -126,7 +126,7 @@
     margin: 7px 0 0;
 }
 
-/* Icon Colors */
+
 .dashboard-page .icon-blue {
     color: #2563eb;
     background: #eff6ff;
@@ -157,7 +157,7 @@
     background: #fef2f2;
 }
 
-/* Latest Sales */
+
 .dashboard-page .content-card {
     width: 100%;
     min-width: 0;
@@ -213,7 +213,7 @@
     color: #1d4ed8;
 }
 
-/* Desktop Table */
+
 .dashboard-page .table-responsive {
     overflow-x: auto;
 }
@@ -270,7 +270,7 @@
     background: #fffbeb;
 }
 
-/* Mobile Transaction Cards */
+
 .dashboard-mobile-list {
     display: none;
 }
@@ -329,7 +329,7 @@
     overflow-wrap: anywhere;
 }
 
-/* Empty State */
+
 .dashboard-page .empty-state {
     padding: 40px 20px;
     text-align: center;
@@ -353,9 +353,9 @@
     margin: 0;
 }
 
-/* 
-   RESPONSIVE
- */
+
+
+
 
 @media (max-width: 991.98px) {
     .dashboard-page .stats-grid {
@@ -469,7 +469,7 @@
 
 <div class="dashboard-page">
 
-    <!-- PAGE HEADER -->
+
     <div class="page-header">
 
         <div>
@@ -492,10 +492,10 @@
     </div>
 
 
-    <!-- SUMMARY CARDS -->
+
     <div class="stats-grid">
 
-        <!-- BAHAN BAKU -->
+
         <div class="stat-card">
 
             <div class="stat-top">
@@ -515,7 +515,7 @@
         </div>
 
 
-        <!-- PRODUK -->
+
         <div class="stat-card">
 
             <div class="stat-top">
@@ -535,7 +535,7 @@
         </div>
 
 
-        <!-- PRODUKSI -->
+
         <div class="stat-card">
 
             <div class="stat-top">
@@ -555,7 +555,7 @@
         </div>
 
 
-        <!-- PENJUALAN -->
+
         <div class="stat-card">
 
             <div class="stat-top">
@@ -577,7 +577,7 @@
         </div>
 
 
-        <!-- LABA KOTOR -->
+
         <div class="stat-card">
 
             <div class="stat-top">
@@ -599,7 +599,7 @@
         </div>
 
 
-        <!-- PENGELUARAN -->
+
         <div class="stat-card">
 
             <div class="stat-top">
@@ -623,7 +623,7 @@
     </div>
 
 
-    <!-- LATEST SALES -->
+
     <div class="content-card">
 
         <div class="card-heading">
@@ -637,13 +637,13 @@
                class="dashboard-view-all">
 
                 Lihat semua
-                
+
             </a>
 
         </div>
 
 
-        <!-- DESKTOP TABLE -->
+
         <div class="dashboard-desktop-table">
 
             <div class="table-responsive">
@@ -734,7 +734,7 @@
         </div>
 
 
-        <!-- MOBILE TRANSACTION LIST -->
+
         <div class="dashboard-mobile-list">
 
             {% for item in penjualan_terbaru %}
